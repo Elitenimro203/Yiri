@@ -7,11 +7,13 @@ import { getTrajectory, TrajectoryEvent, TypeEvenement } from '../api/trajectory
 import { Saison, getSaisonActive } from '../api/seasons';
 import { Construction, listerConstructions } from '../api/constructions';
 import { aujourdhuiLocal, libelleJourRelatif } from '../lib/dates';
+import { attribuerVoies, voieDe, grouperParSemaine, libelleSemaine, semainesVidesEntre, libelleVide, type Voie } from '../lib/trajectoireFils';
 
-// Design 3 — « Qu'est-ce qui a changé au fil du temps ? »
-// La Trajectoire montre, met en relation, n'invente pas (vision §16) : pas
-// de courbe, pas de total, pas de comparaison. Un fil daté, regroupé par mois
-// puis par jour, avec un symbole par type de trace.
+// « Ton chemin, fil à fil ». La Trajectoire montre, met en relation,
+// n'invente pas (vision §16) : pas de courbe, pas de total, pas de
+// comparaison. Chaque Construction a sa voie verticale (les trois premières
+// ouvertes ; les autres et les traces libres partagent la voie neutre), les
+// traces s'y posent, regroupées par semaine. Un vide est dit tel quel.
 
 const TYPE_LABELS: Record<TypeEvenement, string> = {
   season_started: 'Saison commencée',
@@ -52,7 +54,8 @@ function construireLignes(evenements: TrajectoryEvent[]): Ligne[] {
       const id = e.construction.id_construction;
       let j = i;
       const groupe: TrajectoryEvent[] = [];
-      while (j < evenements.length && evenements[j].type === 'action' && evenements[j].construction?.id_construction === id) {
+      const jour = e.date.slice(0, 10);
+      while (j < evenements.length && evenements[j].type === 'action' && evenements[j].construction?.id_construction === id && evenements[j].date.slice(0, 10) === jour) {
         groupe.push(evenements[j]);
         j++;
       }
@@ -74,23 +77,30 @@ function contenuAffiche(e: TrajectoryEvent): string | null {
   return e.content;
 }
 
-function libelleMois(cleMois: string): string {
-  const [a, m] = cleMois.split('-').map(Number);
-  return new Date(a, m - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-}
+const PAS_VOIE = 20;
+const xVoie = (v: number) => 8 + v * PAS_VOIE;
+const styleVoie = (v: Voie) => ({ ['--voie-x' as string]: `${xVoie(v.voie)}px`, ['--fil' as string]: v.couleur });
 
-function EvenementLigne({ event }: { event: TrajectoryEvent }) {
-  const contenu = contenuAffiche(event);
+function EvenementLigne({ event, voie, jour }: { event: TrajectoryEvent; voie: Voie; jour: string }) {
+  const debut = GLYPHE[event.type] === 'debut';
+  const contenu = debut ? null : contenuAffiche(event);
   const citation = event.type === 'observation' || event.type === 'reflection';
+  // Un début (Construction choisie, Saison) se lit par son nom, pas par son intention.
+  const nomDebut = event.construction?.nom ?? event.season?.nom;
+  const titre = debut ? `${TYPE_LABELS[event.type]}${nomDebut ? ` : ${nomDebut}` : ''}` : (contenu ?? TYPE_LABELS[event.type]);
   return (
-    <li className="y-traj-ligne">
-      <span className={`y-glyphe y-glyphe-${GLYPHE[event.type]}`} aria-hidden="true" />
+    <li className="y-fils-ligne" style={styleVoie(voie)}>
+      <span className={`y-glyphe y-glyphe-${GLYPHE[event.type]} y-fils-glyphe`} aria-hidden="true" />
       <div className="y-traj-corps">
-        <p className="y-caption y-muted">
-          {TYPE_LABELS[event.type]}
-          {event.construction && <> · {event.construction.nom}</>}
+        <p className={citation && contenu ? 'y-quote' : 'y-body'}>
+          <span className="y-sr">{TYPE_LABELS[event.type]} : </span>
+          {titre}
         </p>
-        {contenu && <p className={citation ? 'y-quote' : 'y-body'}>{contenu}</p>}
+        <p className="y-caption y-muted">
+          {contenu && event.type !== 'action' && event.type !== 'observation' && <>{TYPE_LABELS[event.type]} · </>}
+          {event.construction && !debut && <>{event.construction.nom} · </>}
+          {jour}
+        </p>
       </div>
     </li>
   );
@@ -136,20 +146,10 @@ export default function TrajectoryPage() {
     });
   }
 
-  // Regroupement purement visuel par mois puis par jour (dates calendaires,
-  // jamais `new Date(iso)` qui décalerait d'un jour selon le fuseau).
-  const parJour = new Map<string, TrajectoryEvent[]>();
-  for (const e of evenements) {
-    const jour = e.date.slice(0, 10);
-    if (!parJour.has(jour)) parJour.set(jour, []);
-    parJour.get(jour)!.push(e);
-  }
-  const parMois = new Map<string, string[]>();
-  for (const jour of parJour.keys()) {
-    const mois = jour.slice(0, 7);
-    if (!parMois.has(mois)) parMois.set(mois, []);
-    parMois.get(mois)!.push(jour);
-  }
+  const voies = attribuerVoies(constructions);
+  const nbVoies = voies.size;
+  const semaines = grouperParSemaine(evenements, (e) => e.date.slice(0, 10));
+  const largeurVoies = xVoie(nbVoies) + 22;
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
@@ -158,8 +158,8 @@ export default function TrajectoryPage() {
         <div className="y-page">
           <header className="y-entete-page">
             <p className="y-overline">Trajectoire</p>
-            <h1 className="y-question">Qu'est-ce qui a changé au fil du temps&#8239;?</h1>
-            <p className="y-body y-muted">Les traces de ce qui s'est réellement passé. Yiri les montre ; le sens, c'est toi qui le construis.</p>
+            <h1 className="y-question">Ton chemin, fil à fil</h1>
+            <p className="y-body y-muted">Chaque fil est une chose que tu fais évoluer. Les points sont ce qui s'est réellement passé ; le sens, c'est toi qui le construis.</p>
           </header>
 
           <div className="y-puces" role="group" aria-label="Filtrer la trajectoire">
@@ -177,6 +177,7 @@ export default function TrajectoryPage() {
                 aria-pressed={filtre === c.id_construction}
                 onClick={() => setFiltre(c.id_construction)}
               >
+                <span className="y-fils-pastille" style={{ background: voieDe(voies, c.id_construction).couleur }} aria-hidden="true" />
                 {c.nom}
               </button>
             ))}
@@ -202,42 +203,58 @@ export default function TrajectoryPage() {
             </div>
           )}
 
-          {!chargement && [...parMois.entries()].map(([mois, jours]) => (
-            <section key={mois} className="y-section" aria-label={libelleMois(mois)}>
-              <h2 className="y-overline y-muted">{libelleMois(mois)}</h2>
-              {jours.map((jour) => (
-                <div key={jour} className="y-traj-jour">
-                  <p className="y-traj-date y-caption">{libelleJourRelatif(jour, aujourdhui)}</p>
-                  <ul className="y-traj-fil" role="list">
-                    {construireLignes(parJour.get(jour)!).map((ligne) =>
-                      ligne.kind === 'event' ? (
-                        <EvenementLigne key={`${ligne.event.type}-${ligne.event.source_type}-${ligne.event.source_id}`} event={ligne.event} />
-                      ) : (
-                        <li key={ligne.cle} className="y-traj-ligne">
-                          <span className="y-glyphe y-glyphe-action" aria-hidden="true" />
-                          <div className="y-traj-corps">
-                            <button
-                              type="button"
-                              className="y-traj-groupe"
-                              aria-expanded={groupesOuverts.has(ligne.cle)}
-                              onClick={() => basculerGroupe(ligne.cle)}
-                            >
-                              {ligne.actions.length} actions · {ligne.constructionNom} {groupesOuverts.has(ligne.cle) ? '▾' : '▸'}
-                            </button>
-                            {groupesOuverts.has(ligne.cle) && (
-                              <ul className="y-traj-fil" role="list">
-                                {ligne.actions.map((a) => <EvenementLigne key={`${a.type}-${a.source_type}-${a.source_id}`} event={a} />)}
-                              </ul>
-                            )}
-                          </div>
-                        </li>
-                      )
-                    )}
-                  </ul>
-                </div>
+          {!chargement && evenements.length > 0 && (
+            <div className="y-fils" style={{ ['--largeur-voies' as string]: `${largeurVoies}px` }}>
+              {Array.from({ length: nbVoies + 1 }, (_, v) => (
+                <span
+                  key={v}
+                  className={`y-fils-voie${v === 0 ? ' y-fils-voie-neutre' : ''}`}
+                  style={styleVoie(v === 0 ? voieDe(voies, null) : [...voies.values()].find((x) => x.voie === v)!)}
+                  aria-hidden="true"
+                />
               ))}
-            </section>
-          ))}
+              {semaines.map((sem, i) => {
+                const vides = i > 0 ? semainesVidesEntre(semaines[i - 1].lundi, sem.lundi) : 0;
+                const titre = libelleSemaine(sem.lundi, aujourdhui);
+                return (
+                  <section key={sem.lundi} aria-label={titre}>
+                    {vides > 0 && <p className="y-caption y-muted y-fils-vide">{libelleVide(vides)}</p>}
+                    <h2 className="y-overline y-muted y-fils-semaine">{titre}</h2>
+                    <ul className="y-fils-liste" role="list">
+                      {construireLignes(sem.elements).map((ligne) => {
+                        if (ligne.kind === 'event') {
+                          const e = ligne.event;
+                          return <EvenementLigne key={`${e.type}-${e.source_type}-${e.source_id}`} event={e} voie={voieDe(voies, e.construction?.id_construction)} jour={libelleJourRelatif(e.date.slice(0, 10), aujourdhui)} />;
+                        }
+                        const premiere = ligne.actions[0];
+                        const voie = voieDe(voies, premiere.construction?.id_construction);
+                        const jour = libelleJourRelatif(premiere.date.slice(0, 10), aujourdhui);
+                        const ouvert = groupesOuverts.has(ligne.cle);
+                        return (
+                          <li key={ligne.cle} className="y-fils-ligne" style={styleVoie(voie)}>
+                            <span className="y-glyphe y-glyphe-action y-fils-glyphe" aria-hidden="true" />
+                            <div className="y-traj-corps">
+                              <button type="button" className="y-traj-groupe" aria-expanded={ouvert} onClick={() => basculerGroupe(ligne.cle)}>
+                                {ligne.actions.length} actions {ouvert ? '▾' : '▸'}
+                              </button>
+                              <p className="y-caption y-muted">{ligne.constructionNom} · {jour}</p>
+                              {ouvert && (
+                                <ul className="y-traj-fil" role="list">
+                                  {ligne.actions.map((a) => (
+                                    <li key={`${a.source_type}-${a.source_id}`} className="y-body">{contenuAffiche(a) ?? 'Action'}</li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
+          )}
         </div>
       </main>
     </div>
