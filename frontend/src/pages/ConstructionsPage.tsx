@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import CarteConstruction from '../components/yiri/CarteConstruction';
 import { useApparence } from '../design/apparence';
@@ -111,8 +111,8 @@ export default function ConstructionsPage() {
     setEnvoiSaison(true);
     try {
       await terminerSaison(saisonActive.id_saison);
-      setSaisonActive(null);
-      setFormSaison(null);
+      // Une Saison qui se termine mérite un vrai moment : sa page, fil par fil.
+      naviguer(`/saison/${saisonActive.id_saison}`);
     } catch (e) {
       setErreur(messageErreur(e, 'Impossible de terminer la Saison.'));
     } finally {
@@ -218,6 +218,7 @@ export default function ConstructionsPage() {
                       <button type="button" className="y-btn y-btn-secondaire" onClick={() => ouvrirFormSaison('modifier')}>Modifier</button>
                       <button type="button" className="y-btn y-btn-texte" onClick={terminerLaSaison} disabled={envoiSaison}>Terminer la Saison</button>
                     </div>
+                    <Link to={`/saison/${saisonActive.id_saison}`} className="y-lien">Voir ta Saison fil à fil →</Link>
                   </div>
                 ) : (
                   <div className="y-carte-note">
@@ -226,6 +227,14 @@ export default function ConstructionsPage() {
                       Une Saison donne un contexte à une période de ta vie et aide à dire ce qui compte pendant ce temps. C'est facultatif : tout fonctionne sans.
                     </p>
                     <div><button type="button" className="y-btn y-btn-secondaire" onClick={() => ouvrirFormSaison('creer')}>Commencer une Saison</button></div>
+                  </div>
+                )}
+                {saisons.some((s) => s.statut === 'termine') && (
+                  <div className="y-section">
+                    <p className="y-caption y-muted">Saisons passées</p>
+                    {saisons.filter((s) => s.statut === 'termine').map((s) => (
+                      <Link key={s.id_saison} to={`/saison/${s.id_saison}`} className="y-lien">{s.nom} →</Link>
+                    ))}
                   </div>
                 )}
               </section>

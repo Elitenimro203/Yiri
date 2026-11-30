@@ -11,6 +11,7 @@ import ReflectionsPage from './pages/ReflectionsPage';
 import RappelsPage from './pages/RappelsPage';
 import VeilleePage from './pages/VeilleePage';
 import RevientPage from './pages/RevientPage';
+import SaisonPage from './pages/SaisonPage';
 
 export default function App() {
   return (
@@ -58,6 +59,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <TrajectoryPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/saison/:id"
+            element={
+              <ProtectedRoute>
+                <SaisonPage />
               </ProtectedRoute>
             }
           />

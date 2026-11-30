@@ -356,3 +356,19 @@
 .y-revient-choix .y-btn { min-height: 54px; }
 .y-revient-badge { align-self: flex-start; display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: var(--y-radius-pill); background: var(--y-bg); color: var(--y-ink); font: 600 12px var(--y-font-sans); }
 .y-carte-revient { gap: 8px; }
+
+/* ---------- Fin de Saison, fil par fil ---------- */
+.y-saison-haut { display: flex; justify-content: space-between; align-items: baseline; }
+.y-saison-titre { margin: 0; font-family: var(--y-font-display); font-weight: 300; font-size: clamp(38px, 11vw, 46px); line-height: 1; letter-spacing: -0.03em; }
+.y-saison-fils { display: flex; flex-direction: column; gap: 18px; }
+.y-saison-fil { display: flex; flex-direction: column; gap: 6px; }
+.y-saison-piste { position: relative; height: 22px; }
+.y-saison-trait { position: absolute; left: 0; right: 0; top: 6px; height: 2px; border-radius: 1px; background: var(--fil); opacity: 0.25; }
+.y-saison-perle { position: absolute; top: 5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--fil); }
+.y-saison-anneau { position: absolute; top: 13px; width: 8px; height: 8px; margin-left: -4px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--fil); background: var(--y-bg); }
+.y-saison-dates { display: flex; justify-content: space-between; }
+.y-saison-retenu { margin: 0; font-family: var(--y-font-display); font-style: italic; font-size: 22px; line-height: 1.35; }
+.y-saison-appris { display: flex; gap: 14px; padding: var(--y-space-4) 0; border-top: 1px solid var(--y-line); }
+.y-saison-appris-fil { flex: 0 0 4px; border-radius: 2px; }
+.y-saison-suivante { align-self: flex-start; text-decoration: none; }
+.yiri a.y-saison-suivante { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; color: var(--y-on-accent); }
