@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import EnTeteJour from '../components/yiri/EnTeteJour';
+import Icone from '../components/yiri/Icone';
 import CarteConstruction from '../components/yiri/CarteConstruction';
 import FilTraces from '../components/yiri/FilTraces';
 import ReglagesApparence from '../components/yiri/ReglagesApparence';
@@ -21,6 +22,7 @@ import { useTraceAjoutee, ouvrirNoter } from '../lib/evenements';
 import { etapeDebut, actionsLibres, accueilDejaVu, marquerAccueilVu } from '../lib/premiersJours';
 import Accueil from '../components/yiri/Accueil';
 import ActionsLibres from '../components/yiri/ActionsLibres';
+import { momentDuJour } from '../lib/moment';
 
 // Nombre maximum de Constructions mises en avant dans "Aujourd'hui" — au-delà,
 // on renvoie vers la page Constructions plutôt que de tout entasser ici.
@@ -66,6 +68,7 @@ export default function TodayPage() {
 
   const maintenant = new Date();
   const aujourdhui = aujourdhuiLocal(maintenant);
+  const moment = momentDuJour(maintenant);
 
   async function chargerActionsEtObservations() {
     const [a, o] = await Promise.all([
@@ -161,6 +164,7 @@ export default function TodayPage() {
     [reflexions],
   );
   const fil = construireFil(actions, observations, decisions, TRACES_AFFICHEES);
+  const filDuJour = construireFil(actions, observations, decisions, 50).filter((t) => t.jour === aujourdhui);
   const phrase = choisirPhraseDuJour({ aujourdhui, saison: saisonActive, observations });
   // Premiers jours : l'état se déduit des données réelles, une fois tout chargé.
   const pret = !chargement && tracesChargees;
@@ -186,6 +190,7 @@ export default function TodayPage() {
             saison={saisonActive}
             reglagesOuverts={reglagesOuverts}
             onReglages={() => setReglagesOuverts((v) => !v)}
+            moment={moment}
           />
 
           {reglagesOuverts && <ReglagesApparence apparence={apparence} onChange={changerApparence} />}
@@ -232,12 +237,36 @@ export default function TodayPage() {
             </>
           )}
 
+          {pret && etape === 'installe' && moment === 'soir' && (
+            <>
+              {/* Le soir : noter passe en premier, puis ce qui a déjà été noté
+                  aujourd'hui. La phrase du jour reste pour le matin. */}
+              <section className="y-section" aria-label="Noter ta journée">
+                <button type="button" className="y-noter-entree" onClick={ouvrirNoter}>
+                  <span>Une chose faite ou remarquée…</span>
+                  <span className="y-noter-entree-plus" aria-hidden="true"><Icone nom="plus" /></span>
+                </button>
+                <p className="y-caption y-muted y-noter-prive">Personne d'autre que toi ne lit ce que tu notes.</p>
+              </section>
+
+              <section className="y-section" aria-labelledby="titre-fil-jour">
+                <div className="y-section-head">
+                  <h2 id="titre-fil-jour" className="y-overline">Déjà noté aujourd'hui</h2>
+                  <Link to="/trajectory" className="y-lien">Trajectoire →</Link>
+                </div>
+                {filDuJour.length > 0
+                  ? <FilTraces traces={filDuJour} aujourdhui={aujourdhui} />
+                  : <p className="y-label y-muted">Rien pour l'instant. Une seule chose suffit.</p>}
+              </section>
+            </>
+          )}
+
           {pret && etape === 'installe' && (
             <>
-            <section className="y-phrase" aria-label="Phrase du jour">
+            {moment === 'matin' && <section className="y-phrase" aria-label="Phrase du jour">
               <p className="y-caption">{phrase.titre}</p>
               <p className="y-phrase-texte">{phrase.texte}</p>
-            </section>
+            </section>}
 
 
             {(
@@ -274,6 +303,7 @@ export default function TodayPage() {
               </section>
             )}
 
+            {moment === 'matin' && (
             <section className="y-section" aria-labelledby="titre-fil">
               <div className="y-section-head">
                 <h2 id="titre-fil" className="y-overline">Ce qui s'est réellement passé</h2>
@@ -281,6 +311,7 @@ export default function TodayPage() {
               </div>
               <FilTraces traces={fil} aujourdhui={aujourdhui} />
             </section>
+            )}
 
             <ActionsLibres
               actions={libres}
@@ -289,6 +320,7 @@ export default function TodayPage() {
               onRattachee={() => { chargerActionsEtObservations().catch(() => {}); }}
             />
 
+            {moment === 'matin' && (
             <section className="y-carte-note" aria-labelledby="titre-observation">
               <h2 id="titre-observation" className="y-title-card">Qu'as-tu remarqué&#8239;?</h2>
               <label>
@@ -314,6 +346,7 @@ export default function TodayPage() {
                 <span className="y-caption y-muted">Pas besoin que ce soit parfait ni complet.</span>
               </div>
             </section>
+            )}
 
             </>
           )}

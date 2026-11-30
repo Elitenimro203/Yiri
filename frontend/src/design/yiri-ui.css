@@ -298,3 +298,10 @@
 @media (prefers-reduced-motion: reduce) {
   .y-note-fil-trait, .y-note-point { animation: none; }
 }
+
+/* ---------- Aujourd'hui, le soir ---------- */
+.y-entete[data-moment='soir'][data-intensite='calme'] { margin: calc(-1 * var(--y-space-6)) calc(-1 * var(--y-space-6)) 0; padding: var(--y-space-6); background: linear-gradient(180deg, color-mix(in srgb, var(--y-accent) 10%, var(--y-bg)) 0%, var(--y-bg) 100%); }
+.yiri .y-noter-entree { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 8px 0 20px; border: 1px solid var(--y-line); border-radius: var(--y-radius-pill); background: var(--y-surface); color: var(--y-ink-muted); font: 400 16px var(--y-font-sans); text-align: left; cursor: pointer; }
+.y-noter-entree > span:first-child { flex: 1; }
+.y-noter-entree-plus { flex: 0 0 46px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--y-accent); color: var(--y-on-accent); }
+.y-noter-prive { margin: 2px 0 0 20px; }
