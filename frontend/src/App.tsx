@@ -10,6 +10,7 @@ import TrajectoryPage from './pages/TrajectoryPage';
 import ReflectionsPage from './pages/ReflectionsPage';
 import RappelsPage from './pages/RappelsPage';
 import VeilleePage from './pages/VeilleePage';
+import RevientPage from './pages/RevientPage';
 
 export default function App() {
   return (
@@ -57,6 +58,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <TrajectoryPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/revient"
+            element={
+              <ProtectedRoute>
+                <RevientPage />
               </ProtectedRoute>
             }
           />

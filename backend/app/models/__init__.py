@@ -17,3 +17,4 @@ from app.models.notification import Notification  # noqa: F401
 from app.models.bilan import Bilan, DecisionBilan, TypeDecision  # noqa: F401
 from app.models.push_subscription import PushSubscription  # noqa: F401
 from app.models.session_travail import SessionTravail, TypeSession  # noqa: F401
+from app.models.revisite import Revisite, VerdictRevisite  # noqa: F401
