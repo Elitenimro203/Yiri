@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import { useApparence } from '../design/apparence';
 import '../design/yiri-tokens.css';
@@ -153,6 +154,11 @@ export default function ReflectionsPage() {
             <h1 className="y-question">Qu'est-ce que tu en comprends&#8239;?</h1>
             <p className="y-body y-muted">Ce qui s'est passé, ce que tu remarques, ce que tu en comprends, ce que tu décides.</p>
           </header>
+
+          <Link to="/veillee" className="y-lien-carte">
+            <span className="y-caption y-muted">Pas à pas</span>
+            <span className="y-body" style={{ fontWeight: 600 }}>Relire ta semaine, une question à la fois →</span>
+          </Link>
 
           {chargement && <p className="y-muted">Chargement…</p>}
           {erreur && <p className="y-erreur" role="alert">{erreur}</p>}
