@@ -305,3 +305,19 @@
 .y-noter-entree > span:first-child { flex: 1; }
 .y-noter-entree-plus { flex: 0 0 46px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--y-accent); color: var(--y-on-accent); }
 .y-noter-prive { margin: 2px 0 0 20px; }
+
+/* ---------- Trajectoire, fil à fil ---------- */
+.y-fils { position: relative; padding-left: var(--largeur-voies); }
+.y-fils-voie { position: absolute; top: 0; bottom: 0; left: var(--voie-x); width: 2px; margin-left: -1px; border-radius: 1px; background: var(--fil); opacity: 0.3; }
+.y-fils-voie-neutre { width: 1px; margin-left: -0.5px; opacity: 0.35; }
+.y-fils-semaine { padding: var(--y-space-5) 0 var(--y-space-2); }
+.y-fils-vide { padding-top: var(--y-space-4); font-style: italic; }
+.y-fils-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--y-space-4); }
+.y-fils-ligne { position: relative; }
+.y-fils-glyphe { position: absolute; top: 7px; left: calc(var(--voie-x) - var(--largeur-voies)); transform: translateX(-50%); }
+.y-fils-glyphe.y-glyphe-reflexion { transform: translateX(-50%) rotate(45deg); }
+.y-fils-glyphe.y-glyphe-action { width: 11px; height: 11px; background: var(--fil); }
+.y-fils-glyphe.y-glyphe-observation { width: 11px; height: 11px; box-sizing: border-box; border-color: var(--fil); background: var(--y-bg); }
+.y-fils-glyphe.y-glyphe-decision, .y-fils-glyphe.y-glyphe-reflexion, .y-fils-glyphe.y-glyphe-debut { background: var(--fil); }
+.y-fils-glyphe.y-glyphe-decision { top: 11px; }
+.y-fils-pastille { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; }
