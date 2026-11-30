@@ -18,11 +18,14 @@ import '../design/yiri-ui.css';
 // Le thème choisi s'applique à la navigation sur toutes les pages, même
 // celles qui n'ont pas encore migré.
 
-const SECTIONS: { to: string; label: string; icone: NomIcone }[] = [
-  { to: '/today', label: "Aujourd'hui", icone: 'aujourdhui' },
-  { to: '/constructions', label: 'Constructions', icone: 'constructions' },
-  { to: '/trajectory', label: 'Trajectoire', icone: 'trajectoire' },
-  { to: '/reflections', label: 'Réflexions', icone: 'reflexions' },
+// `court` : libellé de la barre mobile, où « Constructions » ne tient pas
+// (il s'affichait « Constructio… »). Les verbes reprennent les maquettes
+// validées ; la barre latérale garde les noms complets.
+const SECTIONS: { to: string; label: string; court: string; icone: NomIcone }[] = [
+  { to: '/today', label: "Aujourd'hui", court: "Aujourd'hui", icone: 'aujourdhui' },
+  { to: '/constructions', label: 'Constructions', court: 'Construire', icone: 'constructions' },
+  { to: '/trajectory', label: 'Trajectoire', court: 'Trajectoire', icone: 'trajectoire' },
+  { to: '/reflections', label: 'Réflexions', court: 'Réfléchir', icone: 'reflexions' },
 ];
 
 export default function Sidebar() {
@@ -62,9 +65,9 @@ export default function Sidebar() {
       <div className="y-barre" aria-label="Navigation">
         <nav className="y-barre-verre" aria-label="Navigation principale">
           {SECTIONS.map((s) => (
-            <NavLink key={s.to} to={s.to} className="y-barre-onglet" end={s.to === '/today'}>
+            <NavLink key={s.to} to={s.to} className="y-barre-onglet" end={s.to === '/today'} aria-label={s.label}>
               <Icone nom={s.icone} />
-              <span className="y-tab">{s.label}</span>
+              <span className="y-tab" aria-hidden="true">{s.court}</span>
             </NavLink>
           ))}
         </nav>

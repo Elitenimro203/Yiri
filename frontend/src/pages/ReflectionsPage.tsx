@@ -18,6 +18,7 @@ import { actionsDeLaSemaine } from '../lib/semaineCivile';
 import { Construction, listerConstructions } from '../api/constructions';
 import { Observation, listerObservations } from '../api/observations';
 import { ApiError } from '../api/client';
+import { aUnHistoriqueWakati } from '../lib/wakatiHerite';
 
 const TYPE_DECISION_LABELS: Record<TypeDecision, string> = {
   continuer: 'Continuer',
@@ -102,6 +103,7 @@ export default function ReflectionsPage() {
       .catch(() => {});
   }, [axeSelectionne]);
 
+  const wakatiHerite = aUnHistoriqueWakati(programme, bilansSemaine);
   const bilanSemaineCourante = programme
     ? bilansSemaine.find((b) => b.semaine === programme.semaine_courante)
     : undefined;
@@ -226,7 +228,7 @@ export default function ReflectionsPage() {
                   <textarea className="y-champ y-champ-zone" value={changement} onChange={(e) => setChangement(e.target.value)} rows={2} />
                 </label>
 
-                {programme && !bilanSemaineCourante && (
+                {programme && wakatiHerite && !bilanSemaineCourante && (
                   <label className="y-caption y-refl-case">
                     <input type="checkbox" checked={rattacherSemaine} onChange={(e) => setRattacherSemaine(e.target.checked)} />
                     Rattacher à la semaine {programme.semaine_courante} du programme Wakati
@@ -261,7 +263,7 @@ export default function ReflectionsPage() {
                 </section>
               )}
 
-              {programme && bilansSemaine.length > 0 && (
+              {programme && wakatiHerite && (
                 <details className="y-details">
                   <summary className="y-label">Historique Wakati · {bilansSemaine.length} semaine{bilansSemaine.length > 1 ? 's' : ''}</summary>
                   <ul className="y-traj-fil" role="list">
