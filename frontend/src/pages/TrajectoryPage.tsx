@@ -23,13 +23,14 @@ const TYPE_LABELS: Record<TypeEvenement, string> = {
   observation: 'Observation',
   reflection: 'Réflexion',
   decision: 'Décision',
+  revisit: 'Relue',
 };
 
 // Symbole par type : point plein = Action, anneau = Observation, losange =
 // Réflexion, trait = Décision, carré = début (Construction, Saison).
 const GLYPHE: Record<TypeEvenement, string> = {
   action: 'action', observation: 'observation', reflection: 'reflexion', decision: 'decision',
-  construction_created: 'debut', season_started: 'debut', season_ended: 'debut',
+  construction_created: 'debut', season_started: 'debut', season_ended: 'debut', revisit: 'observation',
 };
 
 const DECISION_LABELS: Record<string, string> = {
@@ -73,7 +74,7 @@ function construireLignes(evenements: TrajectoryEvent[]): Ligne[] {
 function contenuAffiche(e: TrajectoryEvent): string | null {
   if (!e.content) return null;
   if (e.type === 'decision') return DECISION_LABELS[e.content] ?? e.content;
-  if (e.type === 'observation' || e.type === 'reflection') return `« ${e.content.trim().replace(/\n\s*\n/g, "\n")} »`;
+  if (e.type === 'observation' || e.type === 'reflection' || e.type === 'revisit') return `« ${e.content.trim().replace(/\n\s*\n/g, "\n")} »`;
   return e.content;
 }
 
@@ -84,7 +85,7 @@ const styleVoie = (v: Voie) => ({ ['--voie-x' as string]: `${xVoie(v.voie)}px`, 
 function EvenementLigne({ event, voie, jour }: { event: TrajectoryEvent; voie: Voie; jour: string }) {
   const debut = GLYPHE[event.type] === 'debut';
   const contenu = debut ? null : contenuAffiche(event);
-  const citation = event.type === 'observation' || event.type === 'reflection';
+  const citation = event.type === 'observation' || event.type === 'reflection' || event.type === 'revisit';
   // Un début (Construction choisie, Saison) se lit par son nom, pas par son intention.
   const nomDebut = event.construction?.nom ?? event.season?.nom;
   const titre = debut ? `${TYPE_LABELS[event.type]}${nomDebut ? ` : ${nomDebut}` : ''}` : (contenu ?? TYPE_LABELS[event.type]);
@@ -97,7 +98,8 @@ function EvenementLigne({ event, voie, jour }: { event: TrajectoryEvent; voie: V
           {titre}
         </p>
         <p className="y-caption y-muted">
-          {contenu && event.type !== 'action' && event.type !== 'observation' && <>{TYPE_LABELS[event.type]} · </>}
+          {event.type === 'revisit' && <>{event.title} · </>}
+          {contenu && event.type !== 'action' && event.type !== 'observation' && event.type !== 'revisit' && <>{TYPE_LABELS[event.type]} · </>}
           {event.construction && !debut && <>{event.construction.nom} · </>}
           {jour}
         </p>

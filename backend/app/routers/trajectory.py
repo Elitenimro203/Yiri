@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.models.observation import Observation
+from app.models.revisite import Revisite, VerdictRevisite
 from app.models.programme import Programme
 from app.models.utilisateur import Utilisateur
 from app.routers.actions import _toutes_actions_utilisateur
@@ -153,6 +154,29 @@ def _construire_evenements(current_user: Utilisateur, db: Session) -> list[Traje
                 content=b.type_decision,
                 season=saison_ctx, construction=construction_ctx,
             ))
+
+    # --- Relectures « Ça te revient » ----------------------------------------
+    # « Toujours vrai » et « Ça a changé » sont des moments réels, datés.
+    # « Je ne sais pas encore » n'est pas un fait à montrer : absent.
+    par_id = {o.id_observation: o for o in observations}
+    revisites = db.query(Revisite).filter(
+        Revisite.id_utilisateur == current_user.id_utilisateur,
+        Revisite.verdict != VerdictRevisite.incertain,
+    ).all()
+    for r in revisites:
+        o = par_id.get(r.id_observation)
+        if o is None:
+            continue
+        axe = o.axe if o.id_axe is not None else None
+        construction_ctx = ConstructionContext(id_construction=axe.id_axe, nom=axe.nom) if axe is not None else None
+        evenements.append(TrajectoryEvent(
+            type="revisit",
+            date=r.date_creation,
+            source_type="revisite", source_id=r.id_revisite,
+            title="Toujours vrai" if r.verdict == VerdictRevisite.tient else "A changé",
+            content=o.contenu,
+            season=_contexte_saison(axe), construction=construction_ctx,
+        ))
 
     return evenements
 

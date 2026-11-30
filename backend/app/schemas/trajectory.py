@@ -11,6 +11,7 @@ TypeEvenement = Literal[
     "observation",
     "reflection",
     "decision",
+    "revisit",
 ]
 
 

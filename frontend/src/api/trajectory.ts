@@ -7,7 +7,8 @@ export type TypeEvenement =
   | 'action'
   | 'observation'
   | 'reflection'
-  | 'decision';
+  | 'decision'
+  | 'revisit';
 
 export interface SeasonContext {
   id_saison: number;

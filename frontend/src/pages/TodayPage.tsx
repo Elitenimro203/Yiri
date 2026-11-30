@@ -24,6 +24,8 @@ import Accueil from '../components/yiri/Accueil';
 import ActionsLibres from '../components/yiri/ActionsLibres';
 import { momentDuJour } from '../lib/moment';
 import { veilleeProposee } from '../lib/veillee';
+import { ARevoir, getARevoir } from '../api/revisites';
+import { ilYA } from '../lib/anciennete';
 
 // Nombre maximum de Constructions mises en avant dans "Aujourd'hui" — au-delà,
 // on renvoie vers la page Constructions plutôt que de tout entasser ici.
@@ -60,6 +62,7 @@ export default function TodayPage() {
   const [tracesChargees, setTracesChargees] = useState(false);
   const [accueilVu, setAccueilVu] = useState(accueilDejaVu);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [aRevoir, setARevoir] = useState<ARevoir | null>(null);
 
   const [nouvelleObservation, setNouvelleObservation] = useState('');
   const [envoiObservationEnCours, setEnvoiObservationEnCours] = useState(false);
@@ -111,6 +114,8 @@ export default function TodayPage() {
 
     chargerActionsEtObservations().catch(() => {});
     listerMesReflexions().then(setReflexions).catch(() => {});
+    // « Ça te revient » : le matin seulement, au plus une par jour (règle serveur).
+    if (momentDuJour(new Date()) === 'matin') getARevoir().then(setARevoir).catch(() => {});
   }, []);
 
   async function handleAjouterObservation() {
@@ -311,6 +316,14 @@ export default function TodayPage() {
                   ))
                 )}
               </section>
+            )}
+
+            {moment === 'matin' && aRevoir && (
+              <Link to="/revient" className="y-lien-carte y-carte-revient">
+                <span className="y-caption y-muted">Ça te revient · {ilYA(aRevoir.observation.date_creation.slice(0, 10), aujourdhui)}</span>
+                <span className="y-quote">« {aRevoir.observation.contenu} »</span>
+                <span className="y-lien">Est-ce toujours vrai&#8239;?</span>
+              </Link>
             )}
 
             {moment === 'matin' && (
