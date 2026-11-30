@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -135,6 +137,10 @@ def terminer_saison(
 ):
     programme = _get_saison_ou_404(saison_id, current_user, db)
     programme.statut = StatutProgramme.termine
+    # La fin réelle, c'est le jour où la personne la termine — sauf si une
+    # date de fin avait déjà été posée explicitement (jamais écrasée).
+    if programme.date_fin is None:
+        programme.date_fin = date.today()
     db.commit()
     db.refresh(programme)
     return _programme_vers_saison(programme)

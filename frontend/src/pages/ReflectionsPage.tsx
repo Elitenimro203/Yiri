@@ -78,7 +78,7 @@ export default function ReflectionsPage() {
     setProgramme(actif);
     if (actif) {
       const bilans = await listBilans(actif.id_programme);
-      setBilansSemaine(bilans);
+      setBilansSemaine(bilans.filter((b) => b.semaine != null));
     } else {
       setBilansSemaine([]);
     }
