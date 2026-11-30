@@ -321,3 +321,27 @@
 .y-fils-glyphe.y-glyphe-decision, .y-fils-glyphe.y-glyphe-reflexion, .y-fils-glyphe.y-glyphe-debut { background: var(--fil); }
 .y-fils-glyphe.y-glyphe-decision { top: 11px; }
 .y-fils-pastille { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; }
+
+/* ---------- La veillée du dimanche ---------- */
+.y-veillee { position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; background: var(--y-bg); color: var(--y-ink); }
+.y-veillee-halo { position: absolute; left: -80px; top: -140px; width: 460px; height: 460px; border-radius: 50%; background: radial-gradient(circle, rgba(57, 88, 191, 0.32), rgba(57, 88, 191, 0) 70%); pointer-events: none; }
+.y-veillee-page { position: relative; max-width: 560px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top)) var(--y-space-6) calc(28px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--y-space-6); min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
+.y-veillee-haut { display: flex; justify-content: space-between; align-items: center; min-height: var(--y-touch-min); }
+.y-veillee-semaine { display: flex; flex-direction: column; gap: 12px; }
+.y-veillee-fil { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); align-items: center; height: 12px; }
+.y-veillee-trait { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: var(--fil); opacity: 0.28; }
+.y-veillee-jour { justify-self: center; width: 10px; height: 10px; border-radius: 50%; }
+.y-veillee-a { position: relative; background: var(--fil); }
+.y-veillee-o { position: relative; box-sizing: border-box; border: 2px solid var(--fil); background: var(--y-bg); }
+.y-veillee-initiales { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; font-size: 11px; color: var(--y-ink-muted); }
+.y-veillee-legende { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: var(--y-ink-muted); }
+.y-veillee-legende i { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; }
+.y-veillee-question { flex: 1; display: flex; flex-direction: column; gap: var(--y-space-4); animation: y-apparait 0.5s ease both; }
+.y-veillee-titre { margin: 0; font-family: var(--y-font-display); font-weight: 300; font-size: clamp(32px, 9vw, 40px); line-height: 1.08; letter-spacing: -0.02em; }
+.y-veillee-citation { margin: 0; font-family: var(--y-font-display); font-style: italic; font-size: 19px; line-height: 1.45; color: var(--y-ink); opacity: 0.85; }
+.yiri .y-veillee-champ { width: 100%; box-sizing: border-box; padding: 18px; border-radius: 22px; border: 1px solid var(--y-line); background: var(--y-surface); color: var(--y-ink); font: italic 300 19px/1.45 var(--y-font-display); resize: none; outline: none; }
+.yiri .y-veillee-champ:focus { border-color: var(--y-ink-muted); }
+.y-veillee-actions { margin-top: auto; display: flex; gap: 10px; align-items: center; justify-content: flex-end; padding-top: var(--y-space-4); }
+.yiri .y-veillee-suivant { flex: 1; min-height: 56px; border: none; border-radius: var(--y-radius-pill); background: var(--y-ink); color: var(--y-bg); font: 600 16px var(--y-font-sans); cursor: pointer; }
+.yiri .y-veillee-suivant:disabled { opacity: 0.45; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .y-veillee-question { animation: none; } }

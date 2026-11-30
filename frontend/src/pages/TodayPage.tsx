@@ -23,6 +23,7 @@ import { etapeDebut, actionsLibres, accueilDejaVu, marquerAccueilVu } from '../l
 import Accueil from '../components/yiri/Accueil';
 import ActionsLibres from '../components/yiri/ActionsLibres';
 import { momentDuJour } from '../lib/moment';
+import { veilleeProposee } from '../lib/veillee';
 
 // Nombre maximum de Constructions mises en avant dans "Aujourd'hui" — au-delà,
 // on renvoie vers la page Constructions plutôt que de tout entasser ici.
@@ -172,6 +173,7 @@ export default function TodayPage() {
   const libres = actionsLibres(actions);
   const constructionsOuvertes = constructions.filter((c) => c.statut !== 'terminee' && c.statut !== 'abandonnee');
   const afficherAccueil = pret && etape === 'vide' && !accueilVu;
+  const proposerVeillee = pret && etape === 'installe' && veilleeProposee(maintenant, reflexions.map((r) => r.date_creation));
 
   return (
     <div style={styles.app}>
@@ -235,6 +237,14 @@ export default function TodayPage() {
                 <span className="y-label y-muted">Une langue, un sport, un projet, une relation… Dans Yiri, on appelle ça une Construction. Tu peux aussi continuer à noter sans.</span>
               </Link>
             </>
+          )}
+
+          {proposerVeillee && (
+            <Link to="/veillee" className="y-lien-carte y-carte-veillee">
+              <span className="y-caption y-muted">{maintenant.getDay() === 0 ? 'Dimanche' : 'La semaine écoulée'}</span>
+              <span className="y-title-card">Relire ta semaine, cinq minutes&#8239;?</span>
+              <span className="y-label y-muted">Trois questions, une à la fois. Rien n'est obligatoire.</span>
+            </Link>
           )}
 
           {pret && etape === 'installe' && moment === 'soir' && (
