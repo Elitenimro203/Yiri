@@ -285,3 +285,16 @@
 /* La page est prête dessous : l'écran de réveil ne doit plus la laisser
    transparaître pendant son fondu d'apparition. */
 .y-reveil-plein { animation: none; opacity: 1; }
+
+/* ---------- Noter : le point se pose sur le fil ---------- */
+.y-note-ok { gap: var(--y-space-4); }
+.y-note-fil { position: relative; height: 44px; margin: 8px 0 4px; }
+.y-note-fil-trait { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: var(--fil); opacity: 0.3; transform-origin: left; animation: y-fil-trace 0.5s ease-out both; }
+.y-note-point { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; box-sizing: border-box; border-radius: 50%; background: var(--fil); animation: y-point-pose 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s both; }
+.y-note-point-creux { background: var(--y-bg); border: 2.5px solid var(--fil); }
+.y-note-ok-actions { display: flex; gap: 10px; align-items: center; }
+@keyframes y-fil-trace { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes y-point-pose { 0% { opacity: 0; transform: translateY(-34px) scale(0.4); } 60% { opacity: 1; } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .y-note-fil-trait, .y-note-point { animation: none; }
+}
