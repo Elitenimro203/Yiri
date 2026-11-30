@@ -4,8 +4,8 @@ import type { Construction } from '../../api/constructions';
 import type { Engagement } from '../../api/engagements';
 import { aujourdhuiLocal, libelleJourRelatif } from '../../lib/dates';
 import Icone from './Icone';
+import { couleurFil } from '../../lib/fils';
 
-const FILS = ['var(--y-thread-2)', 'var(--y-thread-1)', 'var(--y-thread-3)'];
 
 interface Props {
   construction: Construction;
@@ -44,7 +44,7 @@ export default function CarteConstruction({
   return (
     <article className="y-carte">
       <div className="y-carte-ligne">
-        <div className="y-carte-fil" style={{ background: FILS[index % FILS.length] }} aria-hidden="true" />
+        <div className="y-carte-fil" style={{ background: couleurFil(index) }} aria-hidden="true" />
         <div className="y-carte-corps">
           <Link to={`/constructions/${c.id_construction}`} className="y-carte-nom y-title-card">{c.nom}</Link>
           {c.statut === 'en_pause' && <span className="y-statut">En pause</span>}

@@ -5,11 +5,17 @@ import { creerObservation } from '../../api/observations';
 import { aujourdhuiLocal } from '../../lib/dates';
 import { estClose } from '../../lib/constructions';
 import { signalerTraceAjoutee } from '../../lib/evenements';
+import { couleurFil } from '../../lib/fils';
 
 // « Qu'est-ce qui s'est passé ? », accessible de partout (bouton + ou
 // « Noter »). Ni une Action ni une Observation n'exigent de Construction
 // (décision provisoire, docs/DECISIONS.md) : une trace peut exister seule,
 // et être rattachée plus tard.
+// Après l'enregistrement, la feuille montre un court instant le point qui se
+// pose sur le fil de sa Construction : rien à cocher, juste ce qui s'est passé.
+
+type Note = { type: 'action' | 'observation'; nom: string | null; couleur: string };
+const DUREE_CONFIRMATION_MS = 2600;
 
 export default function FeuilleNoter({ onFermer }: { onFermer: () => void }) {
   const [type, setType] = useState<'action' | 'observation'>('action');
@@ -19,6 +25,7 @@ export default function FeuilleNoter({ onFermer }: { onFermer: () => void }) {
   const [date, setDate] = useState(aujourdhuiLocal());
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [note, setNote] = useState<Note | null>(null);
   const champ = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -53,11 +60,55 @@ export default function FeuilleNoter({ onFermer }: { onFermer: () => void }) {
         await creerObservation({ contenu: texte, id_axe: idConstruction });
       }
       signalerTraceAjoutee();
-      onFermer();
+      const index = constructions.findIndex((c) => c.id_construction === idConstruction);
+      setNote({
+        type,
+        nom: index >= 0 ? constructions[index].nom : null,
+        couleur: index >= 0 ? couleurFil(index) : 'var(--y-ink-muted)',
+      });
+      setEnvoi(false);
     } catch {
       setErreur("Impossible d'enregistrer. Réessaie dans un instant.");
       setEnvoi(false);
     }
+  }
+
+  // Fermeture automatique, sauf si la personne choisit de noter autre chose.
+  useEffect(() => {
+    if (!note) return;
+    const t = window.setTimeout(onFermer, DUREE_CONFIRMATION_MS);
+    return () => window.clearTimeout(t);
+  }, [note, onFermer]);
+
+  function noterAutreChose() {
+    setNote(null);
+    setContenu('');
+    window.setTimeout(() => champ.current?.focus(), 0);
+  }
+
+  if (note) {
+    const phrase = note.nom
+      ? `${note.type === 'action' ? 'Un point de plus' : 'Une observation de plus'} sur le fil ${note.nom}.`
+      : 'Gardé dans tes notes. Tu pourras le rattacher à une Construction plus tard.';
+    return (
+      <div className="y-voile" onClick={onFermer}>
+        <section className="y-feuille y-note-ok" role="dialog" aria-modal="true" aria-labelledby="titre-note-ok" onClick={(e) => e.stopPropagation()}>
+          <div className="y-feuille-poignee" aria-hidden="true" />
+          <div className="y-note-fil" aria-hidden="true" style={{ ['--fil' as string]: note.couleur }}>
+            <span className="y-note-fil-trait" />
+            <span className={`y-note-point${note.type === 'observation' ? ' y-note-point-creux' : ''}`} />
+          </div>
+          <div role="status">
+            <h2 id="titre-note-ok" className="y-title-sheet">C'est noté.</h2>
+            <p className="y-body y-muted">{phrase}</p>
+          </div>
+          <div className="y-note-ok-actions">
+            <button type="button" className="y-btn y-btn-secondaire" onClick={noterAutreChose}>Noter autre chose</button>
+            <button type="button" className="y-btn y-btn-texte" onClick={onFermer}>Fermer</button>
+          </div>
+        </section>
+      </div>
+    );
   }
 
   return (
