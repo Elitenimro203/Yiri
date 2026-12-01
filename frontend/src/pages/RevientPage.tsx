@@ -7,6 +7,7 @@ import '../design/yiri-ui.css';
 import { ARevoir, Verdict, creerRevisite, getARevoir } from '../api/revisites';
 import { ApiError } from '../api/client';
 import { aujourdhuiLocal, ecartEnJours } from '../lib/dates';
+import CaTaAide from '../components/yiri/CaTaAide';
 import { duree, ilYA } from '../lib/anciennete';
 
 // « Ça te revient » : une ancienne observation revient, une fois par jour au
@@ -123,6 +124,9 @@ export default function RevientPage() {
                 <p className="y-body y-muted" role="status">D'accord. Elle reviendra dans quelques semaines.</p>
               )}
               {erreur && <p className="y-erreur" role="alert">{erreur}</p>}
+              {(etat === 'tient' || etat === 'change' || etat === 'incertain') && (
+                <CaTaAide rituel="revient" question={"Relire cette observation t'a aidé\u202f?"} />
+              )}
               {(etat === 'tient' || etat === 'change' || etat === 'incertain') && (
                 <div><button type="button" className="y-btn y-btn-secondaire" onClick={() => navigate('/today')}>Revenir à Aujourd'hui</button></div>
               )}

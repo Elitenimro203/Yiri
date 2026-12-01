@@ -22,6 +22,7 @@ import { useTraceAjoutee, ouvrirNoter } from '../lib/evenements';
 import { etapeDebut, actionsLibres, accueilDejaVu, marquerAccueilVu } from '../lib/premiersJours';
 import Accueil from '../components/yiri/Accueil';
 import ActionsLibres from '../components/yiri/ActionsLibres';
+import MiniSaison from '../components/yiri/MiniSaison';
 import { momentDuJour } from '../lib/moment';
 import { veilleeProposee } from '../lib/veillee';
 import { ARevoir, getARevoir } from '../api/revisites';
@@ -242,6 +243,10 @@ export default function TodayPage() {
                 <span className="y-label y-muted">Une langue, un sport, un projet, une relation… Dans Yiri, on appelle ça une Construction. Tu peux aussi continuer à noter sans.</span>
               </Link>
             </>
+          )}
+
+          {pret && etape === 'installe' && saisonActive && (
+            <MiniSaison saison={saisonActive} constructions={constructions} actions={actions} observations={observations} aujourdhui={aujourdhui} />
           )}
 
           {proposerVeillee && (

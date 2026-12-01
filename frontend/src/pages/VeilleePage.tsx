@@ -10,6 +10,7 @@ import { ApiError } from '../api/client';
 import { attribuerVoies, lundiDe, voieDe } from '../lib/trajectoireFils';
 import { joursDeLaSemaine, semaineARelire } from '../lib/veillee';
 import { aujourdhuiLocal } from '../lib/dates';
+import CaTaAide from '../components/yiri/CaTaAide';
 
 // La veillée du dimanche : relire sa semaine, une question à la fois, en
 // plein écran sombre. Trois questions, aucune obligatoire sauf ce que tu
@@ -169,6 +170,7 @@ export default function VeilleePage() {
             <h1 className="y-veillee-titre">Semaine relue.</h1>
             {phraseFinale && <p className="y-veillee-citation">« {phraseFinale} »</p>}
             <p className="y-body y-muted">Ta réflexion rejoint ta Trajectoire. Elle t'attendra en fin de Saison.</p>
+            <CaTaAide rituel="veillee" question={"Relire ta semaine t'a aidé\u202f?"} />
             <div className="y-veillee-actions">
               <button type="button" className="y-btn y-veillee-suivant" onClick={() => navigate('/today')}>Bonne nuit</button>
             </div>
