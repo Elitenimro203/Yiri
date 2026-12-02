@@ -5,6 +5,7 @@ from app.core.config import get_settings
 from app.core.database import Base, engine
 from app.core.migrations import (
     ajouter_google_sub_sur_utilisateurs,
+    ajouter_notifier_sur_notifications,
     ajouter_id_engagement_sur_entrees_suivi,
     faire_evoluer_bilans_vers_reflexion,
     faire_evoluer_programme_vers_saison,
@@ -40,6 +41,7 @@ def on_startup():
     # colonne nullable id_engagement doit être ajoutée à part, après coup.
     ajouter_id_engagement_sur_entrees_suivi(engine)
     ajouter_google_sub_sur_utilisateurs(engine)
+    ajouter_notifier_sur_notifications(engine)
     # Mission 4 : fait évoluer `bilans` vers le modèle Réflexion (colonnes
     # nullables ajoutées + contraintes NOT NULL historiques assouplies).
     faire_evoluer_bilans_vers_reflexion(engine)

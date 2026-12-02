@@ -371,3 +371,19 @@ def _ouvrir_action_sqlite(engine: Engine, colonnes_existantes: set[str]) -> None
         connexion.execute(text("PRAGMA legacy_alter_table=OFF"))
         connexion.execute(text("PRAGMA foreign_keys=ON"))
         connexion.commit()
+
+
+def ajouter_notifier_sur_notifications(engine: Engine) -> None:
+    """
+    « Ta journée » : ajoute la colonne `notifier` (booléen, vrai par défaut)
+    à `notifications`. Les rappels existants restent notifiés : rien ne change
+    pour eux. Idempotent, sûr à chaque démarrage, après create_all().
+    """
+    inspecteur = inspect(engine)
+    if "notifications" not in inspecteur.get_table_names():
+        return
+    if "notifier" in {c["name"] for c in inspecteur.get_columns("notifications")}:
+        return
+    defaut = "TRUE" if engine.dialect.name == "postgresql" else "1"
+    with engine.begin() as connexion:
+        connexion.execute(text(f"ALTER TABLE notifications ADD COLUMN notifier BOOLEAN NOT NULL DEFAULT {defaut}"))

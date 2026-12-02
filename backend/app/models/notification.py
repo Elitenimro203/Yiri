@@ -14,6 +14,9 @@ class Notification(Base):
     heure = Column(Time, nullable=False)
     jours_actifs = Column(String(20), nullable=False)  # ex: "1,2,3,4,5,6,7"
     actif = Column(Boolean, default=True, nullable=False)
+    # « Ta journée » : un bloc peut apparaître dans la journée sans sonner.
+    # Seuls les rappels « notifier » partent en notification push.
+    notifier = Column(Boolean, default=True, nullable=False, server_default="1")
 
     utilisateur = relationship("Utilisateur", back_populates="notifications")
     axe = relationship("Axe", back_populates="notifications")

@@ -30,6 +30,7 @@ export default function RappelsPage() {
   const [heure, setHeure] = useState('19:30');
   const [joursChoisis, setJoursChoisis] = useState<Set<number>>(new Set([1, 2, 3, 4, 5, 6, 7]));
   const [constructionId, setConstructionId] = useState<string>('');
+  const [notifier, setNotifier] = useState(true);
   const [creationEnCours, setCreationEnCours] = useState(false);
 
   async function charger() {
@@ -68,6 +69,7 @@ export default function RappelsPage() {
         libelle: libelle.trim(),
         heure: `${heure}:00`,
         jours_actifs: [...joursChoisis].sort((a, b) => a - b).join(','),
+        notifier,
         id_axe: constructionId ? parseInt(constructionId, 10) : null,
       });
       setLibelle('');
@@ -82,6 +84,11 @@ export default function RappelsPage() {
   async function handleToggleActif(r: Rappel) {
     await modifierRappel(r.id_notification, { actif: !r.actif }).catch(() => setErreur('Impossible de modifier le rappel.'));
     await charger();
+  }
+
+  async function handleToggleNotifier(r: Rappel) {
+    await modifierRappel(r.id_notification, { notifier: !r.notifier }).catch(() => setErreur('Impossible de modifier le rappel.'));
+    charger();
   }
 
   async function handleSupprimer(r: Rappel) {
@@ -103,19 +110,19 @@ export default function RappelsPage() {
       <main className="page-main yiri" data-yiri-theme={apparence.theme} data-yiri-pret={chargement ? "0" : "1"} style={{ flex: 1, width: '100%', padding: 0 }}>
         <div className="y-page">
           <header className="y-entete-page">
-            <p className="y-overline">Rappels</p>
-            <h1 className="y-question">Quand veux-tu que Yiri te fasse signe&#8239;?</h1>
-            <p className="y-body y-muted">Une notification sur ton téléphone, aux heures que tu choisis. Un signe, jamais une injonction.</p>
+            <p className="y-overline">Ta journée</p>
+            <h1 className="y-question">À quelle heure fais-tu quoi&#8239;?</h1>
+            <p className="y-body y-muted">Chaque bloc s'affiche dans « Ta journée », sur Aujourd'hui. Ceux qui ont une cloche te font aussi signe sur ton téléphone. Un repère, jamais une injonction.</p>
           </header>
 
           {erreur && <p className="y-erreur" role="alert">{erreur}</p>}
 
           <section className="y-section" aria-labelledby="rap-tes">
-            <h2 id="rap-tes" className="y-overline y-muted">Tes rappels</h2>
+            <h2 id="rap-tes" className="y-overline y-muted">Tes blocs</h2>
             {chargement && <p className="y-muted">Chargement…</p>}
-            {!chargement && rappels.length === 0 && <p className="y-label y-muted">Aucun rappel pour l'instant.</p>}
+            {!chargement && rappels.length === 0 && <p className="y-label y-muted">Aucun bloc pour l'instant.</p>}
             <ul className="y-traj-fil" role="list">
-              {rappels.map((r) => (
+              {[...rappels].sort((a, b) => a.heure.localeCompare(b.heure)).map((r) => (
                 <li key={r.id_notification} className={`y-rappel${r.actif ? '' : ' y-rappel-eteint'}`}>
                   <span className="y-rappel-heure">{r.heure.slice(0, 5)}</span>
                   <span className="y-rappel-corps">
@@ -124,11 +131,15 @@ export default function RappelsPage() {
                       {libelleJours(r.jours_actifs)}
                       {r.id_axe != null && nomConstruction(r.id_axe) && <> · {nomConstruction(r.id_axe)}</>}
                       {!r.actif && <> · en pause</>}
+                      {r.actif && <> · {r.notifier ? 'te fait signe' : 'silencieux'}</>}
                     </span>
                   </span>
                   <span className="y-actions-ligne">
-                    <button type="button" className="y-btn y-btn-texte" onClick={() => handleToggleActif(r)}>
-                      {r.actif ? 'Mettre en pause' : 'Réactiver'}
+                    <button type="button" className="y-btn y-btn-texte" onClick={() => handleToggleNotifier(r)} aria-label={r.notifier ? `Rendre ${r.libelle} silencieux` : `Faire sonner ${r.libelle}`}>
+                      {r.notifier ? 'Silence' : 'Sonner'}
+                    </button>
+                    <button type="button" className="y-btn y-btn-texte" onClick={() => handleToggleActif(r)} aria-label={r.actif ? `Mettre ${r.libelle} en pause` : `Réactiver ${r.libelle}`}>
+                      {r.actif ? 'Pause' : 'Réactiver'}
                     </button>
                     <button type="button" className="y-btn y-btn-texte y-erreur" onClick={() => handleSupprimer(r)} aria-label={`Supprimer ${r.libelle}`}>
                       Supprimer
@@ -140,10 +151,10 @@ export default function RappelsPage() {
           </section>
 
           <section className="y-section y-carte-note" aria-labelledby="rap-nouveau">
-            <h2 id="rap-nouveau" className="y-title-card">Nouveau rappel</h2>
+            <h2 id="rap-nouveau" className="y-title-card">Nouveau bloc</h2>
             <label className="y-label y-refl-champ">
               Libellé
-              <input className="y-champ" placeholder="ex. Réveil 4h" value={libelle} onChange={(e) => setLibelle(e.target.value)} maxLength={100} />
+              <input className="y-champ" placeholder="ex. Bloc profond — Parcours Data" value={libelle} onChange={(e) => setLibelle(e.target.value)} maxLength={100} />
             </label>
             <div className="y-form-ligne y-actions-ligne">
               <label className="y-label y-refl-champ">
@@ -178,8 +189,12 @@ export default function RappelsPage() {
               </div>
               <p className="y-caption y-muted">{joursChoisis.size === 0 ? 'Choisis au moins un jour.' : libelleJours([...joursChoisis].join(','))}</p>
             </div>
+            <label className="y-label y-rappel-notifier">
+              <input type="checkbox" checked={notifier} onChange={(e) => setNotifier(e.target.checked)} />
+              Me faire signe à cette heure (notification)
+            </label>
             <button type="button" className="y-btn y-btn-principal" onClick={handleCreer} disabled={creationEnCours || !formulaireValide}>
-              {creationEnCours ? 'Création…' : 'Créer le rappel'}
+              {creationEnCours ? 'Création…' : 'Ajouter le bloc'}
             </button>
           </section>
 
