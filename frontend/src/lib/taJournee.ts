@@ -27,3 +27,19 @@ export function situer(blocs: Bloc[], date: Date): { courant: Bloc | null; suiva
   const suivant = blocs.find((b) => b.heure > maintenant) ?? null;
   return { courant, suivant };
 }
+
+/** Les blocs d'un jour de la semaine (1 = lundi … 7 = dimanche), y compris ceux en pause. */
+export function blocsPourJour(rappels: Rappel[], jourIso: number): Rappel[] {
+  return rappels
+    .filter((r) => r.jours_actifs.split(',').map((j) => Number(j.trim())).includes(jourIso))
+    .sort((a, b) => a.heure.localeCompare(b.heure) || a.id_notification - b.id_notification);
+}
+
+/** Heure de fin d'un bloc : le début du bloc actif suivant ce jour-là (null pour le dernier). */
+export function finDe<T extends { heure: string; actif?: boolean }>(blocs: T[], index: number): string | null {
+  const debut = blocs[index].heure.slice(0, 5);
+  const suivant = blocs.slice(index + 1).find((b) => b.actif !== false && b.heure.slice(0, 5) > debut);
+  return suivant ? suivant.heure.slice(0, 5) : null;
+}
+
+export const jourIsoDe = iso;

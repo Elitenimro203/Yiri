@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Rappel } from '../api/notifications';
-import { blocsDuJour, situer } from './taJournee';
+import { blocsDuJour, blocsPourJour, finDe, situer } from './taJournee';
 
 const r = (id: number, heure: string, jours: string, extra: Partial<Rappel> = {}): Rappel => ({
   id_notification: id, libelle: `B${id}`, heure: `${heure}:00`, jours_actifs: jours, actif: true, notifier: true, id_axe: null, ...extra,
@@ -28,5 +28,18 @@ describe('Ta journée', () => {
     expect(situer(blocs, lundi(4))).toMatchObject({ courant: null, suivant: { id: 3 } });
     expect(situer(blocs, lundi(8, 30)).courant?.libelle).toBe('Parcours Data');
     expect(situer(blocs, lundi(23))).toMatchObject({ courant: { id: 4 }, suivant: null });
+  });
+});
+
+describe('page Ta journée', () => {
+  const rs = [r(1, '08:30', '1,3'), r(2, '04:30', '1,2'), r(3, '12:00', '1', { actif: false }), r(4, '14:00', '1')];
+  it('blocs d’un jour, pauses comprises, triés', () => {
+    expect(blocsPourJour(rs, 1).map((b) => b.id_notification)).toEqual([2, 1, 3, 4]);
+    expect(blocsPourJour(rs, 2).map((b) => b.id_notification)).toEqual([2]);
+  });
+  it('la fin d’un bloc est le début du bloc actif suivant', () => {
+    const lun = blocsPourJour(rs, 1);
+    expect(finDe(lun, 1)).toBe('14:00'); // le bloc de 12:00 est en pause
+    expect(finDe(lun, 3)).toBeNull();
   });
 });

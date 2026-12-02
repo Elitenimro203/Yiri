@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Rappel } from '../../api/notifications';
 import type { Construction } from '../../api/constructions';
-import { blocsDuJour, situer } from '../../lib/taJournee';
+import { blocsDuJour, finDe, situer } from '../../lib/taJournee';
+import Icone from './Icone';
 
 // « Ta journée » sur Aujourd'hui : maintenant, ensuite, et toute la journée
 // en un toucher. C'est le cadre que tu t'es donné, affiché pour t'y
@@ -39,7 +40,7 @@ export default function TaJournee({ rappels, constructions }: { rappels: Rappel[
         <span className="y-journee-ligne">
           <span className="y-caption y-muted">Maintenant</span>
           <span className="y-journee-titre">{courant ? courant.libelle : 'Pas encore commencé'}</span>
-          {courant && <span className="y-caption y-muted">depuis {courant.heure}{nom(courant.idConstruction) ? ` · ${nom(courant.idConstruction)}` : ''}</span>}
+          {courant && <span className="y-caption y-muted">{courant.heure}{suivant ? ` → ${suivant.heure}` : ''}{nom(courant.idConstruction) ? ` · ${nom(courant.idConstruction)}` : ''}</span>}
         </span>
         {suivant && (
           <span className="y-journee-ligne y-journee-ensuite">
@@ -51,16 +52,17 @@ export default function TaJournee({ rappels, constructions }: { rappels: Rappel[
       </button>
       {ouverte && (
         <ol className="y-journee-liste" role="list">
-          {blocs.map((b) => {
+          {blocs.map((b, i) => {
+            const fin = finDe(blocs, i);
             const etat = courant && b.id === courant.id ? 'courant' : b.heure <= hhmm ? 'passe' : 'avenir';
             return (
               <li key={b.id} className={`y-journee-bloc y-journee-${etat}`} aria-current={etat === 'courant' ? 'time' : undefined}>
-                <span className="y-journee-heure">{b.heure}</span>
+                <span className="y-journee-heure">{b.heure}{fin && <span className="y-journee-fin"> → {fin}</span>}</span>
                 <span className="y-journee-libelle">
                   {b.libelle}
                   {nom(b.idConstruction) && <span className="y-caption y-muted"> · {nom(b.idConstruction)}</span>}
                 </span>
-                {b.notifier && <span className="y-journee-cloche" title="Te fait signe" aria-label="Notification">•</span>}
+                {b.notifier ? <span className="y-journee-cloche" title="Te fait signe" aria-label="Te fait signe"><Icone nom="rappels" /></span> : <span />}
               </li>
             );
           })}

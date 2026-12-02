@@ -404,3 +404,14 @@
 /* Liste des blocs : actions compactes, sur une ligne, pour une journée de 30 blocs. */
 .y-rappel .y-actions-ligne { gap: 2px 6px; flex-wrap: wrap; }
 .yiri .y-rappel .y-actions-ligne .y-btn { min-height: 36px; padding: 0 8px; font-size: 13px; }
+/* Ta journée : onglets par jour, cloche, fin de bloc */
+.y-journee-onglets { margin-bottom: 4px; }
+.y-journee-jour { margin: 6px 0 0; }
+.y-rappel { grid-template-columns: 64px minmax(0, 1fr) auto; }
+.y-rappel .y-actions-ligne { grid-column: 2 / span 2; }
+.yiri .y-rappel-cloche { align-self: start; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: transparent; color: var(--y-ink-muted); opacity: 0.45; cursor: pointer; }
+.yiri .y-rappel-cloche svg { width: 20px; height: 20px; }
+.yiri .y-rappel-cloche-on { color: var(--y-accent); opacity: 1; background: color-mix(in srgb, var(--y-accent) 10%, transparent); }
+.y-journee-bloc { grid-template-columns: 96px 1fr auto; }
+.y-journee-fin { font-weight: 400; opacity: 0.7; }
+.y-journee-cloche svg { width: 16px; height: 16px; }
