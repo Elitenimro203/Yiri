@@ -23,6 +23,8 @@ import { etapeDebut, actionsLibres, accueilDejaVu, marquerAccueilVu } from '../l
 import Accueil from '../components/yiri/Accueil';
 import ActionsLibres from '../components/yiri/ActionsLibres';
 import MiniSaison from '../components/yiri/MiniSaison';
+import TaJournee from '../components/yiri/TaJournee';
+import { Rappel, listRappels } from '../api/notifications';
 import { momentDuJour } from '../lib/moment';
 import { veilleeProposee } from '../lib/veillee';
 import { ARevoir, getARevoir } from '../api/revisites';
@@ -64,6 +66,7 @@ export default function TodayPage() {
   const [accueilVu, setAccueilVu] = useState(accueilDejaVu);
   const [erreur, setErreur] = useState<string | null>(null);
   const [aRevoir, setARevoir] = useState<ARevoir | null>(null);
+  const [rappels, setRappels] = useState<Rappel[]>([]);
 
   const [nouvelleObservation, setNouvelleObservation] = useState('');
   const [envoiObservationEnCours, setEnvoiObservationEnCours] = useState(false);
@@ -115,6 +118,7 @@ export default function TodayPage() {
 
     chargerActionsEtObservations().catch(() => {});
     listerMesReflexions().then(setReflexions).catch(() => {});
+    listRappels().then(setRappels).catch(() => {});
     // « Ça te revient » : le matin seulement, au plus une par jour (règle serveur).
     if (momentDuJour(new Date()) === 'matin') getARevoir().then(setARevoir).catch(() => {});
   }, []);
@@ -244,6 +248,8 @@ export default function TodayPage() {
               </Link>
             </>
           )}
+
+          {pret && etape === 'installe' && <TaJournee rappels={rappels} constructions={constructions} />}
 
           {pret && etape === 'installe' && saisonActive && (
             <MiniSaison saison={saisonActive} constructions={constructions} actions={actions} observations={observations} aujourdhui={aujourdhui} />

@@ -46,7 +46,7 @@ export default function ReglagesApparence({ apparence, onChange }: Props) {
         </div>
       </div>
       <div className="y-actions-ligne">
-        <Link to="/reminders" className="y-btn y-btn-secondaire"><Icone nom="rappels" /> Rappels</Link>
+        <Link to="/reminders" className="y-btn y-btn-secondaire"><Icone nom="rappels" /> Ta journée et rappels</Link>
         <button type="button" className="y-btn y-btn-texte" onClick={deconnecter}><Icone nom="sortir" /> Se déconnecter</button>
       </div>
     </section>

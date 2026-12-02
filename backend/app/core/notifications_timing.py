@@ -12,6 +12,9 @@ def notification_doit_partir(notif: Notification, maintenant: datetime) -> bool:
     """
     if not notif.actif:
         return False
+    # Un bloc « silencieux » s'affiche dans Ta journée mais ne sonne pas.
+    if getattr(notif, 'notifier', True) is False:
+        return False
 
     jour_iso = maintenant.isoweekday()  # 1=lundi..7=dimanche, même convention que jours_actifs
     jours = {int(j.strip()) for j in notif.jours_actifs.split(',')}

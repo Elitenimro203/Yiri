@@ -52,7 +52,7 @@ export default function Sidebar() {
         <div className="y-rail-bas">
           <NavLink to="/reminders" className="y-rail-lien">
             <Icone nom="rappels" />
-            Rappels
+            Ta journée
           </NavLink>
           <p className="y-caption y-muted y-rail-nom">{utilisateur?.nom}</p>
           <button type="button" className="y-rail-lien y-rail-sortir" onClick={deconnecter}>

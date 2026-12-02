@@ -383,3 +383,35 @@
 .y-mini-trait { position: absolute; left: 0; right: 0; top: 2px; height: 2px; border-radius: 1px; background: var(--fil); opacity: 0.22; }
 .y-mini-perle { position: absolute; top: 1px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--fil); }
 .y-mini-anneau { position: absolute; top: 0; width: 6px; height: 6px; margin-left: -3px; box-sizing: border-box; border-radius: 50%; border: 1.25px solid var(--fil); background: var(--y-bg); }
+
+/* ---------- Ta journée ---------- */
+.y-journee { display: flex; flex-direction: column; gap: 8px; }
+.yiri .y-journee-carte { display: flex; flex-direction: column; gap: 12px; width: 100%; padding: 18px 20px; border: 1px solid var(--y-line); border-radius: var(--y-radius-card, 22px); background: var(--y-surface); color: var(--y-ink); text-align: left; font: inherit; cursor: pointer; }
+.y-journee-ligne { display: flex; flex-direction: column; gap: 2px; }
+.y-journee-titre { font-family: var(--y-font-display); font-size: 22px; line-height: 1.2; }
+.y-journee-ensuite { padding-top: 10px; border-top: 1px solid var(--y-line); }
+.y-journee-toggle { font-size: 13px; }
+.y-journee-liste { list-style: none; margin: 0; padding: 4px 0 0; display: flex; flex-direction: column; }
+.y-journee-bloc { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: baseline; padding: 9px 4px; border-bottom: 1px solid var(--y-line); }
+.y-journee-heure { font: 600 13px var(--y-font-sans); font-variant-numeric: tabular-nums; color: var(--y-ink-muted); }
+.y-journee-libelle { font-size: 15px; line-height: 1.35; }
+.y-journee-passe { opacity: 0.45; }
+.y-journee-courant { border-radius: 10px; background: color-mix(in srgb, var(--y-accent) 10%, transparent); }
+.y-journee-courant .y-journee-heure { color: var(--y-accent); }
+.y-journee-cloche { color: var(--y-accent); font-size: 18px; line-height: 1; }
+.y-rappel-notifier { display: flex; align-items: center; gap: 10px; min-height: var(--y-touch-min); }
+.y-rappel-notifier input { width: 20px; height: 20px; accent-color: var(--y-accent); }
+/* Liste des blocs : actions compactes, sur une ligne, pour une journée de 30 blocs. */
+.y-rappel .y-actions-ligne { gap: 2px 6px; flex-wrap: wrap; }
+.yiri .y-rappel .y-actions-ligne .y-btn { min-height: 36px; padding: 0 8px; font-size: 13px; }
+/* Ta journée : onglets par jour, cloche, fin de bloc */
+.y-journee-onglets { margin-bottom: 4px; }
+.y-journee-jour { margin: 6px 0 0; }
+.y-rappel { grid-template-columns: 64px minmax(0, 1fr) auto; }
+.y-rappel .y-actions-ligne { grid-column: 2 / span 2; }
+.yiri .y-rappel-cloche { align-self: start; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: transparent; color: var(--y-ink-muted); opacity: 0.45; cursor: pointer; }
+.yiri .y-rappel-cloche svg { width: 20px; height: 20px; }
+.yiri .y-rappel-cloche-on { color: var(--y-accent); opacity: 1; background: color-mix(in srgb, var(--y-accent) 10%, transparent); }
+.y-journee-bloc { grid-template-columns: 96px 1fr auto; }
+.y-journee-fin { font-weight: 400; opacity: 0.7; }
+.y-journee-cloche svg { width: 16px; height: 16px; }

@@ -6,6 +6,7 @@ export interface Rappel {
   heure: string; // "HH:MM:SS"
   jours_actifs: string;
   actif: boolean;
+  notifier: boolean;
   id_axe: number | null;
 }
 
@@ -14,6 +15,7 @@ export interface RappelCreate {
   heure: string;
   jours_actifs: string;
   id_axe?: number | null;
+  notifier?: boolean;
 }
 
 export const listRappels = (): Promise<Rappel[]> => apiRequest('/notifications');
@@ -21,7 +23,7 @@ export const listRappels = (): Promise<Rappel[]> => apiRequest('/notifications')
 export const creerRappel = (payload: RappelCreate): Promise<Rappel> =>
   apiRequest('/notifications', { method: 'POST', body: payload });
 
-export const modifierRappel = (id: number, payload: Partial<RappelCreate & { actif: boolean }>): Promise<Rappel> =>
+export const modifierRappel = (id: number, payload: Partial<RappelCreate & { actif: boolean; notifier: boolean }>): Promise<Rappel> =>
   apiRequest(`/notifications/${id}`, { method: 'PATCH', body: payload });
 
 export const supprimerRappel = (id: number): Promise<void> =>

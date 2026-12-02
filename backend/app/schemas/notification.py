@@ -8,6 +8,7 @@ class NotificationCreate(BaseModel):
     heure: time
     jours_actifs: str  # ex: "1,2,3,4,5,6,7"
     id_axe: int | None = None
+    notifier: bool = True
 
     @field_validator("jours_actifs")
     @classmethod
@@ -26,6 +27,7 @@ class NotificationUpdate(BaseModel):
     heure: time | None = None
     jours_actifs: str | None = None
     actif: bool | None = None
+    notifier: bool | None = None
 
 
 class NotificationOut(BaseModel):
@@ -34,6 +36,7 @@ class NotificationOut(BaseModel):
     heure: time
     jours_actifs: str
     actif: bool
+    notifier: bool
     id_axe: int | None
 
     class Config:
