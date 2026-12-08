@@ -8,6 +8,7 @@ import ConstructionsPage from './pages/ConstructionsPage';
 import ConstructionDetailPage from './pages/ConstructionDetailPage';
 import TrajectoryPage from './pages/TrajectoryPage';
 import ReflectionsPage from './pages/ReflectionsPage';
+import ReflexionPage from './pages/ReflexionPage';
 import RappelsPage from './pages/RappelsPage';
 import VeilleePage from './pages/VeilleePage';
 import RevientPage from './pages/RevientPage';
@@ -91,6 +92,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <ReflectionsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reflechir"
+            element={
+              <ProtectedRoute>
+                <ReflexionPage />
               </ProtectedRoute>
             }
           />
