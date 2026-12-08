@@ -20,7 +20,11 @@ function graine(n: number) {
   };
 }
 
-interface Feuille { x: number; y: number; r: number; a: number; teinte: number }
+// Style « savane » (choisi par Peniel) : les feuilles ovales de la première
+// version, posées en étages plats comme un acacia — un dessous sombre, un
+// dessus éclairé d'en haut à gauche.
+type Ton = 'fonce' | 'base' | 'moyen' | 'clair';
+interface Feuille { x: number; y: number; r: number; a: number; ton: Ton; reflet: boolean }
 
 export function dessinerArbre(seed: number) {
   const hasard = graine(seed);
@@ -51,32 +55,40 @@ export function dessinerArbre(seed: number) {
     const ang = Math.PI / 2 + (i - (nb - 1) / 2) * entre(0.55, 0.75);
     pousser(cx, haut + 6, ang, entre(48, 62), 6, 3);
   }
-  const feuilles: Feuille[] = [];
+  const dessous: Feuille[] = [];
+  const dessus: Feuille[] = [];
   for (const b of bouts) {
-    const n = 2 + Math.floor(hasard() * 3);
-    for (let k = 0; k < n; k++) {
-      feuilles.push({ x: b.x + entre(-14, 14), y: b.y + entre(-12, 8), r: entre(5, 9), a: entre(0, 180), teinte: Math.floor(hasard() * 3) });
+    for (let k = 0; k < 9; k++) {
+      dessous.push({ x: b.x + entre(-18, 18), y: b.y + 1 + entre(-2.5, 2.5), r: entre(4.5, 7), a: entre(-15, 15), ton: 'fonce', reflet: false });
+    }
+    for (let k = 0; k < 10; k++) {
+      const x = b.x + entre(-17, 17);
+      const ton: Ton = x < b.x - 6 && hasard() < 0.6 ? 'clair' : k % 3 === 0 ? 'moyen' : 'base';
+      dessus.push({ x, y: b.y - 5 + entre(-3, 3), r: entre(4.5, 7.5), a: entre(-20, 20), ton, reflet: true });
     }
   }
-  // La phrase se pose sur la feuille la plus haute du côté gauche.
-  const appui = feuilles.reduce((m, f) => (f.x < cx && f.y < m.y ? f : m), feuilles[0]);
-  return { branches, feuilles, appui };
+  const feuilles = [...dessous, ...dessus];
+  return { branches, feuilles };
 }
 
 export default function ArbreSaison({ seed, phrase, source }: { seed: number; phrase: string | null; source?: string }) {
-  const { branches, feuilles, appui } = useMemo(() => dessinerArbre(seed), [seed]);
+  const { branches, feuilles } = useMemo(() => dessinerArbre(seed), [seed]);
   return (
     <figure className="y-arbre-saison">
-      <svg viewBox={`0 0 ${L} ${H}`} role="img" aria-label="L'arbre de ta Saison">
+      <svg viewBox={`0 74 ${L} ${H - 74}`} role="img" aria-label="L'arbre de ta Saison">
         <ellipse cx={L / 2} cy={H - 12} rx={120} ry={9} className="y-arbre-ombre" />
         {branches.map((b, i) => <path key={i} d={b.d} strokeWidth={b.e} className="y-arbre-bois" />)}
-        {feuilles.map((f, i) => (
-          <ellipse key={i} cx={f.x} cy={f.y} rx={f.r} ry={f.r * 0.6} transform={`rotate(${f.a.toFixed(0)} ${f.x.toFixed(1)} ${f.y.toFixed(1)})`} className={`y-arbre-feuille y-t${f.teinte}`} />
-        ))}
-        {phrase && <circle cx={appui.x} cy={appui.y} r={11} className="y-arbre-appui" />}
+        <g className="y-arbre-feuillage">
+          {feuilles.map((f, i) => (
+            <g key={i} transform={`translate(${f.x.toFixed(1)} ${f.y.toFixed(1)}) rotate(${f.a.toFixed(0)})`}>
+              <ellipse rx={f.r.toFixed(1)} ry={(f.r * 0.58).toFixed(1)} className={`y-sv-${f.ton}`} />
+              {f.reflet && <ellipse cx={(-f.r * 0.28).toFixed(1)} cy={(-f.r * 0.16).toFixed(1)} rx={(f.r * 0.42).toFixed(1)} ry={(f.r * 0.17).toFixed(1)} className="y-sv-reflet" />}
+            </g>
+          ))}
+        </g>
       </svg>
       {phrase && (
-        <figcaption className="y-arbre-phrase" style={{ left: `${Math.min(((appui.x + 18) / L) * 100, 55)}%`, top: `${((appui.y + 14) / H) * 100}%` }}>
+        <figcaption className="y-arbre-phrase">
           {source && <span className="y-caption y-muted">{source}</span>}
           <span className="y-arbre-phrase-texte">« {phrase} »</span>
         </figcaption>
