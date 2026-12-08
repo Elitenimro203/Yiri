@@ -38,13 +38,14 @@ export default function Sidebar() {
   // Le soir, Aujourd'hui passe dans le noir : la navigation suit.
   const soirSurAujourdhui = (pathname === '/' || pathname === '/today') && humeurDuJour(new Date()) === 'soir';
   const [noterOuvert, setNoterOuvert] = useState(false);
-  useOuvrirNoter(() => setNoterOuvert(true));
+  const [noterPour, setNoterPour] = useState<number | null>(null);
+  useOuvrirNoter((id) => { setNoterPour(id); setNoterOuvert(true); });
 
   return (
     <div className="yiri y-nav-racine" data-yiri-theme={soirSurAujourdhui ? 'noir' : apparence.theme} data-humeur={pathname === '/' || pathname === '/today' ? humeurDuJour(new Date()) : undefined}>
       <aside className="y-rail" aria-label="Navigation">
         <p className="y-rail-marque">Yiri</p>
-        <button type="button" className="y-btn y-btn-principal y-rail-noter" onClick={() => setNoterOuvert(true)}>
+        <button type="button" className="y-btn y-btn-principal y-rail-noter" onClick={() => { setNoterPour(null); setNoterOuvert(true); }}>
           <Icone nom="plus" /> Noter
         </button>
         <nav className="y-rail-nav" aria-label="Navigation principale">
@@ -77,12 +78,12 @@ export default function Sidebar() {
             </NavLink>
           ))}
         </nav>
-        <button type="button" className="y-fab" aria-label="Noter ce qui s'est passé" onClick={() => setNoterOuvert(true)}>
+        <button type="button" className="y-fab" aria-label="Noter ce qui s'est passé" onClick={() => { setNoterPour(null); setNoterOuvert(true); }}>
           <Icone nom="plus" />
         </button>
       </div>
 
-      {noterOuvert && <FeuilleNoter onFermer={() => setNoterOuvert(false)} />}
+      {noterOuvert && <FeuilleNoter idConstructionInitiale={noterPour} onFermer={() => setNoterOuvert(false)} />}
     </div>
   );
 }

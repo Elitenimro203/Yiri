@@ -17,10 +17,10 @@ import { couleurFil } from '../../lib/fils';
 type Note = { type: 'action' | 'observation'; nom: string | null; couleur: string };
 const DUREE_CONFIRMATION_MS = 2600;
 
-export default function FeuilleNoter({ onFermer }: { onFermer: () => void }) {
+export default function FeuilleNoter({ onFermer, idConstructionInitiale = null }: { onFermer: () => void; idConstructionInitiale?: number | null }) {
   const [type, setType] = useState<'action' | 'observation'>('action');
   const [constructions, setConstructions] = useState<Construction[]>([]);
-  const [idConstruction, setIdConstruction] = useState<number | null>(null);
+  const [idConstruction, setIdConstruction] = useState<number | null>(idConstructionInitiale);
   const [contenu, setContenu] = useState('');
   const [date, setDate] = useState(aujourdhuiLocal());
   const [envoi, setEnvoi] = useState(false);
