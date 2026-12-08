@@ -71,7 +71,8 @@ export default function TaJournee({ rappels, constructions, variante = 'carte' }
   }
 
   return (
-    <Link to="/reminders" className="y-maintenant" aria-label={etiquette}>
+    <div className="y-maintenant">
+      <Link to="/reminders" className="y-maintenant-lien-zone" aria-label={etiquette}>
       <span className="y-maintenant-tete">
         <span className="y-maintenant-etiquette"><span className="y-maintenant-point" aria-hidden="true" />Maintenant</span>
         {prog && <span className="y-maintenant-heures">{courant!.heure} → {prog.fin}</span>}
@@ -85,8 +86,10 @@ export default function TaJournee({ rappels, constructions, variante = 'carte' }
       </span>
       <span className="y-maintenant-pied">
         <span>{suivant ? <><span className="y-maintenant-discret">Ensuite · </span>{suivant.heure} {suivant.libelle}</> : <span className="y-maintenant-discret">Plus rien de prévu aujourd’hui</span>}</span>
-        <span className="y-maintenant-lien">Toute ma journée →</span>
+        <span className="y-maintenant-lien">Ta journée →</span>
       </span>
-    </Link>
+      </Link>
+      {courant && prog && <Link to="/concentration" className="y-maintenant-concentrer">Me concentrer sur ce bloc</Link>}
+    </div>
   );
 }

@@ -366,6 +366,9 @@ export default function RappelsPage() {
               titre={rappelFiche.notifier ? `Yiri te fait signe à ${rappelFiche.heure.slice(0, 5)}` : 'Bloc silencieux'}
               detail={rappelFiche.notifier ? 'Une notification, rien de plus' : 'Il reste visible dans ta journée'}
             />
+            {estAujourdhui && blocsVus.some((e) => e.rappel.id_notification === rappelFiche.id_notification && enCours(e)) && (
+              <Link to="/concentration" className="y-btn y-btn-principal y-fiche-concentrer">Me concentrer sur ce bloc</Link>
+            )}
             <div className="y-fiche-actions">
               <button type="button" onClick={() => ouvrirModifier(rappelFiche)}><Icone nom="modifier" taille={20} />Modifier</button>
               <button type="button" onClick={() => ouvrirDupliquer(rappelFiche)}><Icone nom="dupliquer" taille={20} />Dupliquer</button>
