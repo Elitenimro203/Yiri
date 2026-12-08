@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Intensite } from '../../design/apparence';
 import Icone from './Icone';
-import type { Moment } from '../../lib/moment';
+import { salut, type Humeur } from '../../lib/moment';
 
 interface Props {
   date: Date;
@@ -9,18 +9,18 @@ interface Props {
   saison: { nom: string } | null;
   reglagesOuverts: boolean;
   onReglages: () => void;
-  moment?: Moment;
+  humeur: Humeur;
+  nom?: string | null;
 }
 
-// Le jour en très grand (Fraunces 300) et la question centrale. En intensité
-// Affirmée, l'en-tête se pose sur un bloc de la couleur d'accent.
-// Le soir, la question change et le haut de page prend une teinte de crépuscule.
-export default function EnTeteJour({ date, intensite, saison, reglagesOuverts, onReglages, moment = 'matin' }: Props) {
-  const jourSemaine = date.toLocaleDateString('fr-FR', { weekday: 'long' });
-  const mois = date.toLocaleDateString('fr-FR', { month: 'long' });
+// L'en-tête est le même aux trois humeurs (charte : seule l'ambiance change) :
+// la Saison et les réglages, la date, puis un salut le matin et l'après-midi,
+// la question du soir à la nuit tombée.
+export default function EnTeteJour({ date, intensite, saison, reglagesOuverts, onReglages, humeur, nom }: Props) {
+  const laDate = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
-    <header className="y-entete" data-intensite={intensite} data-moment={moment}>
+    <header className="y-entete y-entete-humeur" data-intensite={intensite} data-humeur={humeur}>
       <div className="y-entete-haut">
         {saison ? (
           <Link to="/constructions" className="y-pastille-saison" data-yiri-cible="saison">
@@ -39,16 +39,9 @@ export default function EnTeteJour({ date, intensite, saison, reglagesOuverts, o
           <Icone nom="reglages" />
         </button>
       </div>
-      <div className="y-entete-jour">
-        <p className="y-numeral-day">{date.getDate()}</p>
-        <p className="y-entete-mois">
-          <strong>{jourSemaine}</strong>
-          <br />
-          {mois}
-        </p>
-      </div>
-      <h1 className="y-question">
-        {moment === 'soir' ? "Qu'est-ce qui s'est passé aujourd'hui\u202f?" : "Qu'est-ce qui mérite ton attention aujourd'hui\u202f?"}
+      <p className="y-entete-date">{laDate.charAt(0).toUpperCase() + laDate.slice(1)}</p>
+      <h1 className="y-entete-titre">
+        {humeur === 'soir' ? "Qu'est-ce qui s'est passé aujourd'hui\u202f?" : salut(humeur, nom)}
       </h1>
     </header>
   );

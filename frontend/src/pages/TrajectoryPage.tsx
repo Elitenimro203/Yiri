@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import { useApparence } from '../design/apparence';
@@ -161,6 +162,10 @@ export default function TrajectoryPage() {
           <header className="y-entete-page">
             <p className="y-overline">Trajectoire</p>
             <h1 className="y-question">Ton chemin, fil à fil</h1>
+            <Link to="/reflections" className="y-lien-carte y-chemin-reflechir">
+              <span className="y-body" style={{ fontWeight: 600 }}>Réfléchir à ce que tu as remarqué →</span>
+              <span className="y-label y-muted">Comprendre, puis décider. Une question à la fois.</span>
+            </Link>
             <p className="y-body y-muted">Chaque fil est une chose que tu fais évoluer. Les points sont ce qui s'est réellement passé ; le sens, c'est toi qui le construis.</p>
           </header>
 

@@ -515,3 +515,48 @@
 .y-interrupteur-bouton { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); transition: left 160ms ease; }
 .y-interrupteur[aria-checked='true'] .y-interrupteur-piste { background: var(--y-accent); }
 .y-interrupteur[aria-checked='true'] .y-interrupteur-bouton { left: 21px; }
+
+/* ---------- Trois humeurs d'Aujourd'hui : même squelette, autre ambiance ---------- */
+.y-entete-humeur { gap: 10px; }
+.y-entete-date { margin: 6px 0 0; font-size: 13px; color: var(--y-ink-muted); }
+.y-entete-titre { margin: 0; font-family: var(--y-font-display); font-weight: 300; font-size: 38px; line-height: 1.04; letter-spacing: -0.03em; }
+@media (max-width: 420px) { .y-entete-titre { font-size: 34px; } }
+
+/* Matin : papier crème (sauf thème noir) */
+.yiri[data-humeur='matin']:not([data-yiri-theme='noir']) { --y-bg: #F5F1E8; --y-surface: #ECE6D9; --y-line: #E2DACB; --y-glass: rgba(245, 241, 232, 0.8); }
+.yiri[data-humeur='matin'] { background: var(--y-bg); }
+/* Soir : nuit bleutée */
+.yiri[data-humeur='soir'][data-yiri-theme='noir'] { --y-bg: #0E1220; --y-surface: #171C2C; --y-line: #252B3D; --y-glass: rgba(20, 24, 40, 0.82); }
+main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--y-accent) 42%, transparent), transparent 360px), var(--y-bg); }
+.yiri[data-humeur] .y-entete[data-intensite='calme'] { margin: 0; padding: 0; background: none; }
+
+/* L'arbre de la Saison */
+.y-arbre-saison { position: relative; margin: -8px calc(-1 * var(--y-space-6)) 0; }
+.y-arbre-saison svg { display: block; width: 100%; height: auto; max-height: 52vh; }
+.y-arbre-bois { fill: none; stroke: color-mix(in srgb, #5A4A33 80%, var(--y-ink)); stroke-linecap: round; }
+.y-arbre-ombre { fill: color-mix(in srgb, var(--y-ink) 8%, transparent); }
+.y-arbre-feuille { opacity: 0.92; }
+.y-arbre-feuille.y-t0 { fill: var(--y-accent); }
+.y-arbre-feuille.y-t1 { fill: color-mix(in srgb, var(--y-accent) 55%, var(--y-bg)); }
+.y-arbre-feuille.y-t2 { fill: color-mix(in srgb, var(--y-accent) 60%, var(--y-ink)); }
+.y-arbre-appui { fill: none; stroke: var(--y-ink); stroke-width: 1.3; }
+.y-arbre-phrase { position: absolute; max-width: 44%; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 14px; background: var(--y-bg); border: 1px solid var(--y-line); box-shadow: 0 8px 22px rgba(17, 18, 20, 0.1); }
+.y-arbre-phrase-texte { font-family: var(--y-font-display); font-style: italic; font-size: 14px; line-height: 1.3; }
+
+/* « Maintenant » ancré au-dessus de la barre */
+.y-ancre-maintenant { position: sticky; bottom: 16px; z-index: 5; }
+@media (max-width: 720px) {
+  .y-ancre-maintenant { position: fixed; left: 14px; right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 61; }
+  .yiri[data-humeur] .y-page:has(.y-ancre-bandeau) { padding-bottom: 200px; }
+}
+.yiri a.y-maintenant-bandeau { display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; border-radius: 24px; background: var(--y-ink); color: var(--y-bg); text-decoration: none; box-shadow: 0 10px 30px rgba(17, 18, 20, 0.16); }
+.yiri a.y-maintenant-bandeau:hover { color: var(--y-bg); }
+.yiri[data-yiri-theme='noir'] a.y-maintenant-bandeau { background: color-mix(in srgb, #FFFFFF 10%, transparent); color: var(--y-ink); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 1px solid color-mix(in srgb, #FFFFFF 10%, transparent); }
+.y-maintenant-bandeau .y-anneau-temps { stroke: currentColor; }
+.y-maintenant-bandeau .y-anneau-fond, .y-maintenant-bandeau .y-anneau-graduation { stroke: color-mix(in srgb, currentColor 25%, transparent); }
+.y-maintenant-bandeau-point { flex: 0 0 auto; width: 10px; height: 10px; margin: 0 8px; border-radius: 50%; background: currentColor; }
+.y-maintenant-bandeau-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.y-maintenant-bandeau-texte > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.y-maintenant-bandeau .y-maintenant-discret { font-size: 12px; opacity: 0.68; color: inherit; }
+.y-maintenant-bandeau-titre { font-family: var(--y-font-display); font-size: 19px; line-height: 1.2; }
+.y-chemin-reflechir { margin-top: 6px; }
