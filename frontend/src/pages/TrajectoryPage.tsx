@@ -180,10 +180,11 @@ export default function TrajectoryPage() {
             <p className="y-overline">Trajectoire</p>
             <h1 className="y-chemin-titre">Ton chemin</h1>
             <p className="y-body y-muted">Ce qui s'est vraiment passé, semaine après semaine.</p>
-            <Link to="/reflections" className="y-lien-carte y-chemin-reflechir">
+            {/* Charte : Réfléchir se propose après trois choses remarquées. */}
+            {evenements.filter((e) => e.type === 'observation').length >= 3 && <Link to="/reflections" className="y-lien-carte y-chemin-reflechir">
               <span className="y-body" style={{ fontWeight: 600 }}>Réfléchir à ce que tu as remarqué →</span>
               <span className="y-label y-muted">Comprendre, puis décider. Une question à la fois.</span>
-            </Link>
+            </Link>}
           </header>
 
           <div className="y-puces y-puces-defilantes" role="group" aria-label="Filtrer la trajectoire">
