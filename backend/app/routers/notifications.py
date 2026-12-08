@@ -60,7 +60,10 @@ def modifier_notification(
     db: Session = Depends(get_db),
 ):
     notif = _get_notification_ou_404(notif_id, current_user, db)
-    for champ, valeur in payload.model_dump(exclude_unset=True).items():
+    champs = payload.model_dump(exclude_unset=True)
+    if champs.get("id_axe") is not None:
+        _get_axe_ou_404(champs["id_axe"], current_user, db)
+    for champ, valeur in champs.items():
         setattr(notif, champ, valeur)
     db.commit()
     db.refresh(notif)

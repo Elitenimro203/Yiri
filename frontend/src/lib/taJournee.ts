@@ -5,41 +5,120 @@ import type { Rappel } from '../api/notifications';
 // qui est prévu maintenant et ensuite. Ce qui s'est réellement passé se
 // note ailleurs, comme toujours.
 
-export interface Bloc { id: number; heure: string; libelle: string; idConstruction: number | null; notifier: boolean }
+export interface Bloc {
+  id: number;
+  heure: string;
+  heureFin: string | null;
+  libelle: string;
+  idConstruction: number | null;
+  notifier: boolean;
+}
 
 const iso = (d: Date) => ((d.getDay() + 6) % 7) + 1; // 1 = lundi … 7 = dimanche
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+const joursDe = (r: Rappel) => r.jours_actifs.split(',').map((j) => Number(j.trim()));
+/** "HH:MM" -> minutes depuis minuit. */
+export const minutes = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 
 /** Les blocs actifs du jour, dans l'ordre des heures. */
 export function blocsDuJour(rappels: Rappel[], date: Date): Bloc[] {
   const jour = iso(date);
   return rappels
-    .filter((r) => r.actif && r.jours_actifs.split(',').map((j) => Number(j.trim())).includes(jour))
-    .map((r) => ({ id: r.id_notification, heure: r.heure.slice(0, 5), libelle: r.libelle, idConstruction: r.id_axe, notifier: r.notifier !== false }))
+    .filter((r) => r.actif && joursDe(r).includes(jour))
+    .map((r) => ({
+      id: r.id_notification,
+      heure: r.heure.slice(0, 5),
+      heureFin: r.heure_fin ? r.heure_fin.slice(0, 5) : null,
+      libelle: r.libelle,
+      idConstruction: r.id_axe,
+      notifier: r.notifier !== false,
+    }))
     .sort((a, b) => a.heure.localeCompare(b.heure) || a.id - b.id);
 }
 
-/** Le bloc en cours (le dernier commencé) et le suivant. */
-export function situer(blocs: Bloc[], date: Date): { courant: Bloc | null; suivant: Bloc | null } {
-  const maintenant = hhmm(date);
-  let courant: Bloc | null = null;
-  for (const b of blocs) if (b.heure <= maintenant) courant = b;
-  const suivant = blocs.find((b) => b.heure > maintenant) ?? null;
-  return { courant, suivant };
-}
+type AvecHeures = { heure: string; heure_fin?: string | null; heureFin?: string | null; actif?: boolean };
+const finPropre = (b: AvecHeures) => {
+  const f = b.heureFin ?? b.heure_fin ?? null;
+  return f ? f.slice(0, 5) : null;
+};
 
-/** Les blocs d'un jour de la semaine (1 = lundi … 7 = dimanche), y compris ceux en pause. */
-export function blocsPourJour(rappels: Rappel[], jourIso: number): Rappel[] {
-  return rappels
-    .filter((r) => r.jours_actifs.split(',').map((j) => Number(j.trim())).includes(jourIso))
-    .sort((a, b) => a.heure.localeCompare(b.heure) || a.id_notification - b.id_notification);
-}
-
-/** Heure de fin d'un bloc : le début du bloc actif suivant ce jour-là (null pour le dernier). */
-export function finDe<T extends { heure: string; actif?: boolean }>(blocs: T[], index: number): string | null {
+/**
+ * Heure de fin d'un bloc : sa propre fin si elle est posée, sinon le début
+ * du bloc actif suivant ce jour-là (null pour le dernier).
+ */
+export function finDe<T extends AvecHeures>(blocs: T[], index: number): string | null {
+  const propre = finPropre(blocs[index]);
+  if (propre) return propre;
   const debut = blocs[index].heure.slice(0, 5);
   const suivant = blocs.slice(index + 1).find((b) => b.actif !== false && b.heure.slice(0, 5) > debut);
   return suivant ? suivant.heure.slice(0, 5) : null;
 }
 
+/** Le bloc en cours (commencé et pas encore fini) et le suivant. */
+export function situer(blocs: Bloc[], date: Date): { courant: Bloc | null; suivant: Bloc | null } {
+  const maintenant = hhmm(date);
+  let courant: Bloc | null = null;
+  blocs.forEach((b, i) => {
+    if (b.heure > maintenant) return;
+    const fin = finDe(blocs, i);
+    courant = fin && fin <= maintenant ? null : b;
+  });
+  const suivant = blocs.find((b) => b.heure > maintenant) ?? null;
+  return { courant, suivant };
+}
+
+/** Où en est le bloc en cours : minutes écoulées, totales et restantes. Null s'il n'a pas de fin. */
+export function progression(blocs: Bloc[], courant: Bloc, date: Date): { total: number; ecoule: number; reste: number; fin: string } | null {
+  const fin = finDe(blocs, blocs.indexOf(courant));
+  if (!fin) return null;
+  const total = minutes(fin) - minutes(courant.heure);
+  const ecoule = Math.min(total, Math.max(0, date.getHours() * 60 + date.getMinutes() - minutes(courant.heure)));
+  return { total, ecoule, reste: total - ecoule, fin };
+}
+
+/** « 1 h 49 », « 25 min », « 2 h ». */
+export function libelleDuree(min: number): string {
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, '0')}`;
+}
+
+/** Les blocs d'un jour de la semaine (1 = lundi … 7 = dimanche), y compris ceux en pause. */
+export function blocsPourJour(rappels: Rappel[], jourIso: number): Rappel[] {
+  return rappels
+    .filter((r) => joursDe(r).includes(jourIso))
+    .sort((a, b) => a.heure.localeCompare(b.heure) || a.id_notification - b.id_notification);
+}
+
+export type ElementFrise =
+  | { type: 'bloc'; rappel: Rappel; fin: string | null }
+  | { type: 'libre'; debut: string; fin: string; minutes: number };
+
+/**
+ * La frise d'un jour : les blocs dans l'ordre, et le temps libre entre un
+ * bloc qui a une fin et le suivant (à partir de 15 minutes).
+ */
+export function friseDuJour(rappels: Rappel[], jourIso: number): ElementFrise[] {
+  const liste = blocsPourJour(rappels, jourIso);
+  const out: ElementFrise[] = [];
+  liste.forEach((r, i) => {
+    const fin = r.actif ? finDe(liste, i) : null;
+    out.push({ type: 'bloc', rappel: r, fin });
+    const suivant = liste.slice(i + 1).find((b) => b.actif);
+    if (r.actif && fin && suivant) {
+      const ecart = minutes(suivant.heure) - minutes(fin);
+      if (ecart >= 15) out.push({ type: 'libre', debut: fin, fin: suivant.heure.slice(0, 5), minutes: ecart });
+    }
+  });
+  return out;
+}
+
+/** Les dates (lundi → dimanche) de la semaine qui contient `date`. */
+export function semaineDe(date: Date): Date[] {
+  const lundi = new Date(date.getFullYear(), date.getMonth(), date.getDate() - (iso(date) - 1));
+  return Array.from({ length: 7 }, (_, k) => new Date(lundi.getFullYear(), lundi.getMonth(), lundi.getDate() + k));
+}
+
 export const jourIsoDe = iso;
+export const heureDe = hhmm;

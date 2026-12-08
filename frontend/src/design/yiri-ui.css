@@ -415,3 +415,103 @@
 .y-journee-bloc { grid-template-columns: 96px 1fr auto; }
 .y-journee-fin { font-weight: 400; opacity: 0.7; }
 .y-journee-cloche svg { width: 16px; height: 16px; }
+
+/* ---------- Ta journée v3 : carte Maintenant (Aujourd'hui) ---------- */
+.yiri a.y-maintenant { display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 28px; background: var(--y-accent); color: var(--y-on-accent); text-decoration: none; box-shadow: 0 18px 40px color-mix(in srgb, var(--y-accent) 30%, transparent); }
+.yiri a.y-maintenant:hover { color: var(--y-on-accent); }
+.y-maintenant-tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.y-maintenant-etiquette { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.y-maintenant-point { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; vertical-align: middle; }
+.y-maintenant-etiquette .y-maintenant-point { margin-right: 0; }
+.y-maintenant-heures { font-size: 13px; color: var(--y-on-accent-muted); font-variant-numeric: tabular-nums; }
+.y-maintenant-corps { display: flex; align-items: center; gap: 18px; }
+.y-maintenant-texte { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.y-maintenant-titre { font-family: var(--y-font-display); font-size: 26px; line-height: 1.12; letter-spacing: -0.01em; }
+.y-maintenant-sous { font-size: 13px; color: var(--y-on-accent-muted); }
+.y-maintenant-pied { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--y-on-accent) 22%, transparent); font-size: 14px; }
+.y-maintenant-pied > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.y-maintenant-discret { color: var(--y-on-accent-muted); }
+.y-maintenant-lien { flex: 0 0 auto; font-weight: 600; }
+.y-anneau { flex: 0 0 auto; }
+.y-anneau-graduation { stroke: color-mix(in srgb, var(--y-on-accent) 35%, transparent); stroke-width: 1.5; }
+.y-anneau-fond { fill: none; stroke: color-mix(in srgb, var(--y-on-accent) 22%, transparent); stroke-width: 7; }
+.y-anneau-temps { fill: none; stroke: var(--y-on-accent); stroke-width: 7; stroke-linecap: round; transition: stroke-dasharray 600ms ease; }
+.y-anneau-valeur { font-family: var(--y-font-display); font-size: 28px; font-weight: 300; fill: var(--y-on-accent); }
+.y-anneau-legende { font-family: var(--y-font-sans); font-size: 11px; fill: var(--y-on-accent-muted); }
+@media (max-width: 380px) { .y-anneau { width: 108px; height: 108px; } .y-maintenant-titre { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .y-anneau-temps { transition: none; } }
+
+/* ---------- Ta journée v3 : la page ---------- */
+.y-journee-page { gap: var(--y-space-6); }
+.y-journee-entete { display: flex; flex-direction: column; gap: 6px; }
+.y-journee-barre { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.yiri a.y-journee-retour { min-height: 44px; display: inline-flex; align-items: center; color: var(--y-ink-muted); font-size: 15px; text-decoration: none; }
+.yiri .y-journee-ajouter { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: var(--y-ink); color: var(--y-bg); cursor: pointer; }
+.y-journee-h1 { margin: 0; font-family: var(--y-font-display); font-weight: 300; font-size: 44px; line-height: 1; letter-spacing: -0.03em; }
+.y-journee-semaine { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.yiri .y-journee-pastille { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; border: 1px solid var(--y-line); border-radius: 22px; background: var(--y-bg); color: var(--y-ink); font: inherit; cursor: pointer; }
+.y-journee-pastille-jour { font-size: 11px; color: var(--y-ink-muted); }
+.y-journee-pastille-date { font-family: var(--y-font-display); font-size: 22px; line-height: 1.1; }
+.yiri .y-journee-pastille.y-aujourdhui .y-journee-pastille-date { color: var(--y-accent); }
+.yiri .y-journee-pastille[aria-selected='true'] { border-color: var(--y-ink); background: var(--y-ink); color: var(--y-bg); }
+.yiri .y-journee-pastille[aria-selected='true'] .y-journee-pastille-jour, .yiri .y-journee-pastille[aria-selected='true'] .y-journee-pastille-date { color: inherit; }
+.y-frise { display: flex; flex-direction: column; gap: 8px; }
+.y-frise-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.y-frise-ligne { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.y-frise-ligne.y-passe { opacity: 0.45; }
+.y-frise-heure { padding-top: 16px; font-size: 12px; color: var(--y-ink-muted); text-align: right; font-variant-numeric: tabular-nums; }
+.y-frise-heure-courante { padding-top: 18px; font-size: 13px; font-weight: 600; color: var(--y-accent); }
+.yiri .y-frise-bloc { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 10px 16px; border: none; border-radius: 18px; background: var(--y-surface); color: var(--y-ink); font: inherit; text-align: left; cursor: pointer; }
+.y-frise-bloc-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.y-frise-bloc-titre { font-size: 15px; line-height: 1.3; }
+.y-en-pause .y-frise-bloc-titre { color: var(--y-ink-muted); }
+.y-frise-cloche { color: var(--y-ink-muted); display: flex; }
+.y-frise-libre { min-height: 46px; display: flex; align-items: center; padding: 0 16px; border: 1.5px dashed var(--y-line); border-radius: 18px; font-size: 13px; color: var(--y-ink-muted); }
+.yiri .y-frise-courant { display: flex; flex-direction: column; gap: 10px; padding: 18px; border: none; border-radius: 22px; background: var(--y-accent); color: var(--y-on-accent); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 14px 30px color-mix(in srgb, var(--y-accent) 28%, transparent); }
+.y-frise-courant-tete { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; }
+.y-frise-courant-titre { font-family: var(--y-font-display); font-size: 24px; line-height: 1.15; }
+.y-frise-courant-sous, .y-frise-progres { font-size: 13px; color: var(--y-on-accent-muted); }
+.y-frise-progres { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.y-frise-barre { display: block; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--y-on-accent) 25%, transparent); overflow: hidden; }
+.y-frise-barre > span { display: block; height: 100%; background: var(--y-on-accent); }
+.yiri .y-frise-repli { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-left: 58px; padding: 0 16px; border: none; border-radius: 16px; background: transparent; color: var(--y-ink-muted); font: 500 13px var(--y-font-sans); text-align: left; cursor: pointer; }
+.y-frise-repli > span:first-child { flex: 1; }
+.y-frise-chevron { display: flex; transition: transform 200ms ease; }
+.y-frise-chevron.y-ouvert { transform: rotate(180deg); }
+.y-frise-vide { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+
+/* Proposer les notifications : voir avant d'accepter */
+.y-signes { border-radius: 28px; overflow: hidden; border: 1px solid var(--y-line); }
+.y-signes-apercu { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 18px 20px; background: linear-gradient(170deg, var(--y-accent), color-mix(in srgb, var(--y-accent) 45%, #0B1020)); color: var(--y-on-accent); }
+.y-signes-heure { font-family: var(--y-font-display); font-weight: 300; font-size: 64px; line-height: 1; letter-spacing: -0.03em; }
+.y-signes-notif { width: 100%; display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 20px; background: color-mix(in srgb, #FFFFFF 15%, transparent); text-align: left; }
+.y-signes-logo { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 10px; background: #FFFFFF; color: var(--y-accent); display: flex; align-items: center; justify-content: center; font-family: var(--y-font-display); font-size: 20px; }
+.y-signes-notif-texte { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.y-signes-app { font-size: 12px; opacity: 0.8; }
+.y-signes-corps { display: flex; flex-direction: column; gap: 10px; padding: 20px; text-align: center; }
+.y-signes-titre { margin: 0; font-family: var(--y-font-display); font-weight: 300; font-size: 28px; line-height: 1.1; }
+
+/* Fiche d'un bloc */
+.y-fiche { gap: 20px; }
+.yiri .y-fiche-fermer { position: absolute; top: 18px; left: 20px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: var(--y-surface); color: var(--y-ink); cursor: pointer; }
+.y-fiche-tete { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding-top: 6px; }
+.y-fiche-heures { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 999px; background: var(--y-ink); color: var(--y-bg); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.y-fiche-titre { margin: 0; font-family: var(--y-font-display); font-weight: 400; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; }
+.y-fiche-titre-gauche { padding-left: 56px; min-height: 44px; display: flex; align-items: center; font-size: 26px; }
+.y-fiche-bloc { display: flex; flex-direction: column; gap: 10px; }
+.y-fiche-jours { list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-between; }
+.y-fiche-jours li { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--y-surface); color: var(--y-ink-muted); font-size: 13px; font-weight: 600; }
+.y-fiche-jours li.y-on { background: var(--y-ink); color: var(--y-bg); }
+.y-fiche-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.yiri .y-fiche-actions button { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: none; border-radius: 18px; background: var(--y-surface); color: var(--y-ink); font: 500 12px var(--y-font-sans); cursor: pointer; }
+.yiri .y-fiche-actions button.y-danger { color: var(--y-danger, #B4232C); }
+.y-fiche-heures-champs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.y-fiche-heures-champs + .y-caption { margin-top: -12px; }
+.yiri .y-interrupteur { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; border: 1px solid var(--y-line); border-radius: 18px; background: var(--y-bg); color: var(--y-ink); font: 500 15px var(--y-font-sans); text-align: left; cursor: pointer; }
+.y-interrupteur-icone { display: flex; color: var(--y-ink-muted); }
+.y-interrupteur-icone.y-on { color: var(--y-accent); }
+.y-interrupteur-texte { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.y-interrupteur-piste { position: relative; flex: 0 0 auto; width: 46px; height: 28px; border-radius: 14px; background: var(--y-line); transition: background 160ms ease; }
+.y-interrupteur-bouton { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); transition: left 160ms ease; }
+.y-interrupteur[aria-checked='true'] .y-interrupteur-piste { background: var(--y-accent); }
+.y-interrupteur[aria-checked='true'] .y-interrupteur-bouton { left: 21px; }

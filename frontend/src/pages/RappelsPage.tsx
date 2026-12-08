@@ -1,16 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import { activerNotifications, ActivationResultat } from '../api/push';
 import { Rappel, listRappels, creerRappel, modifierRappel, supprimerRappel } from '../api/notifications';
 import { Construction, listerConstructions } from '../api/constructions';
 import { grouperConstructions } from '../lib/constructions';
 import { JOURS, libelleJours } from '../lib/rappels';
-import { blocsPourJour, finDe, jourIsoDe } from '../lib/taJournee';
+import { ElementFrise, friseDuJour, heureDe, jourIsoDe, libelleDuree, minutes, semaineDe } from '../lib/taJournee';
 import Icone from '../components/yiri/Icone';
 import { useApparence } from '../design/apparence';
 import '../design/yiri-tokens.css';
 import '../design/yiri-ui.css';
 
+// « Ta journée » : le cadre que tu t'es donné, heure par heure. Une frise
+// pour voir où tu en es, une fiche pour chaque bloc, et les signes (les
+// notifications) proposés une fois, clairement, sans insister.
 
 const MESSAGES_ACTIVATION: Record<ActivationResultat, string> = {
   active: 'Notifications activées sur cet appareil.',
@@ -18,6 +22,52 @@ const MESSAGES_ACTIVATION: Record<ActivationResultat, string> = {
   non_supporte: "Ton navigateur ne supporte pas les notifications push. Sur iPhone, ajoute d'abord l'app à l'écran d'accueil (Safari → Partager → Sur l'écran d'accueil), puis réessaie depuis l'app installée.",
   erreur: "Erreur lors de l'activation — réessaie, ou vérifie que le serveur est bien configuré.",
 };
+const CLE_PLUS_TARD = 'yiri.signes.plusTard';
+const SEPT_JOURS = 7 * 24 * 3600 * 1000;
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function permissionActuelle(): NotificationPermission | 'absente' {
+  return typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'absente';
+}
+function plusTardRecent(): boolean {
+  try { return Date.now() - Number(window.localStorage.getItem(CLE_PLUS_TARD) ?? 0) < SEPT_JOURS; } catch { return false; }
+}
+
+type Formulaire = { mode: 'nouveau' | 'modifier'; id?: number };
+
+/** Une feuille qui monte du bas : se ferme au voile, à la croix et avec Échap. */
+function Feuille({ titre, onFermer, children }: { titre: string; onFermer: () => void; children: React.ReactNode }) {
+  const fermer = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const avant = document.activeElement as HTMLElement | null;
+    fermer.current?.focus();
+    const echap = (e: KeyboardEvent) => e.key === 'Escape' && onFermer();
+    window.addEventListener('keydown', echap);
+    const ancien = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', echap); document.body.style.overflow = ancien; avant?.focus?.(); };
+  }, [onFermer]);
+  return (
+    <div className="y-voile" onClick={onFermer}>
+      <section className="y-feuille y-fiche" role="dialog" aria-modal="true" aria-label={titre} onClick={(e) => e.stopPropagation()}>
+        <div className="y-feuille-poignee" aria-hidden="true" />
+        <button ref={fermer} type="button" className="y-fiche-fermer" aria-label="Fermer" onClick={onFermer}><Icone nom="fermer" taille={18} /></button>
+        {children}
+      </section>
+    </div>
+  );
+}
+
+function Interrupteur({ actif, onChange, titre, detail }: { actif: boolean; onChange: () => void; titre: string; detail: string }) {
+  return (
+    <button type="button" role="switch" aria-checked={actif} className="y-interrupteur" onClick={onChange}>
+      <span className={`y-interrupteur-icone${actif ? ' y-on' : ''}`}><Icone nom={actif ? 'rappels' : 'silencieux'} taille={20} /></span>
+      <span className="y-interrupteur-texte"><span>{titre}</span><span className="y-caption y-muted">{detail}</span></span>
+      <span className="y-interrupteur-piste" aria-hidden="true"><span className="y-interrupteur-bouton" /></span>
+    </button>
+  );
+}
 
 export default function RappelsPage() {
   const [apparence] = useApparence();
@@ -25,16 +75,26 @@ export default function RappelsPage() {
   const [constructions, setConstructions] = useState<Construction[]>([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [maintenant, setMaintenant] = useState(() => new Date());
+  const aujourdhui = jourIsoDe(maintenant);
+  const [jourVu, setJourVu] = useState<number>(aujourdhui);
+  const [passesOuverts, setPassesOuverts] = useState(false);
+  const [fiche, setFiche] = useState<number | null>(null);
+  const [formulaire, setFormulaire] = useState<Formulaire | null>(null);
+
+  const [permission, setPermission] = useState(permissionActuelle);
+  const [masqueSignes, setMasqueSignes] = useState(plusTardRecent);
   const [statutActivation, setStatutActivation] = useState<ActivationResultat | null>(null);
   const [activationEnCours, setActivationEnCours] = useState(false);
 
+  // Champs du formulaire
   const [libelle, setLibelle] = useState('');
   const [heure, setHeure] = useState('19:30');
-  const [jourVu, setJourVu] = useState<number>(() => jourIsoDe(new Date()));
-  const [joursChoisis, setJoursChoisis] = useState<Set<number>>(() => new Set([jourIsoDe(new Date())]));
-  const [constructionId, setConstructionId] = useState<string>('');
+  const [heureFin, setHeureFin] = useState('');
+  const [joursChoisis, setJoursChoisis] = useState<Set<number>>(new Set());
+  const [constructionId, setConstructionId] = useState('');
   const [notifier, setNotifier] = useState(true);
-  const [creationEnCours, setCreationEnCours] = useState(false);
+  const [envoi, setEnvoi] = useState(false);
 
   async function charger() {
     const [r, liste] = await Promise.all([listRappels(), listerConstructions().catch(() => [] as Construction[])]);
@@ -42,216 +102,322 @@ export default function RappelsPage() {
     setConstructions(liste);
     setChargement(false);
   }
-
   useEffect(() => {
-    charger().catch(() => { setErreur('Impossible de charger tes rappels.'); setChargement(false); });
+    charger().catch(() => { setErreur('Impossible de charger ta journée.'); setChargement(false); });
+    const t = window.setInterval(() => setMaintenant(new Date()), 30_000);
+    return () => window.clearInterval(t);
   }, []);
 
-  async function handleActiver() {
-    setActivationEnCours(true);
-    const resultat = await activerNotifications();
-    setStatutActivation(resultat);
-    setActivationEnCours(false);
+  const nomConstruction = (id: number | null) => (id == null ? null : constructions.find((c) => c.id_construction === id)?.nom ?? null);
+  const { saison, horsSaison } = grouperConstructions(constructions, null);
+  const choix = [...saison, ...horsSaison];
+  const semaine = semaineDe(maintenant);
+  const dateVue = semaine[jourVu - 1];
+  const frise = friseDuJour(rappels, jourVu);
+  const blocsVus = frise.filter((e): e is Extract<ElementFrise, { type: 'bloc' }> => e.type === 'bloc');
+  const nbSignes = blocsVus.filter((e) => e.rappel.actif && e.rappel.notifier).length;
+  const toutesLesCloches = rappels.filter((r) => r.actif && r.notifier).length;
+  const signesDuJour = rappels.filter((r) => r.actif && r.notifier && r.jours_actifs.split(',').map(Number).includes(jourIsoDe(new Date()))).length;
+
+  // Où en est-on aujourd'hui : ce qui est passé se replie, le bloc en cours ressort.
+  const hhmm = heureDe(maintenant);
+  const estAujourdhui = jourVu === aujourdhui;
+  const estPasse = (e: ElementFrise) => {
+    if (!estAujourdhui) return false;
+    if (e.type === 'bloc' && !e.rappel.actif) return e.rappel.heure.slice(0, 5) < hhmm;
+    const fin = e.fin;
+    return fin != null && fin <= hhmm;
+  };
+  let nbPasses = 0;
+  while (nbPasses < frise.length && estPasse(frise[nbPasses])) nbPasses++;
+  if (nbPasses < 2) nbPasses = 0; // replier un seul élément n'aide pas
+  const visibles = passesOuverts ? frise : frise.slice(nbPasses);
+  const enCours = (e: ElementFrise) => estAujourdhui && e.type === 'bloc' && e.rappel.actif && e.rappel.heure.slice(0, 5) <= hhmm && (e.fin == null || e.fin > hhmm);
+
+  const rappelFiche = rappels.find((r) => r.id_notification === fiche) ?? null;
+  const finFiche = blocsVus.find((e) => e.rappel.id_notification === fiche)?.fin ?? null;
+
+  const fermerFiche = useCallback(() => setFiche(null), []);
+  const fermerFormulaire = useCallback(() => setFormulaire(null), []);
+
+  function remplir(r: Rappel | null, jours: Set<number>) {
+    setLibelle(r?.libelle ?? '');
+    setHeure(r ? r.heure.slice(0, 5) : '19:30');
+    setHeureFin(r?.heure_fin ? r.heure_fin.slice(0, 5) : '');
+    setConstructionId(r?.id_axe != null ? String(r.id_axe) : '');
+    setNotifier(r ? r.notifier : true);
+    setJoursChoisis(jours);
   }
+  function ouvrirNouveau() { remplir(null, new Set([jourVu])); setFiche(null); setFormulaire({ mode: 'nouveau' }); }
+  function ouvrirModifier(r: Rappel) { remplir(r, new Set(r.jours_actifs.split(',').map(Number))); setFiche(null); setFormulaire({ mode: 'modifier', id: r.id_notification }); }
+  // Dupliquer : même heure et même réglage, pour en faire la version d'un autre jour.
+  function ouvrirDupliquer(r: Rappel) { remplir(r, new Set()); setFiche(null); setFormulaire({ mode: 'nouveau' }); }
 
   function toggleJour(iso: number) {
-    setJoursChoisis((prev) => {
-      const next = new Set(prev);
-      if (next.has(iso)) next.delete(iso);
-      else next.add(iso);
-      return next;
-    });
+    setJoursChoisis((prev) => { const n = new Set(prev); if (n.has(iso)) n.delete(iso); else n.add(iso); return n; });
   }
 
-  async function handleCreer() {
-    if (!libelle.trim() || joursChoisis.size === 0) return;
-    setCreationEnCours(true);
+  const finInvalide = heureFin !== '' && heureFin <= heure;
+  const formulaireValide = libelle.trim().length > 0 && joursChoisis.size > 0 && !finInvalide;
+
+  async function enregistrer() {
+    if (!formulaire || !formulaireValide) return;
+    setEnvoi(true);
     setErreur(null);
+    const corps = {
+      libelle: libelle.trim(),
+      heure: `${heure}:00`,
+      heure_fin: heureFin ? `${heureFin}:00` : null,
+      jours_actifs: [...joursChoisis].sort((a, b) => a - b).join(','),
+      notifier,
+      id_axe: constructionId ? parseInt(constructionId, 10) : null,
+    };
     try {
-      await creerRappel({
-        libelle: libelle.trim(),
-        heure: `${heure}:00`,
-        jours_actifs: [...joursChoisis].sort((a, b) => a - b).join(','),
-        notifier,
-        id_axe: constructionId ? parseInt(constructionId, 10) : null,
-      });
-      setLibelle('');
+      if (formulaire.mode === 'modifier' && formulaire.id != null) await modifierRappel(formulaire.id, corps);
+      else await creerRappel(corps);
+      setFormulaire(null);
       await charger();
     } catch {
-      setErreur('Impossible de créer le rappel.');
+      setErreur("Impossible d'enregistrer le bloc.");
     } finally {
-      setCreationEnCours(false);
+      setEnvoi(false);
     }
   }
 
-  async function handleToggleActif(r: Rappel) {
-    await modifierRappel(r.id_notification, { actif: !r.actif }).catch(() => setErreur('Impossible de modifier le rappel.'));
-    await charger();
-  }
-
-  async function handleToggleNotifier(r: Rappel) {
-    await modifierRappel(r.id_notification, { notifier: !r.notifier }).catch(() => setErreur('Impossible de modifier le rappel.'));
+  async function basculer(r: Rappel, champ: 'actif' | 'notifier') {
+    setRappels((liste) => liste.map((x) => (x.id_notification === r.id_notification ? { ...x, [champ]: !r[champ] } : x)));
+    await modifierRappel(r.id_notification, { [champ]: !r[champ] }).catch(() => setErreur('Impossible de modifier le bloc.'));
     charger();
   }
 
-  // Dupliquer : recopie le bloc dans le formulaire, pour en faire la version
-  // d'un autre jour (même heure, autre contenu) en changeant juste le texte.
-  function handleDupliquer(r: Rappel) {
-    setLibelle(r.libelle);
-    setHeure(r.heure.slice(0, 5));
-    setConstructionId(r.id_axe != null ? String(r.id_axe) : '');
-    setNotifier(r.notifier);
-    setJoursChoisis(new Set());
-    document.getElementById('rap-nouveau')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  function choisirJour(iso: number) {
-    setJourVu(iso);
-    setJoursChoisis(new Set([iso]));
-  }
-
-  async function handleSupprimer(r: Rappel) {
-    if (!window.confirm(`Supprimer le rappel « ${r.libelle} » ?`)) return;
-    await supprimerRappel(r.id_notification).catch(() => setErreur('Impossible de supprimer le rappel.'));
+  async function retirer(r: Rappel) {
+    if (!window.confirm(`Retirer « ${r.libelle} » de tes journées ?`)) return;
+    setFiche(null);
+    await supprimerRappel(r.id_notification).catch(() => setErreur('Impossible de retirer le bloc.'));
     await charger();
   }
 
-  // Seules les Constructions encore vivantes sont proposées ; un rappel déjà
-  // lié à une Construction close garde son nom à l'affichage.
-  const { saison, horsSaison } = grouperConstructions(constructions, null);
-  const choix = [...saison, ...horsSaison];
-  const nomConstruction = (id: number | null) => constructions.find((c) => c.id_construction === id)?.nom;
-  const formulaireValide = libelle.trim().length > 0 && joursChoisis.size > 0;
+  async function activer() {
+    setActivationEnCours(true);
+    const resultat = await activerNotifications();
+    setStatutActivation(resultat);
+    setPermission(permissionActuelle());
+    setActivationEnCours(false);
+  }
+  function plusTard() {
+    try { window.localStorage.setItem(CLE_PLUS_TARD, String(Date.now())); } catch { /* rien */ }
+    setMasqueSignes(true);
+  }
+
+  // Le prochain bloc à cloche, pour montrer à quoi ressemblera un signe.
+  const prochainSigne = rappels
+    .filter((r) => r.actif && r.notifier && r.jours_actifs.split(',').map(Number).includes(aujourdhui) && r.heure.slice(0, 5) > hhmm)
+    .sort((a, b) => a.heure.localeCompare(b.heure))[0]
+    ?? rappels.filter((r) => r.actif && r.notifier).sort((a, b) => a.heure.localeCompare(b.heure))[0];
+  const proposerSignes = !chargement && permission === 'default' && toutesLesCloches > 0 && !masqueSignes && statutActivation !== 'active';
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
       <Sidebar />
-      <main className="page-main yiri" data-yiri-theme={apparence.theme} data-yiri-pret={chargement ? "0" : "1"} style={{ flex: 1, width: '100%', padding: 0 }}>
-        <div className="y-page">
-          <header className="y-entete-page">
-            <p className="y-overline">Ta journée</p>
-            <h1 className="y-question">À quelle heure fais-tu quoi&#8239;?</h1>
-            <p className="y-body y-muted">Chaque bloc s'affiche dans « Ta journée », sur Aujourd'hui. Ceux qui ont une cloche te font aussi signe sur ton téléphone. Un repère, jamais une injonction.</p>
+      <main className="page-main yiri" data-yiri-theme={apparence.theme} data-yiri-pret={chargement ? '0' : '1'} style={{ flex: 1, width: '100%', padding: 0 }}>
+        <div className="y-page y-journee-page">
+          <header className="y-journee-entete">
+            <div className="y-journee-barre">
+              <Link to="/" className="y-journee-retour">‹ Aujourd'hui</Link>
+              <button type="button" className="y-journee-ajouter" aria-label="Ajouter un bloc" onClick={ouvrirNouveau}><Icone nom="plus" taille={20} /></button>
+            </div>
+            <h1 className="y-journee-h1">Ta journée</h1>
+            <p className="y-body y-muted">
+              {majuscule(JOURS[jourVu - 1].nom)} {dateVue.getDate()} {MOIS[dateVue.getMonth()]}
+              {blocsVus.length > 0 && <> · {nbSignes === 0 ? 'aucun bloc ne te fait signe' : `${nbSignes} bloc${nbSignes > 1 ? 's' : ''} te ${nbSignes > 1 ? 'font' : 'fait'} signe`}</>}
+            </p>
           </header>
 
           {erreur && <p className="y-erreur" role="alert">{erreur}</p>}
 
-          <section className="y-section" aria-labelledby="rap-tes">
-            <h2 id="rap-tes" className="y-overline y-muted">Tes journées</h2>
-            <div className="y-rappel-jours y-journee-onglets" role="tablist" aria-label="Jour de la semaine">
-              {JOURS.map((j) => (
-                <button key={j.iso} type="button" role="tab" className="y-puce" aria-selected={jourVu === j.iso} aria-pressed={jourVu === j.iso} aria-label={j.nom} onClick={() => choisirJour(j.iso)}>
-                  {j.label}
+          {proposerSignes && (
+            <section className="y-signes" aria-labelledby="titre-signes">
+              <div className="y-signes-apercu" aria-hidden="true">
+                <span className="y-signes-heure">{prochainSigne ? prochainSigne.heure.slice(0, 5) : '04:30'}</span>
+                <span className="y-signes-notif">
+                  <span className="y-signes-logo">Y</span>
+                  <span className="y-signes-notif-texte"><span className="y-signes-app">Yiri</span><strong>{prochainSigne?.libelle ?? 'Ton premier bloc'}</strong><span>C'est l'heure. Rien d'autre.</span></span>
+                </span>
+              </div>
+              <div className="y-signes-corps">
+                <h2 id="titre-signes" className="y-signes-titre">Laisse Yiri te faire signe</h2>
+                <p className="y-body y-muted">Seulement aux blocs à cloche, à l'heure où ils commencent{signesDuJour > 0 ? ` (${signesDuJour} aujourd’hui)` : ''}. Jamais de pub, jamais de relance.</p>
+                <button type="button" className="y-btn y-btn-principal" onClick={activer} disabled={activationEnCours}>{activationEnCours ? 'Activation…' : 'Activer les notifications'}</button>
+                <button type="button" className="y-btn y-btn-texte" onClick={plusTard}>Plus tard</button>
+              </div>
+            </section>
+          )}
+
+          <div className="y-journee-semaine" role="tablist" aria-label="Jour de la semaine">
+            {semaine.map((d, k) => {
+              const iso = k + 1;
+              return (
+                <button key={iso} type="button" role="tab" aria-selected={jourVu === iso} aria-label={`${JOURS[k].nom} ${d.getDate()}${iso === aujourdhui ? ", aujourd'hui" : ''}`}
+                  className={`y-journee-pastille${iso === aujourdhui ? ' y-aujourdhui' : ''}`} onClick={() => { setJourVu(iso); setPassesOuverts(false); }}>
+                  <span className="y-journee-pastille-jour">{majuscule(JOURS[k].nom.slice(0, 3))}</span>
+                  <span className="y-journee-pastille-date">{d.getDate()}</span>
                 </button>
-              ))}
-            </div>
-            <p className="y-title-card y-journee-jour">{JOURS[jourVu - 1].nom.charAt(0).toUpperCase() + JOURS[jourVu - 1].nom.slice(1)}{jourVu === jourIsoDe(new Date()) ? ' · aujourd\u2019hui' : ''}</p>
+              );
+            })}
+          </div>
+
+          <section aria-label={`Blocs du ${JOURS[jourVu - 1].nom}`} className="y-frise">
             {chargement && <p className="y-muted">Chargement…</p>}
-            {!chargement && blocsPourJour(rappels, jourVu).length === 0 && <p className="y-label y-muted">Rien de prévu ce jour-là. Ajoute un bloc juste en dessous.</p>}
-            <ul className="y-traj-fil" role="list">
-              {blocsPourJour(rappels, jourVu).map((r, i, liste) => {
-                const fin = r.actif ? finDe(liste, i) : null;
-                const autres = r.jours_actifs.split(',').map(Number).filter((n) => n !== jourVu);
+            {!chargement && frise.length === 0 && (
+              <div className="y-frise-vide">
+                <p className="y-body y-muted">Rien de prévu ce jour-là.</p>
+                <button type="button" className="y-btn y-btn-secondaire" onClick={ouvrirNouveau}>Ajouter un bloc</button>
+              </div>
+            )}
+            {nbPasses > 0 && (
+              <button type="button" className="y-frise-repli" aria-expanded={passesOuverts} onClick={() => setPassesOuverts((v) => !v)}>
+                <span>{passesOuverts ? 'Masquer ce qui est passé' : `Plus tôt · ${frise.slice(0, nbPasses).filter((e) => e.type === 'bloc').length} blocs passés`}</span>
+                <span className={`y-frise-chevron${passesOuverts ? ' y-ouvert' : ''}`}><Icone nom="chevron" taille={16} /></span>
+              </button>
+            )}
+            <ol className="y-frise-liste" role="list">
+              {visibles.map((e) => {
+                const passe = estPasse(e);
+                if (e.type === 'libre') {
+                  return (
+                    <li key={`libre-${e.debut}`} className={`y-frise-ligne${passe ? ' y-passe' : ''}`}>
+                      <span className="y-frise-heure">{e.debut}</span>
+                      <span className="y-frise-libre">Temps libre · {libelleDuree(e.minutes)}</span>
+                    </li>
+                  );
+                }
+                const r = e.rappel;
+                const nom = nomConstruction(r.id_axe);
+                if (enCours(e)) {
+                  const total = e.fin ? minutes(e.fin) - minutes(r.heure) : 0;
+                  const reste = e.fin ? minutes(e.fin) - minutes(hhmm) : 0;
+                  return (
+                    <li key={r.id_notification} className="y-frise-ligne" aria-current="time">
+                      <span className="y-frise-heure y-frise-heure-courante">{r.heure.slice(0, 5)}</span>
+                      <button type="button" className="y-frise-courant" onClick={() => setFiche(r.id_notification)}>
+                        <span className="y-frise-courant-tete"><span><span className="y-maintenant-point" aria-hidden="true" />Maintenant</span>{r.notifier && <Icone nom="rappels" taille={16} />}</span>
+                        <span className="y-frise-courant-titre">{r.libelle}</span>
+                        <span className="y-frise-courant-sous">{[e.fin ? `${r.heure.slice(0, 5)} → ${e.fin}` : `Depuis ${r.heure.slice(0, 5)}`, nom].filter(Boolean).join(' · ')}</span>
+                        {e.fin && (
+                          <span className="y-frise-progres">
+                            <span className="y-frise-barre" aria-hidden="true"><span style={{ width: `${Math.round(100 * (1 - reste / total))}%` }} /></span>
+                            <span>Encore {libelleDuree(reste)}</span>
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                }
                 return (
-                  <li key={r.id_notification} className={`y-rappel${r.actif ? '' : ' y-rappel-eteint'}`}>
-                    <span className="y-rappel-heure">{r.heure.slice(0, 5)}</span>
-                    <span className="y-rappel-corps">
-                      <span className="y-body">{r.libelle}</span>
-                      <span className="y-caption y-muted">
-                        {fin ? `jusqu'à ${fin}` : 'fin de journée'}
-                        {r.id_axe != null && nomConstruction(r.id_axe) && <> · {nomConstruction(r.id_axe)}</>}
-                        {!r.actif && <> · en pause</>}
-                        {autres.length > 0 && <> · aussi {autres.length === 6 ? 'les autres jours' : autres.map((n) => JOURS[n - 1].nom.slice(0, 3) + '.').join(' ')}</>}
+                  <li key={r.id_notification} className={`y-frise-ligne${passe ? ' y-passe' : ''}${r.actif ? '' : ' y-en-pause'}`}>
+                    <span className="y-frise-heure">{r.heure.slice(0, 5)}</span>
+                    <button type="button" className="y-frise-bloc" onClick={() => setFiche(r.id_notification)}>
+                      <span className="y-frise-bloc-texte">
+                        <span className="y-frise-bloc-titre">{r.libelle}</span>
+                        <span className="y-caption y-muted">{[!r.actif ? 'en pause' : e.fin ? `jusqu'à ${e.fin}` : 'jusqu’à la fin de la journée', nom].filter(Boolean).join(' · ')}</span>
                       </span>
-                    </span>
-                    <button
-                      type="button"
-                      className={`y-rappel-cloche${r.notifier ? ' y-rappel-cloche-on' : ''}`}
-                      aria-pressed={r.notifier}
-                      aria-label={r.notifier ? `${r.libelle} te fait signe ; toucher pour le rendre silencieux` : `${r.libelle} est silencieux ; toucher pour qu'il te fasse signe`}
-                      title={r.notifier ? 'Te fait signe' : 'Silencieux'}
-                      onClick={() => handleToggleNotifier(r)}
-                    >
-                      <Icone nom="rappels" />
+                      {r.actif && r.notifier && <span className="y-frise-cloche" aria-label="Te fait signe"><Icone nom="rappels" taille={16} /></span>}
                     </button>
-                    <span className="y-actions-ligne">
-                      <button type="button" className="y-btn y-btn-texte" onClick={() => handleDupliquer(r)} aria-label={`Dupliquer ${r.libelle}`}>Dupliquer</button>
-                      <button type="button" className="y-btn y-btn-texte" onClick={() => handleToggleActif(r)} aria-label={r.actif ? `Mettre ${r.libelle} en pause` : `Réactiver ${r.libelle}`}>
-                        {r.actif ? 'Pause' : 'Réactiver'}
-                      </button>
-                      <button type="button" className="y-btn y-btn-texte y-erreur" onClick={() => handleSupprimer(r)} aria-label={`Supprimer ${r.libelle}`}>
-                        Supprimer
-                      </button>
-                    </span>
                   </li>
                 );
               })}
-            </ul>
+            </ol>
           </section>
 
-          <section className="y-section y-carte-note" aria-labelledby="rap-nouveau">
-            <h2 id="rap-nouveau" className="y-title-card">Nouveau bloc</h2>
+          <section className="y-section y-journee-appareil" aria-labelledby="rap-appareil">
+            <h2 id="rap-appareil" className="y-overline y-muted">Sur cet appareil</h2>
+            <p className="y-body y-muted">
+              {permission === 'granted' ? 'Les notifications sont activées ici.' : "Pour que les blocs à cloche te fassent signe, active les notifications une fois par appareil. Sur iPhone, ajoute d'abord Yiri à l'écran d'accueil."}
+            </p>
+            {permission !== 'granted' && (
+              <button type="button" className="y-btn y-btn-secondaire" onClick={activer} disabled={activationEnCours}>
+                {activationEnCours ? 'Activation…' : 'Activer les notifications'}
+              </button>
+            )}
+            {statutActivation && <p className={`y-caption${statutActivation === 'active' ? '' : ' y-muted'}`} role="status">{MESSAGES_ACTIVATION[statutActivation]}</p>}
+          </section>
+        </div>
+
+        {rappelFiche && (
+          <Feuille titre={rappelFiche.libelle} onFermer={fermerFiche}>
+            <div className="y-fiche-tete">
+              <span className="y-fiche-heures">{rappelFiche.heure.slice(0, 5)}{finFiche ? ` → ${finFiche}` : ''}</span>
+              <h2 className="y-fiche-titre">{rappelFiche.libelle}</h2>
+              <span className="y-caption y-muted">
+                {[nomConstruction(rappelFiche.id_axe), finFiche ? libelleDuree(minutes(finFiche) - minutes(rappelFiche.heure)) : null, rappelFiche.actif ? null : 'en pause'].filter(Boolean).join(' · ') || 'Sans Construction'}
+              </span>
+            </div>
+            <div className="y-fiche-bloc">
+              <p className="y-overline y-muted">Revient chaque</p>
+              <ul className="y-fiche-jours" role="list" aria-label={libelleJours(rappelFiche.jours_actifs)}>
+                {JOURS.map((j) => (
+                  <li key={j.iso} className={rappelFiche.jours_actifs.split(',').map(Number).includes(j.iso) ? 'y-on' : ''} aria-hidden="true">{j.label}</li>
+                ))}
+              </ul>
+            </div>
+            <Interrupteur
+              actif={rappelFiche.notifier}
+              onChange={() => basculer(rappelFiche, 'notifier')}
+              titre={rappelFiche.notifier ? `Yiri te fait signe à ${rappelFiche.heure.slice(0, 5)}` : 'Bloc silencieux'}
+              detail={rappelFiche.notifier ? 'Une notification, rien de plus' : 'Il reste visible dans ta journée'}
+            />
+            <div className="y-fiche-actions">
+              <button type="button" onClick={() => ouvrirModifier(rappelFiche)}><Icone nom="modifier" taille={20} />Modifier</button>
+              <button type="button" onClick={() => ouvrirDupliquer(rappelFiche)}><Icone nom="dupliquer" taille={20} />Dupliquer</button>
+              <button type="button" onClick={() => basculer(rappelFiche, 'actif')}><Icone nom={rappelFiche.actif ? 'pause' : 'reprendre'} taille={20} />{rappelFiche.actif ? 'Pause' : 'Reprendre'}</button>
+              <button type="button" className="y-danger" onClick={() => retirer(rappelFiche)}><Icone nom="retirer" taille={20} />Retirer</button>
+            </div>
+          </Feuille>
+        )}
+
+        {formulaire && (
+          <Feuille titre={formulaire.mode === 'modifier' ? 'Modifier le bloc' : 'Nouveau bloc'} onFermer={fermerFormulaire}>
+            <h2 className="y-fiche-titre y-fiche-titre-gauche">{formulaire.mode === 'modifier' ? 'Modifier le bloc' : 'Nouveau bloc'}</h2>
             <label className="y-label y-refl-champ">
-              Libellé
+              Ce que tu fais
               <input className="y-champ" placeholder="ex. Bloc profond — Parcours Data" value={libelle} onChange={(e) => setLibelle(e.target.value)} maxLength={100} />
             </label>
-            <div className="y-form-ligne y-actions-ligne">
+            <div className="y-fiche-heures-champs">
               <label className="y-label y-refl-champ">
-                Heure
-                <input type="time" className="y-champ y-champ-petit" value={heure} onChange={(e) => setHeure(e.target.value)} />
+                Début
+                <input type="time" className="y-champ" value={heure} onChange={(e) => setHeure(e.target.value)} />
               </label>
               <label className="y-label y-refl-champ">
-                Construction (facultatif)
-                <select className="y-champ y-champ-petit" value={constructionId} onChange={(e) => setConstructionId(e.target.value)}>
-                  <option value="">Aucune, rappel général</option>
-                  {choix.map((c) => (
-                    <option key={c.id_construction} value={c.id_construction}>{c.nom}</option>
-                  ))}
-                </select>
+                Fin (facultative)
+                <input type="time" className="y-champ" value={heureFin} onChange={(e) => setHeureFin(e.target.value)} aria-describedby="aide-fin" />
               </label>
             </div>
+            <p id="aide-fin" className={`y-caption ${finInvalide ? 'y-erreur' : 'y-muted'}`}>
+              {finInvalide ? 'La fin doit venir après le début.' : 'Sans fin, le bloc dure jusqu’au suivant. Avec une fin, l’écart devient du temps libre.'}
+            </p>
+            <label className="y-label y-refl-champ">
+              Construction (facultatif)
+              <select className="y-champ" value={constructionId} onChange={(e) => setConstructionId(e.target.value)}>
+                <option value="">Aucune</option>
+                {choix.map((c) => <option key={c.id_construction} value={c.id_construction}>{c.nom}</option>)}
+                {constructionId && !choix.some((c) => String(c.id_construction) === constructionId) && <option value={constructionId}>{nomConstruction(Number(constructionId)) ?? 'Construction close'}</option>}
+              </select>
+            </label>
             <div className="y-refl-champ">
-              <p className="y-label" id="rap-jours">Jours</p>
-              <div className="y-rappel-jours" role="group" aria-labelledby="rap-jours">
+              <p className="y-label" id="form-jours">Jours</p>
+              <div className="y-rappel-jours" role="group" aria-labelledby="form-jours">
                 {JOURS.map((j) => (
-                  <button
-                    key={j.iso}
-                    type="button"
-                    className="y-puce"
-                    aria-pressed={joursChoisis.has(j.iso)}
-                    aria-label={j.nom}
-                    onClick={() => toggleJour(j.iso)}
-                  >
-                    {j.label}
-                  </button>
+                  <button key={j.iso} type="button" className="y-puce" aria-pressed={joursChoisis.has(j.iso)} aria-label={j.nom} onClick={() => toggleJour(j.iso)}>{j.label}</button>
                 ))}
               </div>
               <p className="y-caption y-muted">{joursChoisis.size === 0 ? 'Choisis au moins un jour.' : libelleJours([...joursChoisis].join(','))}</p>
             </div>
-            <label className="y-label y-rappel-notifier">
-              <input type="checkbox" checked={notifier} onChange={(e) => setNotifier(e.target.checked)} />
-              Me faire signe à cette heure (notification)
-            </label>
-            <button type="button" className="y-btn y-btn-principal" onClick={handleCreer} disabled={creationEnCours || !formulaireValide}>
-              {creationEnCours ? 'Création…' : 'Ajouter le bloc'}
+            <Interrupteur actif={notifier} onChange={() => setNotifier((v) => !v)} titre={notifier ? 'Me faire signe au début' : 'Bloc silencieux'} detail={notifier ? 'Une notification à l’heure du début' : 'Visible dans ta journée, sans notification'} />
+            <button type="button" className="y-btn y-btn-principal" onClick={enregistrer} disabled={envoi || !formulaireValide}>
+              {envoi ? 'Enregistrement…' : formulaire.mode === 'modifier' ? 'Enregistrer' : 'Ajouter le bloc'}
             </button>
-          </section>
-
-          <section className="y-section" aria-labelledby="rap-appareil">
-            <h2 id="rap-appareil" className="y-overline y-muted">Sur cet appareil</h2>
-            <p className="y-body y-muted">
-              À faire une fois par appareil. Sur iPhone, ajoute d'abord Yiri à l'écran d'accueil.
-            </p>
-            <button type="button" className="y-btn y-btn-secondaire" onClick={handleActiver} disabled={activationEnCours}>
-              {activationEnCours ? 'Activation…' : 'Activer les notifications'}
-            </button>
-            {statutActivation && (
-              <p className={`y-caption${statutActivation === 'active' ? '' : ' y-muted'}`} role="status">
-                {MESSAGES_ACTIVATION[statutActivation]}
-              </p>
-            )}
-          </section>
-        </div>
+          </Feuille>
+        )}
       </main>
     </div>
   );
