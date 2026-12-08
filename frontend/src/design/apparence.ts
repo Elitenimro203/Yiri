@@ -59,20 +59,34 @@ export function appliquerFondDocument(theme: ThemeId): void {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', fond);
 }
 
+// Plusieurs parties de l'écran lisent l'apparence (la page, la barre du bas…).
+// Un changement est annoncé à toutes, pour qu'aucune ne garde l'ancien thème.
+const CHANGEE = 'yiri:apparence-changee';
+
 export function useApparence(): [Apparence, (changement: Partial<Apparence>) => void] {
   const [apparence, setApparence] = useState<Apparence>(lireApparence);
 
   useEffect(() => {
+    const suivre = () => setApparence((prev) => {
+      const lue = lireApparence();
+      return lue.theme === prev.theme && lue.intensite === prev.intensite ? prev : lue;
+    });
+    window.addEventListener(CHANGEE, suivre);
+    window.addEventListener('storage', suivre); // autre onglet
+    return () => { window.removeEventListener(CHANGEE, suivre); window.removeEventListener('storage', suivre); };
+  }, []);
+
+  useEffect(() => { appliquerFondDocument(apparence.theme); }, [apparence.theme]);
+
+  const changer = useCallback((changement: Partial<Apparence>) => {
+    const suivante = { ...lireApparence(), ...changement };
     try {
-      localStorage.setItem(CLE, JSON.stringify(apparence));
+      localStorage.setItem(CLE, JSON.stringify(suivante));
     } catch {
       /* préférence non conservée : sans conséquence */
     }
-    appliquerFondDocument(apparence.theme);
-  }, [apparence]);
-
-  const changer = useCallback((changement: Partial<Apparence>) => {
-    setApparence((prev) => ({ ...prev, ...changement }));
+    setApparence(suivante);
+    window.dispatchEvent(new Event(CHANGEE));
   }, []);
 
   return [apparence, changer];

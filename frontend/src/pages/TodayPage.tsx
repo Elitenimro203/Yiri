@@ -25,6 +25,7 @@ import ActionsLibres from '../components/yiri/ActionsLibres';
 import TaJournee from '../components/yiri/TaJournee';
 import { Rappel, listRappels } from '../api/notifications';
 import { humeurDuJour } from '../lib/moment';
+import { useHorloge } from '../lib/horloge';
 import ArbreSaison from '../components/yiri/ArbreSaison';
 import { useAuth } from '../context/AuthContext';
 import { veilleeProposee } from '../lib/veillee';
@@ -71,7 +72,7 @@ export default function TodayPage() {
   const [rappels, setRappels] = useState<Rappel[]>([]);
 
 
-  const maintenant = new Date();
+  const maintenant = useHorloge();
   const aujourdhui = aujourdhuiLocal(maintenant);
   const humeur = humeurDuJour(maintenant);
 
@@ -170,6 +171,9 @@ export default function TodayPage() {
           />
 
           {reglagesOuverts && <ReglagesApparence apparence={apparence} onChange={changerApparence} />}
+          {reglagesOuverts && humeur === 'soir' && (
+            <p className="y-caption y-muted" role="note">Le soir, Aujourd'hui passe en mode nuit. Ton thème s'applique partout ailleurs, et ici dès demain matin.</p>
+          )}
           {afficherAccueil && <Accueil onCommencer={() => { marquerAccueilVu(); setAccueilVu(true); }} />}
 
           {erreur && <p className="y-erreur" role="alert">{erreur}</p>}
