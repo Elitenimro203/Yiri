@@ -417,8 +417,8 @@
 .y-journee-cloche svg { width: 16px; height: 16px; }
 
 /* ---------- Ta journée v3 : carte Maintenant (Aujourd'hui) ---------- */
-.yiri a.y-maintenant { display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 28px; background: var(--y-accent); color: var(--y-on-accent); text-decoration: none; box-shadow: 0 18px 40px color-mix(in srgb, var(--y-accent) 30%, transparent); }
-.yiri a.y-maintenant:hover { color: var(--y-on-accent); }
+.yiri .y-maintenant { display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 28px; background: var(--y-accent); color: var(--y-on-accent); text-decoration: none; box-shadow: 0 18px 40px color-mix(in srgb, var(--y-accent) 30%, transparent); }
+.yiri a.y-maintenant-lien-zone, .yiri a.y-maintenant-lien-zone:hover { display: flex; flex-direction: column; gap: 16px; color: var(--y-on-accent); text-decoration: none; }
 .y-maintenant-tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .y-maintenant-etiquette { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 .y-maintenant-point { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; vertical-align: middle; }
@@ -621,3 +621,33 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .y-refl-points i.y-ici { width: 22px; background: #FFFFFF; }
 .y-refl-recentes { display: flex; flex-direction: column; gap: 8px; }
 .yiri .y-refl-recente { padding: 12px 14px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; background: rgba(255, 255, 255, 0.04); color: var(--y-ink); font-family: var(--y-font-display); font-style: italic; font-size: 15px; text-align: left; cursor: pointer; }
+
+/* Carte Maintenant : l'entrée du mode concentration */
+.yiri a.y-maintenant-concentrer { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; background: color-mix(in srgb, var(--y-on-accent) 16%, transparent); color: var(--y-on-accent); font-size: 15px; font-weight: 600; text-decoration: none; }
+.yiri a.y-fiche-concentrer { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* Fiche Construction : tuiles cliquables, ce qu'elle t'a appris */
+.yiri button.y-tuile { border: none; font: inherit; text-align: left; cursor: pointer; }
+.yiri .y-tuile-appris { gap: 10px; background: color-mix(in srgb, var(--y-accent) 6%, var(--y-bg)); border: 1px solid var(--y-line); }
+.yiri .y-tuile-appris h2 { margin: 0; font-weight: 400; }
+
+/* ---------- Mode concentration ---------- */
+.y-concentration { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: #0E1220; color: var(--y-ink); overflow: hidden; }
+.y-concentration-halo { position: absolute; left: 78%; top: 14%; width: 520px; height: 520px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(color-mix(in srgb, var(--y-accent) 65%, transparent), transparent 65%); animation: y-respire 9s ease-in-out infinite; pointer-events: none; }
+@keyframes y-respire { 0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.92); } 50% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.05); } }
+.y-concentration-haut { position: relative; display: flex; justify-content: space-between; align-items: center; padding: calc(18px + env(safe-area-inset-top)) 24px 0; }
+.y-concentration-centre { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; }
+.y-concentration-anneau { width: min(72vw, 280px); height: auto; }
+.y-concentration-fond { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 6; }
+.y-concentration-temps { fill: none; stroke: #FFFFFF; stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray 1s ease; }
+.y-concentration-texte { margin-top: calc(-1 * min(72vw, 280px) / 2 - 46px); height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: calc(min(72vw, 280px) / 2 - 46px); }
+.y-concentration-reste { margin: 0; font-family: var(--y-font-display); font-weight: 300; font-size: 54px; line-height: 1; }
+.y-concentration-bloc { margin: 18px 0 0; font-family: var(--y-font-display); font-weight: 300; font-size: 28px; line-height: 1.15; }
+.y-concentration-note { margin-top: 28px; max-width: 30ch; }
+@media (prefers-reduced-motion: reduce) { .y-concentration-halo { animation: none; } .y-concentration-temps { transition: none; } }
+.y-concentration-graduation { stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.4; }
+.y-concentration-legende { margin: 6px 0 0; font-size: 15px; color: rgba(255, 255, 255, 0.7); }
+.y-concentration-etiquette { margin: 18px 0 0; font-size: 12px; letter-spacing: 0.16em; color: rgba(255, 255, 255, 0.6); }
+.y-concentration-bloc { margin-top: 4px; }
+.y-concentration-ensuite { margin-top: 22px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 180px; padding: 16px 18px; border-radius: 22px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08); text-align: left; }
+.y-concentration-ensuite-heure { font-family: var(--y-font-display); font-size: 26px; line-height: 1; }

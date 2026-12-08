@@ -21,3 +21,5 @@ export const getARevoir = (): Promise<ARevoir | null> => apiRequest('/revisites/
 
 export const creerRevisite = (payload: { id_observation: number; verdict: Verdict; nouveau_contenu?: string }): Promise<Revisite> =>
   apiRequest('/revisites', { method: 'POST', body: payload });
+
+export const listerRevisites = (): Promise<Revisite[]> => apiRequest('/revisites');
