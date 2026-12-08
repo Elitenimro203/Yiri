@@ -8,24 +8,26 @@ import { blocsDuJour, libelleDuree, progression, situer } from '../../lib/taJour
 // reste, et ce qui vient ensuite. L'anneau mesure le temps, jamais une
 // réussite : rien à cocher, rien de « raté ».
 
-function Anneau({ ecoule, total, reste }: { ecoule: number; total: number; reste: number }) {
+function Anneau({ ecoule, total, reste, petit = false }: { ecoule: number; total: number; reste: number; petit?: boolean }) {
   const r = 58;
   const c = 2 * Math.PI * r;
   const part = total > 0 ? ecoule / total : 0;
   return (
-    <svg className="y-anneau" width="132" height="132" viewBox="0 0 140 140" aria-hidden="true">
+    <svg className={`y-anneau${petit ? ' y-anneau-petit' : ''}`} width={petit ? 52 : 132} height={petit ? 52 : 132} viewBox="0 0 140 140" aria-hidden="true">
       {Array.from({ length: 24 }, (_, k) => (
         <line key={k} x1="70" y1="1" x2="70" y2="5" className="y-anneau-graduation" transform={`rotate(${k * 15} 70 70)`} />
       ))}
       <circle cx="70" cy="70" r={r} className="y-anneau-fond" />
       <circle cx="70" cy="70" r={r} className="y-anneau-temps" strokeDasharray={`${c * part} ${c}`} transform="rotate(-90 70 70)" />
-      <text x="70" y="72" textAnchor="middle" className="y-anneau-valeur">{libelleDuree(reste)}</text>
-      <text x="70" y="94" textAnchor="middle" className="y-anneau-legende">{reste > 1 ? 'restantes' : 'restante'}</text>
+      {!petit && <text x="70" y="72" textAnchor="middle" className="y-anneau-valeur">{libelleDuree(reste)}</text>}
+      {!petit && <text x="70" y="94" textAnchor="middle" className="y-anneau-legende">{reste > 1 ? 'restantes' : 'restante'}</text>}
     </svg>
   );
 }
 
-export default function TaJournee({ rappels, constructions }: { rappels: Rappel[]; constructions: Construction[] }) {
+// `carte` : la grande carte de la journée ; `bandeau` : la version discrète du
+// matin et du soir. Les deux s'ancrent au même endroit, au-dessus de la barre.
+export default function TaJournee({ rappels, constructions, variante = 'carte' }: { rappels: Rappel[]; constructions: Construction[]; variante?: 'carte' | 'bandeau' }) {
   const [maintenant, setMaintenant] = useState(() => new Date());
   useEffect(() => {
     const t = window.setInterval(() => setMaintenant(new Date()), 30_000);
@@ -53,8 +55,23 @@ export default function TaJournee({ rappels, constructions }: { rappels: Rappel[
       ? `Jusqu’à ${suivant.heure}`
       : 'Repose-toi. Demain, ça reprend.';
 
+  const etiquette = `Ta journée. Maintenant : ${titre}. ${sousTitre}.${suivant ? ` Ensuite à ${suivant.heure} : ${suivant.libelle}.` : ''} Voir toute ma journée.`;
+  if (variante === 'bandeau') {
+    return (
+      <Link to="/reminders" className="y-maintenant-bandeau" aria-label={etiquette}>
+        {prog ? <Anneau ecoule={prog.ecoule} total={prog.total} reste={prog.reste} petit /> : <span className="y-maintenant-bandeau-point" aria-hidden="true" />}
+        <span className="y-maintenant-bandeau-texte">
+          <span className="y-maintenant-discret">{prog ? `Maintenant · encore ${libelleDuree(prog.reste)}` : 'Maintenant'}</span>
+          <span className="y-maintenant-bandeau-titre">{titre}</span>
+          <span className="y-maintenant-discret">{suivant ? `Ensuite ${suivant.heure} · ${suivant.libelle}` : 'Plus rien de prévu aujourd’hui'}</span>
+        </span>
+        <span aria-hidden="true">→</span>
+      </Link>
+    );
+  }
+
   return (
-    <Link to="/reminders" className="y-maintenant" aria-label={`Ta journée. Maintenant : ${titre}. ${sousTitre}.${suivant ? ` Ensuite à ${suivant.heure} : ${suivant.libelle}.` : ''} Voir toute ma journée.`}>
+    <Link to="/reminders" className="y-maintenant" aria-label={etiquette}>
       <span className="y-maintenant-tete">
         <span className="y-maintenant-etiquette"><span className="y-maintenant-point" aria-hidden="true" />Maintenant</span>
         {prog && <span className="y-maintenant-heures">{courant!.heure} → {prog.fin}</span>}

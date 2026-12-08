@@ -40,6 +40,12 @@ const CHEMINS = {
   reprendre: <path d="M7 5l10 6-10 6z" />,
   retirer: <path d="M5 7h12M9 7V5h4v2M7 7l1 10h6l1-10" />,
   chevron: <path d="M7 9l4 4 4-4" />,
+  journee: (
+    <>
+      <rect x="4" y="5" width="14" height="13" rx="2" />
+      <path d="M4 9h14M8 3v4M14 3v4" />
+    </>
+  ),
 } as const;
 
 export type NomIcone = keyof typeof CHEMINS;

@@ -16,3 +16,19 @@ describe('momentDuJour', () => {
     expect(momentDuJour(a(3, 59))).toBe('soir');
   });
 });
+
+import { humeurDuJour, salut } from './moment';
+describe('humeurDuJour', () => {
+  it('matin de 4 h à midi, journée de midi à 18 h, soir ensuite jusqu’à 4 h', () => {
+    expect(humeurDuJour(a(4))).toBe('matin');
+    expect(humeurDuJour(a(11, 59))).toBe('matin');
+    expect(humeurDuJour(a(12))).toBe('journee');
+    expect(humeurDuJour(a(17, 59))).toBe('journee');
+    expect(humeurDuJour(a(18))).toBe('soir');
+    expect(humeurDuJour(a(2))).toBe('soir');
+  });
+  it('salue par le prénom seul', () => {
+    expect(salut('matin', 'Peniel Loyi')).toBe('Bonjour, Peniel.');
+    expect(salut('journee', '')).toBe('Bon après-midi.');
+  });
+});

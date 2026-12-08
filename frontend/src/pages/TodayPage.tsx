@@ -13,7 +13,7 @@ import { Saison, getSaisonActive } from '../api/seasons';
 import { Construction, listerConstructions } from '../api/constructions';
 import { Engagement, listerEngagements } from '../api/engagements';
 import { Action, listerActions, creerAction } from '../api/actions';
-import { Observation, listerObservations, creerObservation } from '../api/observations';
+import { Observation, listerObservations } from '../api/observations';
 import { Bilan, TypeDecision, listerMesReflexions } from '../api/programmes';
 import { aujourdhuiLocal } from '../lib/dates';
 import { construireFil, derniereTrace, type DecisionPourFil } from '../lib/traces';
@@ -22,10 +22,11 @@ import { useTraceAjoutee, ouvrirNoter } from '../lib/evenements';
 import { etapeDebut, actionsLibres, accueilDejaVu, marquerAccueilVu } from '../lib/premiersJours';
 import Accueil from '../components/yiri/Accueil';
 import ActionsLibres from '../components/yiri/ActionsLibres';
-import MiniSaison from '../components/yiri/MiniSaison';
 import TaJournee from '../components/yiri/TaJournee';
 import { Rappel, listRappels } from '../api/notifications';
-import { momentDuJour } from '../lib/moment';
+import { humeurDuJour } from '../lib/moment';
+import ArbreSaison from '../components/yiri/ArbreSaison';
+import { useAuth } from '../context/AuthContext';
 import { veilleeProposee } from '../lib/veillee';
 import { ARevoir, getARevoir } from '../api/revisites';
 import { ilYA } from '../lib/anciennete';
@@ -53,6 +54,7 @@ export default function TodayPage() {
   // jamais d'une Saison ni d'un verrou Wakati.
   // Design 1 : même comportement, nouveau design system (portée `.yiri`).
   const [apparence, changerApparence] = useApparence();
+  const { utilisateur } = useAuth();
   const [reglagesOuverts, setReglagesOuverts] = useState(false);
 
   const [saisonActive, setSaisonActive] = useState<Saison | null>(null);
@@ -68,15 +70,12 @@ export default function TodayPage() {
   const [aRevoir, setARevoir] = useState<ARevoir | null>(null);
   const [rappels, setRappels] = useState<Rappel[]>([]);
 
-  const [nouvelleObservation, setNouvelleObservation] = useState('');
-  const [envoiObservationEnCours, setEnvoiObservationEnCours] = useState(false);
-
   const [formulaireOuvertPour, setFormulaireOuvertPour] = useState<number | null>(null);
   const [envoiActionEnCours, setEnvoiActionEnCours] = useState(false);
 
   const maintenant = new Date();
   const aujourdhui = aujourdhuiLocal(maintenant);
-  const moment = momentDuJour(maintenant);
+  const humeur = humeurDuJour(maintenant);
 
   async function chargerActionsEtObservations() {
     const [a, o] = await Promise.all([
@@ -120,23 +119,8 @@ export default function TodayPage() {
     listerMesReflexions().then(setReflexions).catch(() => {});
     listRappels().then(setRappels).catch(() => {});
     // « Ça te revient » : le matin seulement, au plus une par jour (règle serveur).
-    if (momentDuJour(new Date()) === 'matin') getARevoir().then(setARevoir).catch(() => {});
+    if (humeurDuJour(new Date()) === 'matin') getARevoir().then(setARevoir).catch(() => {});
   }, []);
-
-  async function handleAjouterObservation() {
-    const contenu = nouvelleObservation.trim();
-    if (!contenu) return;
-    setEnvoiObservationEnCours(true);
-    try {
-      const nouvelle = await creerObservation({ contenu });
-      setObservations((prev) => [nouvelle, ...prev]);
-      setNouvelleObservation('');
-    } catch {
-      setErreur("Impossible d'enregistrer l'observation.");
-    } finally {
-      setEnvoiObservationEnCours(false);
-    }
-  }
 
   async function handleEnregistrerAction(
     constructionId: number,
@@ -175,6 +159,9 @@ export default function TodayPage() {
     [reflexions],
   );
   const fil = construireFil(actions, observations, decisions, TRACES_AFFICHEES);
+  // La phrase posée sur l'arbre du matin : ta remarque d'hier, sinon la phrase du jour.
+  const hier = aujourdhuiLocal(new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() - 1));
+  const remarqueDHier = observations.find((o) => o.date_creation.slice(0, 10) === hier) ?? null;
   const filDuJour = construireFil(actions, observations, decisions, 50).filter((t) => t.jour === aujourdhui);
   const phrase = choisirPhraseDuJour({ aujourdhui, saison: saisonActive, observations });
   // Premiers jours : l'état se déduit des données réelles, une fois tout chargé.
@@ -191,7 +178,8 @@ export default function TodayPage() {
 
       <main
         className="page-main yiri"
-        data-yiri-theme={apparence.theme}
+        data-yiri-theme={humeur === 'soir' ? 'noir' : apparence.theme}
+        data-humeur={humeur}
         data-yiri-pret={pret ? '1' : '0'}
         style={styles.main}
       >
@@ -202,7 +190,8 @@ export default function TodayPage() {
             saison={saisonActive}
             reglagesOuverts={reglagesOuverts}
             onReglages={() => setReglagesOuverts((v) => !v)}
-            moment={moment}
+            humeur={humeur}
+            nom={utilisateur?.nom}
           />
 
           {reglagesOuverts && <ReglagesApparence apparence={apparence} onChange={changerApparence} />}
@@ -249,144 +238,101 @@ export default function TodayPage() {
             </>
           )}
 
-          {pret && etape === 'installe' && <TaJournee rappels={rappels} constructions={constructions} />}
-
-          {pret && etape === 'installe' && saisonActive && (
-            <MiniSaison saison={saisonActive} constructions={constructions} actions={actions} observations={observations} aujourdhui={aujourdhui} />
-          )}
-
-          {proposerVeillee && (
-            <Link to="/veillee" className="y-lien-carte y-carte-veillee">
-              <span className="y-caption y-muted">{maintenant.getDay() === 0 ? 'Dimanche' : 'La semaine écoulée'}</span>
-              <span className="y-title-card">Relire ta semaine, cinq minutes&#8239;?</span>
-              <span className="y-label y-muted">Trois questions, une à la fois. Rien n'est obligatoire.</span>
-            </Link>
-          )}
-
-          {pret && etape === 'installe' && moment === 'soir' && (
-            <>
-              {/* Le soir : noter passe en premier, puis ce qui a déjà été noté
-                  aujourd'hui. La phrase du jour reste pour le matin. */}
-              <section className="y-section" aria-label="Noter ta journée">
-                <button type="button" className="y-noter-entree" onClick={ouvrirNoter}>
-                  <span>Une chose faite ou remarquée…</span>
-                  <span className="y-noter-entree-plus" aria-hidden="true"><Icone nom="plus" /></span>
-                </button>
-                <p className="y-caption y-muted y-noter-prive">Personne d'autre que toi ne lit ce que tu notes.</p>
-              </section>
-
-              <section className="y-section" aria-labelledby="titre-fil-jour">
-                <div className="y-section-head">
-                  <h2 id="titre-fil-jour" className="y-overline">Déjà noté aujourd'hui</h2>
-                  <Link to="/trajectory" className="y-lien">Trajectoire →</Link>
-                </div>
-                {filDuJour.length > 0
-                  ? <FilTraces traces={filDuJour} aujourdhui={aujourdhui} />
-                  : <p className="y-label y-muted">Rien pour l'instant. Une seule chose suffit.</p>}
-              </section>
-            </>
-          )}
-
           {pret && etape === 'installe' && (
             <>
-            {moment === 'matin' && <section className="y-phrase" aria-label="Phrase du jour">
-              <p className="y-caption">{phrase.titre}</p>
-              <p className="y-phrase-texte">{phrase.texte}</p>
-            </section>}
+              {/* La journée : le bloc en cours est la première chose à voir. */}
+              {humeur === 'journee' && <TaJournee rappels={rappels} constructions={constructions} variante="carte" />}
 
+              {humeur === 'matin' && (() => {
+                const nomC = remarqueDHier?.id_axe != null ? constructions.find((c) => c.id_construction === remarqueDHier.id_axe)?.nom : null;
+                return remarqueDHier
+                  ? <ArbreSaison seed={saisonActive?.id_saison ?? 1} phrase={remarqueDHier.contenu} source={nomC ? `Hier · ${nomC}` : 'Hier'} />
+                  : <ArbreSaison seed={saisonActive?.id_saison ?? 1} phrase={phrase.texte} source={phrase.titre} />;
+              })()}
 
-            {(
-              <section className="y-section" aria-labelledby="titre-constructions">
-                <div className="y-section-head">
-                  <h2 id="titre-constructions" className="y-overline">Ce que tu fais évoluer</h2>
-                  {constructions.length > 0 && <Link to="/constructions" className="y-lien">Tout voir →</Link>}
+              {humeur === 'soir' && (
+                <>
+                  {/* Le soir : noter passe en premier, puis ce qui a déjà été noté aujourd'hui. */}
+                  <section className="y-section" aria-label="Noter ta journée">
+                    <button type="button" className="y-noter-entree" onClick={ouvrirNoter}>
+                      <span>Une chose faite ou remarquée…</span>
+                      <span className="y-noter-entree-plus" aria-hidden="true"><Icone nom="plus" /></span>
+                    </button>
+                    <p className="y-caption y-muted y-noter-prive">Personne d'autre que toi ne lit ce que tu notes.</p>
+                  </section>
+                  <section className="y-section" aria-labelledby="titre-fil-jour">
+                    <div className="y-section-head">
+                      <h2 id="titre-fil-jour" className="y-overline">Déjà noté aujourd'hui</h2>
+                      <Link to="/trajectory" className="y-lien">Ton chemin →</Link>
+                    </div>
+                    {filDuJour.length > 0
+                      ? <FilTraces traces={filDuJour} aujourdhui={aujourdhui} />
+                      : <p className="y-label y-muted">Rien pour l'instant. Une seule chose suffit.</p>}
+                  </section>
+                </>
+              )}
+
+              {proposerVeillee && (
+                <Link to="/veillee" className="y-lien-carte y-carte-veillee">
+                  <span className="y-caption y-muted">{maintenant.getDay() === 0 ? 'Dimanche' : 'La semaine écoulée'}</span>
+                  <span className="y-title-card">Relire ta semaine, cinq minutes&#8239;?</span>
+                  <span className="y-label y-muted">Trois questions, une à la fois. Rien n'est obligatoire.</span>
+                </Link>
+              )}
+
+              {humeur === 'matin' && aRevoir && (
+                <Link to="/revient" className="y-lien-carte y-carte-revient">
+                  <span className="y-caption y-muted">Ça te revient · {ilYA(aRevoir.observation.date_creation.slice(0, 10), aujourdhui)}</span>
+                  <span className="y-quote">« {aRevoir.observation.contenu} »</span>
+                  <span className="y-lien">Est-ce toujours vrai&#8239;?</span>
+                </Link>
+              )}
+
+              <ActionsLibres
+                actions={libres}
+                constructions={constructionsOuvertes}
+                aujourdhui={aujourdhui}
+                onRattachee={() => { chargerActionsEtObservations().catch(() => {}); }}
+              />
+
+              {humeur !== 'soir' && (
+                <section className="y-section" aria-labelledby="titre-constructions">
+                  <div className="y-section-head">
+                    <h2 id="titre-constructions" className="y-overline">Ce que tu fais évoluer</h2>
+                    {constructions.length > 0 && <Link to="/constructions" className="y-lien">Tout voir →</Link>}
+                  </div>
+                  {constructionsMisesEnAvant.length === 0 ? (
+                    <Link to="/constructions" className="y-carte-note" style={{ textDecoration: 'none', color: 'inherit' }}>
+                      <span className="y-caption y-muted">Quand tu seras prêt</span>
+                      <span className="y-body" style={{ fontWeight: 600 }}>Choisir une chose à faire évoluer →</span>
+                      <span className="y-label y-muted">Une capacité, une pratique, un projet, une relation… Rien ne presse : tu peux aussi noter librement ce que tu remarques.</span>
+                    </Link>
+                  ) : (
+                    constructionsMisesEnAvant.map((c, i) => (
+                      <CarteConstruction
+                        key={c.id_construction}
+                        construction={c}
+                        index={i}
+                        engagements={engagementsParConstruction[c.id_construction] ?? []}
+                        derniereTrace={derniereTrace(actions, c.id_construction)}
+                        aujourdhui={aujourdhui}
+                        ouverte={formulaireOuvertPour === c.id_construction}
+                        onBasculer={() => setFormulaireOuvertPour((id) => (id === c.id_construction ? null : c.id_construction))}
+                        onEnregistrer={(saisie) => handleEnregistrerAction(c.id_construction, saisie)}
+                        envoiEnCours={envoiActionEnCours}
+                      />
+                    ))
+                  )}
+                </section>
+              )}
+
+              {/* Le matin et le soir, « Maintenant » se fait discret, ancré juste au-dessus de la barre. */}
+              {humeur !== 'journee' && (
+                <div className="y-ancre-maintenant y-ancre-bandeau">
+                  <TaJournee rappels={rappels} constructions={constructions} variante="bandeau" />
                 </div>
-
-                {constructionsMisesEnAvant.length === 0 ? (
-                  <Link to="/constructions" className="y-carte-note" style={{ textDecoration: 'none', color: 'inherit' }}>
-                    <span className="y-caption y-muted">Quand tu seras prêt</span>
-                    <span className="y-body" style={{ fontWeight: 600 }}>Choisir une chose à faire évoluer →</span>
-                    <span className="y-label y-muted">
-                      Une capacité, une pratique, un projet, une relation… Rien ne presse : tu peux aussi noter librement ce que tu remarques.
-                    </span>
-                  </Link>
-                ) : (
-                  constructionsMisesEnAvant.map((c, i) => (
-                    <CarteConstruction
-                      key={c.id_construction}
-                      construction={c}
-                      index={i}
-                      engagements={engagementsParConstruction[c.id_construction] ?? []}
-                      derniereTrace={derniereTrace(actions, c.id_construction)}
-                      aujourdhui={aujourdhui}
-                      ouverte={formulaireOuvertPour === c.id_construction}
-                      onBasculer={() => setFormulaireOuvertPour((id) => (id === c.id_construction ? null : c.id_construction))}
-                      onEnregistrer={(saisie) => handleEnregistrerAction(c.id_construction, saisie)}
-                      envoiEnCours={envoiActionEnCours}
-                    />
-                  ))
-                )}
-              </section>
-            )}
-
-            {moment === 'matin' && aRevoir && (
-              <Link to="/revient" className="y-lien-carte y-carte-revient">
-                <span className="y-caption y-muted">Ça te revient · {ilYA(aRevoir.observation.date_creation.slice(0, 10), aujourdhui)}</span>
-                <span className="y-quote">« {aRevoir.observation.contenu} »</span>
-                <span className="y-lien">Est-ce toujours vrai&#8239;?</span>
-              </Link>
-            )}
-
-            {moment === 'matin' && (
-            <section className="y-section" aria-labelledby="titre-fil">
-              <div className="y-section-head">
-                <h2 id="titre-fil" className="y-overline">Ce qui s'est réellement passé</h2>
-                <Link to="/trajectory" className="y-lien">Trajectoire →</Link>
-              </div>
-              <FilTraces traces={fil} aujourdhui={aujourdhui} />
-            </section>
-            )}
-
-            <ActionsLibres
-              actions={libres}
-              constructions={constructionsOuvertes}
-              aujourdhui={aujourdhui}
-              onRattachee={() => { chargerActionsEtObservations().catch(() => {}); }}
-            />
-
-            {moment === 'matin' && (
-            <section className="y-carte-note" aria-labelledby="titre-observation">
-              <h2 id="titre-observation" className="y-title-card">Qu'as-tu remarqué&#8239;?</h2>
-              <label>
-                <span className="y-sr">Ce que tu as remarqué</span>
-                <input
-                  className="y-champ"
-                  type="text"
-                  value={nouvelleObservation}
-                  onChange={(e) => setNouvelleObservation(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleAjouterObservation()}
-                  placeholder="Un fait, un écart, une surprise…"
-                />
-              </label>
-              <div className="y-form-ligne">
-                <button
-                  type="button"
-                  className="y-btn y-btn-principal"
-                  onClick={handleAjouterObservation}
-                  disabled={envoiObservationEnCours || !nouvelleObservation.trim()}
-                >
-                  Noter
-                </button>
-                <span className="y-caption y-muted">Pas besoin que ce soit parfait ni complet.</span>
-              </div>
-            </section>
-            )}
-
+              )}
             </>
-          )}
-
-          {reflexions.length > 0 && (
-            <Link to="/reflections" className="y-lien">Voir tes réflexions →</Link>
           )}
         </div>
       </main>

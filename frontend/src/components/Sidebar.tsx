@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
+import { humeurDuJour } from '../lib/moment';
 import { useAuth } from '../context/AuthContext';
 import { useApparence } from '../design/apparence';
 import Icone, { type NomIcone } from './yiri/Icone';
@@ -21,21 +22,26 @@ import '../design/yiri-ui.css';
 // `court` : libellé de la barre mobile, où « Constructions » ne tient pas
 // (il s'affichait « Constructio… »). Les verbes reprennent les maquettes
 // validées ; la barre latérale garde les noms complets.
+// Charte de l'expérience : les quatre mots du départ. Réfléchir quitte la
+// barre ; on y arrive depuis Ton chemin, la veillée, ou quand Yiri le propose.
 const SECTIONS: { to: string; label: string; court: string; icone: NomIcone }[] = [
   { to: '/today', label: "Aujourd'hui", court: "Aujourd'hui", icone: 'aujourdhui' },
+  { to: '/reminders', label: 'Ta journée', court: 'Ta journée', icone: 'journee' },
   { to: '/constructions', label: 'Constructions', court: 'Construire', icone: 'constructions' },
-  { to: '/trajectory', label: 'Trajectoire', court: 'Trajectoire', icone: 'trajectoire' },
-  { to: '/reflections', label: 'Réflexions', court: 'Réfléchir', icone: 'reflexions' },
+  { to: '/trajectory', label: 'Ton chemin', court: 'Ton chemin', icone: 'trajectoire' },
 ];
 
 export default function Sidebar() {
   const { utilisateur, deconnecter } = useAuth();
   const [apparence] = useApparence();
+  const { pathname } = useLocation();
+  // Le soir, Aujourd'hui passe dans le noir : la navigation suit.
+  const soirSurAujourdhui = (pathname === '/' || pathname === '/today') && humeurDuJour(new Date()) === 'soir';
   const [noterOuvert, setNoterOuvert] = useState(false);
   useOuvrirNoter(() => setNoterOuvert(true));
 
   return (
-    <div className="yiri y-nav-racine" data-yiri-theme={apparence.theme}>
+    <div className="yiri y-nav-racine" data-yiri-theme={soirSurAujourdhui ? 'noir' : apparence.theme} data-humeur={pathname === '/' || pathname === '/today' ? humeurDuJour(new Date()) : undefined}>
       <aside className="y-rail" aria-label="Navigation">
         <p className="y-rail-marque">Yiri</p>
         <button type="button" className="y-btn y-btn-principal y-rail-noter" onClick={() => setNoterOuvert(true)}>
@@ -50,9 +56,9 @@ export default function Sidebar() {
           ))}
         </nav>
         <div className="y-rail-bas">
-          <NavLink to="/reminders" className="y-rail-lien">
-            <Icone nom="rappels" />
-            Ta journée
+          <NavLink to="/reflections" className="y-rail-lien">
+            <Icone nom="reflexions" />
+            Réfléchir
           </NavLink>
           <p className="y-caption y-muted y-rail-nom">{utilisateur?.nom}</p>
           <button type="button" className="y-rail-lien y-rail-sortir" onClick={deconnecter}>
