@@ -583,3 +583,26 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .y-portrait-feuille { gap: 10px; }
 .yiri .y-choix-statut { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 60px; padding: 10px 18px; border: 1px solid var(--y-line); border-radius: 18px; background: var(--y-bg); color: var(--y-ink); font: 500 15px var(--y-font-sans); text-align: left; cursor: pointer; }
 .yiri .y-choix-grave > span:first-child { color: var(--y-danger); }
+
+/* ---------- Ton chemin : semaines en bandes, colonne de dates ---------- */
+.y-chemin-titre { margin: 0; font-family: var(--y-font-display); font-weight: 300; font-size: 44px; line-height: 1; letter-spacing: -0.03em; }
+.y-puces-defilantes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--y-space-6)); padding: 0 var(--y-space-6); }
+.y-puces-defilantes::-webkit-scrollbar { display: none; }
+.y-puces-defilantes .y-puce { flex: 0 0 auto; white-space: nowrap; }
+.y-chemin { display: flex; flex-direction: column; }
+.y-chemin-semaine { display: flex; flex-direction: column; }
+.y-chemin-bande-titre { margin: 0; font-family: var(--y-font-display); font-weight: 300; font-size: 30px; line-height: 1.05; }
+.y-chemin-bande-ouverte { padding: 6px 0 10px; }
+.yiri .y-chemin-bande { display: flex; align-items: center; gap: 12px; width: 100%; padding: 20px 0; border: none; border-top: 1px solid var(--y-line); background: none; color: var(--y-ink); font: inherit; text-align: left; cursor: pointer; }
+.y-chemin-bande-texte { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.y-chemin-vide { margin: 0; padding: 14px 0; border-top: 1px solid var(--y-line); font-size: 13px; color: var(--y-ink-muted); font-style: italic; }
+.y-chemin-jour { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--y-line); }
+.y-chemin-date { display: flex; flex-direction: column; align-items: center; }
+.y-chemin-date-num { font-family: var(--y-font-display); font-size: 24px; line-height: 1.1; }
+.y-chemin-traces { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.y-chemin-trace { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 12px; align-items: start; }
+.y-chemin-glyphe { margin-top: 7px; }
+.y-chemin-glyphe.y-glyphe-action { width: 10px; height: 10px; background: var(--fil); }
+.y-chemin-glyphe.y-glyphe-observation { width: 10px; height: 10px; box-sizing: border-box; border-color: var(--fil); }
+.y-chemin-glyphe.y-glyphe-reflexion { width: 9px; height: 9px; background: var(--fil); }
+.y-chemin-glyphe.y-glyphe-debut { width: 9px; height: 9px; background: var(--fil); }
