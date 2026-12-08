@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Time, Boolean, ForeignKey
+from sqlalchemy import Column, Integer, String, Time, Boolean, ForeignKey, Date
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
@@ -20,6 +20,9 @@ class Notification(Base):
     # Fin du bloc, facultative. Sans elle, le bloc dure jusqu'au suivant ;
     # avec elle, l'écart jusqu'au bloc suivant devient du temps libre.
     heure_fin = Column(Time, nullable=True)
+    # Dernier jour où ce rappel est parti : jamais deux fois le même jour, et
+    # rattrapage possible si le serveur s'est réveillé un peu en retard.
+    dernier_envoi = Column(Date, nullable=True)
 
     utilisateur = relationship("Utilisateur", back_populates="notifications")
     axe = relationship("Axe", back_populates="notifications")

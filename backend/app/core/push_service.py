@@ -1,4 +1,5 @@
 import json
+from app.core.vapid import cles_vapid
 import logging
 
 from pywebpush import webpush, WebPushException
@@ -19,8 +20,9 @@ def envoyer_push(db: Session, subscription: PushSubscription, titre: str, corps:
     le service de push renvoie alors 404/410. Sans ce nettoyage, on
     réessaierait indéfiniment un abonnement mort à chaque cycle.
     """
-    if not settings.VAPID_PRIVATE_KEY:
-        logger.warning("VAPID_PRIVATE_KEY absent — envoi push ignoré")
+    cle_privee = cles_vapid()[1]
+    if not cle_privee:
+        logger.warning("Clé VAPID privée indisponible — envoi push ignoré")
         return False
 
     try:
@@ -30,7 +32,7 @@ def envoyer_push(db: Session, subscription: PushSubscription, titre: str, corps:
                 "keys": {"p256dh": subscription.cle_p256dh, "auth": subscription.cle_auth},
             },
             data=json.dumps({"title": titre, "body": corps}),
-            vapid_private_key=settings.VAPID_PRIVATE_KEY,
+            vapid_private_key=cle_privee,
             vapid_claims={"sub": settings.VAPID_CLAIMS_EMAIL},
         )
         return True

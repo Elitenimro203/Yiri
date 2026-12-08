@@ -1,4 +1,4 @@
-from datetime import datetime, time as time_cls
+from datetime import datetime, timedelta, time as time_cls
 
 from app.models.notification import Notification
 
@@ -25,3 +25,23 @@ def notification_doit_partir(notif: Notification, maintenant: datetime) -> bool:
     # near serait irréaliste vu que le planificateur tourne à intervalle
     # (typiquement chaque minute), pas en continu.
     return maintenant.hour == notif.heure.hour and maintenant.minute == notif.heure.minute
+
+
+# Si le serveur dormait (offre gratuite) et se réveille un peu tard, on envoie
+# encore le rappel pendant cette fenêtre ; au-delà, il est trop tard pour aider.
+FENETRE_RATTRAPAGE = timedelta(minutes=20)
+
+
+def notification_due(notif, maintenant: datetime) -> bool:
+    """
+    À envoyer maintenant ? Le jour et l'heure sont arrivés (depuis moins de
+    20 minutes) et il n'est pas encore parti aujourd'hui.
+    """
+    if not notif.actif or getattr(notif, "notifier", True) is False:
+        return False
+    if maintenant.isoweekday() not in {int(j.strip()) for j in notif.jours_actifs.split(",")}:
+        return False
+    if getattr(notif, "dernier_envoi", None) == maintenant.date():
+        return False
+    debut = maintenant.replace(hour=notif.heure.hour, minute=notif.heure.minute, second=0, microsecond=0)
+    return debut <= maintenant < debut + FENETRE_RATTRAPAGE

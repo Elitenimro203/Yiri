@@ -34,6 +34,8 @@ class Settings:
     VAPID_PUBLIC_KEY: str | None = os.environ.get("VAPID_PUBLIC_KEY")
     VAPID_PRIVATE_KEY: str | None = os.environ.get("VAPID_PRIVATE_KEY")
     VAPID_CLAIMS_EMAIL: str = os.environ.get("VAPID_CLAIMS_EMAIL", "mailto:contact@example.com")
+    # Fuseau dans lequel les heures des rappels sont comprises (Côte d'Ivoire par défaut).
+    FUSEAU_RAPPELS: str = os.environ.get("FUSEAU_RAPPELS", "Africa/Abidjan")
 
 
 @lru_cache
