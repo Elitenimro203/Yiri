@@ -12,7 +12,7 @@ import '../design/yiri-ui.css';
 import { Saison, getSaisonActive } from '../api/seasons';
 import { Construction, listerConstructions } from '../api/constructions';
 import { Engagement, listerEngagements } from '../api/engagements';
-import { Action, listerActions, creerAction } from '../api/actions';
+import { Action, listerActions } from '../api/actions';
 import { Observation, listerObservations } from '../api/observations';
 import { Bilan, TypeDecision, listerMesReflexions } from '../api/programmes';
 import { aujourdhuiLocal } from '../lib/dates';
@@ -70,8 +70,6 @@ export default function TodayPage() {
   const [aRevoir, setARevoir] = useState<ARevoir | null>(null);
   const [rappels, setRappels] = useState<Rappel[]>([]);
 
-  const [formulaireOuvertPour, setFormulaireOuvertPour] = useState<number | null>(null);
-  const [envoiActionEnCours, setEnvoiActionEnCours] = useState(false);
 
   const maintenant = new Date();
   const aujourdhui = aujourdhuiLocal(maintenant);
@@ -121,29 +119,6 @@ export default function TodayPage() {
     // « Ça te revient » : le matin seulement, au plus une par jour (règle serveur).
     if (humeurDuJour(new Date()) === 'matin') getARevoir().then(setARevoir).catch(() => {});
   }, []);
-
-  async function handleEnregistrerAction(
-    constructionId: number,
-    saisie: { contenu: string; date: string; idEngagement: number | null },
-  ) {
-    setEnvoiActionEnCours(true);
-    try {
-      // §5 : date_action réelle, jamais semaine/jour ; id_engagement
-      // uniquement si la personne le choisit explicitement (§4).
-      await creerAction({
-        id_axe: constructionId,
-        id_engagement: saisie.idEngagement,
-        date_action: saisie.date,
-        contenu: saisie.contenu || null,
-      });
-      setFormulaireOuvertPour(null);
-      await chargerActionsEtObservations(); // apparaît aussitôt dans le fil
-    } catch {
-      setErreur("Impossible d'enregistrer l'action.");
-    } finally {
-      setEnvoiActionEnCours(false);
-    }
-  }
 
   const constructionsMisesEnAvant = [...constructions]
     .filter((c) => c.statut !== 'terminee' && c.statut !== 'abandonnee')
@@ -208,7 +183,7 @@ export default function TodayPage() {
                 <p className="y-overline y-muted">Pour commencer</p>
                 <h2 id="titre-premier" className="y-premier-consigne">Note une chose que tu as faite ou remarquée aujourd'hui. Même petite.</h2>
                 <p className="y-label y-muted">Par exemple : « Lu 20 pages de mon livre » ou « Je me concentre mieux le matin ».</p>
-                <div><button type="button" className="y-btn y-btn-principal" onClick={ouvrirNoter}>Noter</button></div>
+                <div><button type="button" className="y-btn y-btn-principal" onClick={() => ouvrirNoter()}>Noter</button></div>
               </section>
               <Link to="/constructions?choisir=1" className="y-lien-carte">
                 <span className="y-caption y-muted">Quand tu seras prêt</span>
@@ -254,7 +229,7 @@ export default function TodayPage() {
                 <>
                   {/* Le soir : noter passe en premier, puis ce qui a déjà été noté aujourd'hui. */}
                   <section className="y-section" aria-label="Noter ta journée">
-                    <button type="button" className="y-noter-entree" onClick={ouvrirNoter}>
+                    <button type="button" className="y-noter-entree" onClick={() => ouvrirNoter()}>
                       <span>Une chose faite ou remarquée…</span>
                       <span className="y-noter-entree-plus" aria-hidden="true"><Icone nom="plus" /></span>
                     </button>
@@ -316,10 +291,7 @@ export default function TodayPage() {
                         engagements={engagementsParConstruction[c.id_construction] ?? []}
                         derniereTrace={derniereTrace(actions, c.id_construction)}
                         aujourdhui={aujourdhui}
-                        ouverte={formulaireOuvertPour === c.id_construction}
-                        onBasculer={() => setFormulaireOuvertPour((id) => (id === c.id_construction ? null : c.id_construction))}
-                        onEnregistrer={(saisie) => handleEnregistrerAction(c.id_construction, saisie)}
-                        envoiEnCours={envoiActionEnCours}
+                        avecNoter
                       />
                     ))
                   )}
