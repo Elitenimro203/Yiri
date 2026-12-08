@@ -11,8 +11,13 @@ import {
 } from '../api/constructions';
 import { Saison, listerSaisons } from '../api/seasons';
 import { Engagement, TypeEngagement, listerEngagements, creerEngagement, modifierEngagement } from '../api/engagements';
-import { Action, listerActions, creerAction } from '../api/actions';
-import { Observation, listerObservations, creerObservation } from '../api/observations';
+import { Action, listerActions } from '../api/actions';
+import { Observation, listerObservations } from '../api/observations';
+import { Rappel, listRappels } from '../api/notifications';
+import { libelleJours } from '../lib/rappels';
+import { libelleJourRelatif } from '../lib/dates';
+import { ouvrirNoter } from '../lib/evenements';
+import Icone from '../components/yiri/Icone';
 import {
   Axe, Bilan, EntreeSuivi, PILIER_LABELS, TypeDecision, listProgrammes, listAxes, getGrilleSuivi, listerMesReflexions,
 } from '../api/programmes';
@@ -23,9 +28,10 @@ import { construireFil, type DecisionPourFil } from '../lib/traces';
 import { LIBELLES_STATUT } from '../lib/constructions';
 import { useTraceAjoutee } from '../lib/evenements';
 
-// Design 2a — tout ce qui concerne UNE Construction : ce que j'accepte de
-// faire (Engagements), ce qui s'est passé (Actions, Observations, Décisions),
-// le temps consacré (sessions). Statuts sans jugement : abandonner n'est pas
+// Une Construction, en portrait (charte de l'expérience) : ce qu'elle est,
+// ce que j'accepte de faire, ma dernière remarque, sa place dans ma journée,
+// puis son fil. Un seul bouton pour noter : la feuille commune, réglée sur
+// elle. Les décisions lourdes sont rangées derrière « ··· ». Statuts sans jugement : abandonner n'est pas
 // un échec (vision §20), donc pas de couleur d'alerte.
 // La grille Wakati, s'il y en a une, n'est plus modifiable (décision de
 // Peniel, Design 2a) : chaque case cochée créait une trace sans date réelle.
@@ -63,11 +69,8 @@ export default function ConstructionDetailPage() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
 
-  // Noter
-  const [typeNote, setTypeNote] = useState<'action' | 'observation'>('action');
-  const [contenuNote, setContenuNote] = useState('');
-  const [dateNote, setDateNote] = useState(aujourdhui);
-  const [engagementLie, setEngagementLie] = useState<number | ''>('');
+  const [rappels, setRappels] = useState<Rappel[]>([]);
+  const [menuOuvert, setMenuOuvert] = useState(false);
 
   // Nouvel Engagement
   const [formEngagement, setFormEngagement] = useState(false);
@@ -98,6 +101,7 @@ export default function ConstructionDetailPage() {
         chargerTraces(),
       ]);
       setEngagements(eng);
+      listRappels().then((r) => setRappels(r.filter((x) => x.id_axe === idConstruction && x.actif))).catch(() => {});
       setSaison(saisons.find((s) => s.id_saison === c.id_saison) ?? null);
       getSessionActive().then(setSessionActive).catch(() => {});
 
@@ -126,32 +130,11 @@ export default function ConstructionDetailPage() {
 
   async function changerStatut(action: (id: number) => Promise<Construction>) {
     setEnCours(true);
+    setMenuOuvert(false);
     try {
       setConstruction(await action(idConstruction));
     } catch (e) {
       setErreur(e instanceof ApiError ? e.detail : 'Impossible de changer le statut.');
-    } finally {
-      setEnCours(false);
-    }
-  }
-
-  async function noter() {
-    const contenu = contenuNote.trim();
-    if (typeNote === 'observation' && !contenu) return;
-    setEnCours(true);
-    setErreur(null);
-    try {
-      if (typeNote === 'action') {
-        await creerAction({ id_axe: idConstruction, id_engagement: engagementLie || null, date_action: dateNote, contenu: contenu || null });
-      } else {
-        await creerObservation({ contenu, id_axe: idConstruction });
-      }
-      setContenuNote('');
-      setEngagementLie('');
-      setDateNote(aujourdhuiLocal());
-      await chargerTraces();
-    } catch {
-      setErreur("Impossible d'enregistrer.");
     } finally {
       setEnCours(false);
     }
@@ -189,61 +172,65 @@ export default function ConstructionDetailPage() {
   );
   const fil = construireFil(actions, observations, decisions, 30);
   const engagementsActifs = engagements.filter((e) => e.actif);
+  const derniereRemarque = [...observations].sort((a, b) => b.date_creation.localeCompare(a.date_creation))[0] ?? null;
+  const dates = [...actions.map((a) => a.date_action), ...observations.map((o) => o.date_creation)].filter(Boolean).map((d) => String(d).slice(0, 10)).sort();
+  const derniereDate = dates.length ? dates[dates.length - 1] : null;
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
       <Sidebar />
       <main className="page-main yiri" data-yiri-theme={apparence.theme} data-yiri-pret={chargement ? "0" : "1"} style={{ flex: 1, width: '100%', padding: 0 }}>
         <div className="y-page">
-          <Link to="/constructions" className="y-retour">← Constructions</Link>
+          <div className="y-portrait-barre">
+            <Link to="/constructions" className="y-retour">‹ Construire</Link>
+            {construction && (
+              <button type="button" className="y-portrait-menu" aria-label={`Ta relation avec ${construction.nom}`} aria-haspopup="dialog" onClick={() => setMenuOuvert(true)}>···</button>
+            )}
+          </div>
 
           {chargement && <p className="y-muted">Chargement…</p>}
           {erreur && <p className="y-erreur" role="alert">{erreur}</p>}
 
           {construction && (
             <>
-              <header className="y-entete-page">
-                <p className="y-overline">
+              <header className="y-portrait-entete">
+                <span className="y-portrait-pastille">
                   {saison ? `Saison · ${saison.nom}` : 'Hors Saison'}
                   {axeLegacy?.pilier && ` · ${PILIER_LABELS[axeLegacy.pilier]}`}
+                  {statut !== 'active' && ` · ${LIBELLES_STATUT[statut]}`}
+                </span>
+                <h1 className="y-portrait-nom">{construction.nom}</h1>
+                <p className="y-body y-muted">
+                  {construction.date_creation ? `Depuis le ${new Date(construction.date_creation).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : 'Ta Construction'}
+                  {derniereDate && ` · dernière trace ${libelleJourRelatif(derniereDate, aujourdhui).toLowerCase()}`}
                 </p>
-                <h1 className="y-title-sheet">{construction.nom}</h1>
-                {construction.intention && <p className="y-body y-muted">{construction.intention}</p>}
-                {statut !== 'active' && <span className="y-statut">{LIBELLES_STATUT[statut]}</span>}
+                {construction.intention && <p className="y-body">{construction.intention}</p>}
               </header>
 
-              {/* ---- Noter ---- */}
-              <section className="y-carte-note" aria-labelledby="titre-noter">
-                <h2 id="titre-noter" className="y-title-card">Qu'est-ce qui s'est passé&#8239;?</h2>
-                <div className="y-segment" role="group" aria-label="Type de note">
-                  <button type="button" aria-pressed={typeNote === 'action'} onClick={() => setTypeNote('action')}>Ce que j'ai fait</button>
-                  <button type="button" aria-pressed={typeNote === 'observation'} onClick={() => setTypeNote('observation')}>Ce que j'ai remarqué</button>
+              <div className="y-tuiles">
+                <a href="#titre-engagements" className="y-tuile y-tuile-sombre y-tuile-large">
+                  <span className="y-caption">Ce que tu acceptes de faire</span>
+                  <span className="y-tuile-texte">{engagementsActifs[0]?.description ?? 'Rien de précis. Y prêter attention suffit aussi.'}</span>
+                  {engagementsActifs.length > 1 && <span className="y-caption">+ {engagementsActifs.length - 1} autre{engagementsActifs.length > 2 ? 's' : ''}</span>}
+                </a>
+                <div className="y-tuile y-tuile-accent">
+                  <span className="y-caption y-muted">Ta dernière remarque</span>
+                  {derniereRemarque
+                    ? <><span className="y-quote">« {derniereRemarque.contenu} »</span><span className="y-caption y-muted">{libelleJourRelatif(derniereRemarque.date_creation.slice(0, 10), aujourdhui)}</span></>
+                    : <span className="y-label y-muted">Pas encore de remarque. Note ce que tu observes en la pratiquant.</span>}
                 </div>
-                <label>
-                  <span className="y-sr">En quelques mots</span>
-                  <input className="y-champ" value={contenuNote} onChange={(e) => setContenuNote(e.target.value)} placeholder="En quelques mots" />
-                </label>
-                {typeNote === 'action' && (
-                  <div className="y-form-ligne">
-                    <label>
-                      <span className="y-sr">Date</span>
-                      <input className="y-champ y-champ-petit" type="date" value={dateNote} max={aujourdhui} onChange={(e) => setDateNote(e.target.value)} />
-                    </label>
-                    {engagementsActifs.length > 0 && (
-                      <label>
-                        <span className="y-sr">Engagement lié</span>
-                        <select className="y-champ y-champ-petit" value={engagementLie} onChange={(e) => setEngagementLie(e.target.value ? Number(e.target.value) : '')}>
-                          <option value="">Lié à un engagement ? (facultatif)</option>
-                          {engagementsActifs.map((e) => <option key={e.id_engagement} value={e.id_engagement}>{e.description}</option>)}
-                        </select>
-                      </label>
-                    )}
-                  </div>
-                )}
-                <div className="y-form-ligne">
-                  <button type="button" className="y-btn y-btn-principal" onClick={noter} disabled={enCours || (typeNote === 'observation' && !contenuNote.trim())}>Enregistrer</button>
-                  <span className="y-caption y-muted">Pas besoin que ce soit parfait ni complet.</span>
-                </div>
+                <Link to="/reminders" className="y-tuile">
+                  <span className="y-caption y-muted">Dans ta journée</span>
+                  {rappels.length > 0
+                    ? <><span className="y-tuile-heure">{rappels[0].heure.slice(0, 5)}</span><span className="y-label">{libelleJours(rappels[0].jours_actifs)}</span>{rappels.length > 1 && <span className="y-caption y-muted">+ {rappels.length - 1} bloc{rappels.length > 2 ? 's' : ''}</span>}</>
+                    : <span className="y-label">Aucun bloc pour l'instant. Lui donner une place →</span>}
+                </Link>
+              </div>
+
+              {/* ---- Fil ---- */}
+              <section className="y-section" aria-labelledby="titre-fil-c">
+                <h2 id="titre-fil-c" className="y-overline y-muted">Son fil</h2>
+                <FilTraces traces={fil} aujourdhui={aujourdhui} />
               </section>
 
               {/* ---- Engagements ---- */}
@@ -300,34 +287,25 @@ export default function ConstructionDetailPage() {
                 )}
               </section>
 
-              {/* ---- Fil ---- */}
-              <section className="y-section" aria-labelledby="titre-fil-c">
-                <h2 id="titre-fil-c" className="y-overline y-muted">Ce qui s'est réellement passé</h2>
-                <FilTraces traces={fil} aujourdhui={aujourdhui} />
-              </section>
-
               {/* ---- Sessions ---- */}
-              <section className="y-section" aria-labelledby="titre-sessions">
-                <h2 id="titre-sessions" className="y-overline y-muted">Temps consacré</h2>
+              <details className="y-details">
+                <summary>Chronomètre</summary>
                 <SessionTimer
                   axe={axePourSessionTimer(construction, statut !== 'abandonnee' && statut !== 'terminee')}
                   sessionActive={sessionActive}
                   onChange={setSessionActive}
                   onError={setErreur}
                 />
-              </section>
+              </details>
 
-              {/* ---- Statut ---- */}
-              <section className="y-section" aria-labelledby="titre-statut">
-                <h2 id="titre-statut" className="y-overline y-muted">Ta relation avec cette Construction</h2>
-                <div className="y-actions-ligne">
-                  {statut === 'active' && <button type="button" className="y-btn y-btn-secondaire" disabled={enCours} onClick={() => changerStatut(mettreEnPauseConstruction)}>Mettre en pause</button>}
-                  {statut !== 'active' && <button type="button" className="y-btn y-btn-secondaire" disabled={enCours} onClick={() => changerStatut(reprendreConstruction)}>Reprendre</button>}
-                  {statut !== 'terminee' && <button type="button" className="y-btn y-btn-secondaire" disabled={enCours} onClick={() => changerStatut(terminerConstruction)}>Terminer</button>}
-                  {statut !== 'abandonnee' && <button type="button" className="y-btn y-btn-secondaire" disabled={enCours} onClick={() => changerStatut(abandonnerConstruction)}>Abandonner</button>}
+              {/* Un seul chemin pour noter : la feuille commune, réglée sur cette Construction. */}
+              {statut !== 'terminee' && statut !== 'abandonnee' && (
+                <div className="y-ancre-maintenant y-ancre-bandeau">
+                  <button type="button" className="y-btn y-btn-principal y-portrait-noter" onClick={() => ouvrirNoter(idConstruction)}>
+                    <Icone nom="plus" /> Noter pour {construction.nom}
+                  </button>
                 </div>
-                <p className="y-caption y-muted">Mettre en pause ou abandonner peut être une décision juste. Rien n'est effacé.</p>
-              </section>
+              )}
 
               {/* ---- Historique Wakati (lecture seule) ---- */}
               {axeLegacy && (
@@ -335,7 +313,7 @@ export default function ConstructionDetailPage() {
                   <summary>Historique Wakati</summary>
                   <div className="y-section">
                     <p className="y-caption y-muted">
-                      Ancienne grille de la semaine {semaineLegacy}, conservée en lecture seule. Pour noter ce qui se passe, utilise « Qu'est-ce qui s'est passé ? » plus haut.
+                      Ancienne grille de la semaine {semaineLegacy}, conservée en lecture seule. Pour noter ce qui se passe, utilise le bouton « Noter ».
                     </p>
                     <div className="y-grille">
                       {NOMS_JOURS.map((nom, i) => {
@@ -352,6 +330,19 @@ export default function ConstructionDetailPage() {
                 </details>
               )}
             </>
+          )}
+          {construction && menuOuvert && (
+            <div className="y-voile" onClick={() => setMenuOuvert(false)}>
+              <section className="y-feuille y-portrait-feuille" role="dialog" aria-modal="true" aria-label={`Ta relation avec ${construction.nom}`} onClick={(ev) => ev.stopPropagation()}>
+                <div className="y-feuille-poignee" aria-hidden="true" />
+                <h2 className="y-title-card">Ta relation avec {construction.nom}</h2>
+                {statut === 'active' && <button type="button" autoFocus className="y-choix-statut" disabled={enCours} onClick={() => changerStatut(mettreEnPauseConstruction)}><span>Mettre en pause</span><span className="y-caption y-muted">Elle sort de ta journée. Tu la reprends quand tu veux.</span></button>}
+                {statut !== 'active' && <button type="button" autoFocus className="y-choix-statut" disabled={enCours} onClick={() => changerStatut(reprendreConstruction)}><span>Reprendre</span><span className="y-caption y-muted">Elle revient parmi ce que tu fais évoluer.</span></button>}
+                {statut !== 'terminee' && <button type="button" className="y-choix-statut" disabled={enCours} onClick={() => changerStatut(terminerConstruction)}><span>Terminer</span><span className="y-caption y-muted">Tu as obtenu ce que tu cherchais.</span></button>}
+                {statut !== 'abandonnee' && <button type="button" className="y-choix-statut y-choix-grave" disabled={enCours} onClick={() => changerStatut(abandonnerConstruction)}><span>Abandonner</span><span className="y-caption y-muted">Ce peut être une décision juste. Rien n'est effacé.</span></button>}
+                <button type="button" className="y-btn y-btn-texte" onClick={() => setMenuOuvert(false)}>Fermer</button>
+              </section>
+            </div>
           )}
         </div>
       </main>

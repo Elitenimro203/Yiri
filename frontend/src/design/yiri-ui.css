@@ -563,3 +563,23 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .y-maintenant-bandeau .y-maintenant-discret { font-size: 12px; opacity: 0.68; color: inherit; }
 .y-maintenant-bandeau-titre { font-family: var(--y-font-display); font-size: 19px; line-height: 1.2; }
 .y-chemin-reflechir { margin-top: 6px; }
+
+/* ---------- Une Construction, en portrait ---------- */
+.y-portrait-barre { display: flex; justify-content: space-between; align-items: center; }
+.yiri .y-portrait-menu { width: 44px; height: 44px; border: none; border-radius: 50%; background: var(--y-surface); color: var(--y-ink); font: 700 16px var(--y-font-sans); letter-spacing: 1px; cursor: pointer; }
+.y-portrait-entete { display: flex; flex-direction: column; gap: 10px; }
+.y-portrait-pastille { align-self: flex-start; display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--y-surface); font-size: 12px; color: var(--y-ink); }
+.y-portrait-nom { margin: 0; font-family: var(--y-font-display); font-weight: 300; font-size: 48px; line-height: 0.98; letter-spacing: -0.03em; }
+@media (max-width: 420px) { .y-portrait-nom { font-size: 42px; } }
+.y-tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.yiri .y-tuile { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 18px; border-radius: 22px; background: var(--y-surface); color: var(--y-ink); text-decoration: none; }
+.yiri .y-tuile-large { grid-column: span 2; }
+.yiri .y-tuile-sombre { background: var(--y-ink); color: var(--y-bg); }
+.yiri .y-tuile-sombre .y-caption { color: color-mix(in srgb, var(--y-bg) 70%, transparent); }
+.yiri .y-tuile-accent { background: color-mix(in srgb, var(--y-accent) 10%, var(--y-bg)); }
+.y-tuile-texte { font-family: var(--y-font-display); font-size: 22px; line-height: 1.2; }
+.y-tuile-heure { font-family: var(--y-font-display); font-size: 30px; line-height: 1; }
+.y-portrait-noter { width: 100%; min-height: 56px; border-radius: 999px; font-size: 16px; gap: 8px; box-shadow: 0 12px 30px color-mix(in srgb, var(--y-accent) 30%, transparent); }
+.y-portrait-feuille { gap: 10px; }
+.yiri .y-choix-statut { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 60px; padding: 10px 18px; border: 1px solid var(--y-line); border-radius: 18px; background: var(--y-bg); color: var(--y-ink); font: 500 15px var(--y-font-sans); text-align: left; cursor: pointer; }
+.yiri .y-choix-grave > span:first-child { color: var(--y-danger); }
