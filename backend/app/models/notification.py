@@ -17,6 +17,9 @@ class Notification(Base):
     # « Ta journée » : un bloc peut apparaître dans la journée sans sonner.
     # Seuls les rappels « notifier » partent en notification push.
     notifier = Column(Boolean, default=True, nullable=False, server_default="1")
+    # Fin du bloc, facultative. Sans elle, le bloc dure jusqu'au suivant ;
+    # avec elle, l'écart jusqu'au bloc suivant devient du temps libre.
+    heure_fin = Column(Time, nullable=True)
 
     utilisateur = relationship("Utilisateur", back_populates="notifications")
     axe = relationship("Axe", back_populates="notifications")

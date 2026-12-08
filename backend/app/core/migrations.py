@@ -387,3 +387,18 @@ def ajouter_notifier_sur_notifications(engine: Engine) -> None:
     defaut = "TRUE" if engine.dialect.name == "postgresql" else "1"
     with engine.begin() as connexion:
         connexion.execute(text(f"ALTER TABLE notifications ADD COLUMN notifier BOOLEAN NOT NULL DEFAULT {defaut}"))
+
+
+def ajouter_heure_fin_sur_notifications(engine: Engine) -> None:
+    """
+    « Ta journée » : ajoute la colonne facultative `heure_fin` à
+    `notifications`. Les blocs existants n'en ont pas et continuent de durer
+    jusqu'au bloc suivant. Idempotent, sûr à chaque démarrage.
+    """
+    inspecteur = inspect(engine)
+    if "notifications" not in inspecteur.get_table_names():
+        return
+    if "heure_fin" in {c["name"] for c in inspecteur.get_columns("notifications")}:
+        return
+    with engine.begin() as connexion:
+        connexion.execute(text("ALTER TABLE notifications ADD COLUMN heure_fin TIME"))

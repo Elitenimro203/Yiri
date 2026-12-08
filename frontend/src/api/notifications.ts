@@ -4,6 +4,7 @@ export interface Rappel {
   id_notification: number;
   libelle: string;
   heure: string; // "HH:MM:SS"
+  heure_fin: string | null; // facultative : sans elle, le bloc dure jusqu'au suivant
   jours_actifs: string;
   actif: boolean;
   notifier: boolean;
@@ -13,6 +14,7 @@ export interface Rappel {
 export interface RappelCreate {
   libelle: string;
   heure: string;
+  heure_fin?: string | null;
   jours_actifs: string;
   id_axe?: number | null;
   notifier?: boolean;

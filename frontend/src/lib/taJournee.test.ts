@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Rappel } from '../api/notifications';
-import { blocsDuJour, blocsPourJour, finDe, situer } from './taJournee';
+import { blocsDuJour, blocsPourJour, finDe, friseDuJour, libelleDuree, progression, semaineDe, situer } from './taJournee';
 
 const r = (id: number, heure: string, jours: string, extra: Partial<Rappel> = {}): Rappel => ({
-  id_notification: id, libelle: `B${id}`, heure: `${heure}:00`, jours_actifs: jours, actif: true, notifier: true, id_axe: null, ...extra,
+  id_notification: id, libelle: `B${id}`, heure: `${heure}:00`, jours_actifs: jours, actif: true, notifier: true, id_axe: null, heure_fin: null, ...extra,
 });
 const lundi = (h: number, m = 0) => new Date(2026, 10, 30, h, m); // 30 nov. 2026 = lundi
 
@@ -41,5 +41,40 @@ describe('page Ta journée', () => {
     const lun = blocsPourJour(rs, 1);
     expect(finDe(lun, 1)).toBe('14:00'); // le bloc de 12:00 est en pause
     expect(finDe(lun, 3)).toBeNull();
+  });
+});
+
+describe('Ta journée v3 : fins, temps libre, temps qui reste', () => {
+  const rs = [
+    r(1, '12:30', '2', { heure_fin: '13:45:00' }),
+    r(2, '14:00', '2', { heure_fin: '16:30:00' }),
+    r(3, '17:30', '2'),
+    r(4, '19:00', '2'),
+  ];
+  const mardi = (h: number, m = 0) => new Date(2026, 11, 8, h, m);
+  it('une fin posée l’emporte sur le bloc suivant', () => {
+    const l = blocsPourJour(rs, 2);
+    expect(finDe(l, 1)).toBe('16:30');
+    expect(finDe(l, 2)).toBe('19:00');
+  });
+  it('le temps libre apparaît entre une fin et le bloc suivant, dès 15 min', () => {
+    const f = friseDuJour(rs, 2);
+    expect(f.filter((e) => e.type === 'libre')).toEqual([{ type: 'libre', debut: '13:45', fin: '14:00', minutes: 15 }, { type: 'libre', debut: '16:30', fin: '17:30', minutes: 60 }]);
+  });
+  it('après la fin d’un bloc, plus rien n’est en cours', () => {
+    const b = blocsDuJour(rs, mardi(17));
+    expect(situer(b, mardi(17))).toMatchObject({ courant: null, suivant: { id: 3 } });
+    expect(situer(b, mardi(14, 41)).courant?.id).toBe(2);
+  });
+  it('dit le temps qui reste dans le bloc en cours', () => {
+    const b = blocsDuJour(rs, mardi(14, 41));
+    const { courant } = situer(b, mardi(14, 41));
+    expect(progression(b, courant!, mardi(14, 41))).toEqual({ total: 150, ecoule: 41, reste: 109, fin: '16:30' });
+    expect(libelleDuree(109)).toBe('1 h 49');
+    expect(libelleDuree(25)).toBe('25 min');
+    expect(libelleDuree(120)).toBe('2 h');
+  });
+  it('la semaine va du lundi au dimanche', () => {
+    expect(semaineDe(mardi(10)).map((d) => d.getDate())).toEqual([7, 8, 9, 10, 11, 12, 13]);
   });
 });

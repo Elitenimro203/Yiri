@@ -28,6 +28,18 @@ const CHEMINS = {
   reflexions: <path d="M5 5h12v9H9l-4 3z" />,
   rappels: <path d="M6 15V10a5 5 0 0 1 10 0v5l1.5 2h-13L6 15zM9.5 19a1.8 1.8 0 0 0 3 0" />,
   sortir: <path d="M9 4H5v14h4M13 7l4 4-4 4M17 11H8" />,
+  silencieux: <path d="M6 15V10a5 5 0 0 1 8-4M16 10v5l1.5 2h-13M9.5 19a1.8 1.8 0 0 0 3 0M4 4l14 14" />,
+  modifier: <path d="M5 17l1-4 8-8 3 3-8 8z" />,
+  dupliquer: (
+    <>
+      <rect x="7" y="7" width="10" height="10" rx="2" />
+      <path d="M5 14V6a1 1 0 0 1 1-1h8" />
+    </>
+  ),
+  pause: <path d="M8 6v10M14 6v10" />,
+  reprendre: <path d="M7 5l10 6-10 6z" />,
+  retirer: <path d="M5 7h12M9 7V5h4v2M7 7l1 10h6l1-10" />,
+  chevron: <path d="M7 9l4 4 4-4" />,
 } as const;
 
 export type NomIcone = keyof typeof CHEMINS;
