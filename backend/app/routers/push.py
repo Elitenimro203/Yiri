@@ -1,3 +1,4 @@
+from app.core.vapid import cles_vapid
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -20,7 +21,7 @@ def get_vapid_public_key():
     soit forcément connecté sur cet appareil, pour proposer l'abonnement dès
     l'écran de login si on veut. Une clé publique n'est, par définition, pas un secret.
     """
-    return VapidPublicKeyOut(vapid_public_key=settings.VAPID_PUBLIC_KEY)
+    return VapidPublicKeyOut(vapid_public_key=cles_vapid()[0])
 
 
 @router.post("/subscribe", response_model=PushSubscriptionOut, status_code=status.HTTP_201_CREATED)

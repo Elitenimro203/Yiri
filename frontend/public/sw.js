@@ -1,8 +1,45 @@
-// Service worker minimal : pas de mise en cache offline pour l'instant (ce
-// n'est pas l'objectif ici), seulement la réception des notifications push
-// et la gestion du clic dessus. Volontairement simple — on ajoutera du cache
-// offline plus tard si le besoin se confirme, pas la peine de complexifier
-// avant d'en avoir besoin.
+// Service worker de Yiri : notifications push, et démarrage rapide.
+// - Les fichiers de l'app (/assets/…, au nom unique à chaque version) sont
+//   gardés : l'app installée s'ouvre sans les retélécharger.
+// - La page elle-même passe d'abord par le réseau (pour avoir toujours la
+//   dernière version), et ne se sert de la copie gardée que hors connexion.
+// - Les données (le serveur) ne sont jamais mises en cache ici.
+const CACHE = 'yiri-v1';
+
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((cles) => Promise.all(cles.filter((c) => c !== CACHE).map((c) => caches.delete(c))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // le serveur de données : jamais en cache
+  if (url.pathname.startsWith('/assets/') || /\.(png|svg|woff2?|ico)$/.test(url.pathname)) {
+    event.respondWith(
+      caches.open(CACHE).then(async (cache) => {
+        const garde = await cache.match(req);
+        if (garde) return garde;
+        const rep = await fetch(req);
+        if (rep.ok) cache.put(req, rep.clone());
+        return rep;
+      })
+    );
+    return;
+  }
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then((rep) => { const copie = rep.clone(); caches.open(CACHE).then((c) => c.put('/index.html', copie)); return rep; })
+        .catch(() => caches.match('/index.html'))
+    );
+  }
+});
 
 self.addEventListener('push', (event) => {
   let data = { title: "Yiri", body: 'Nouveau rappel' };

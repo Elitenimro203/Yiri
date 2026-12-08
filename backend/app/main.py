@@ -7,13 +7,14 @@ from app.core.migrations import (
     ajouter_google_sub_sur_utilisateurs,
     ajouter_notifier_sur_notifications,
     ajouter_heure_fin_sur_notifications,
+    ajouter_dernier_envoi_sur_notifications,
     ajouter_id_engagement_sur_entrees_suivi,
     faire_evoluer_bilans_vers_reflexion,
     faire_evoluer_programme_vers_saison,
     faire_evoluer_axe_vers_construction,
     faire_evoluer_entrees_suivi_vers_action, ouvrir_action_sans_construction,
 )
-from app.core.scheduler import demarrer_scheduler, arreter_scheduler
+from app.core.scheduler import demarrer_scheduler, arreter_scheduler, verifier_et_envoyer_rappels
 from app import models  # noqa: F401 — nécessaire pour que Base.metadata voie toutes les tables
 from app.routers import auth, programmes, axes, suivi, notifications, bilans, push, session_travail, engagements, observations, seasons, constructions, actions, trajectory, revisites, retours
 
@@ -44,6 +45,7 @@ def on_startup():
     ajouter_google_sub_sur_utilisateurs(engine)
     ajouter_notifier_sur_notifications(engine)
     ajouter_heure_fin_sur_notifications(engine)
+    ajouter_dernier_envoi_sur_notifications(engine)
     # Mission 4 : fait évoluer `bilans` vers le modèle Réflexion (colonnes
     # nullables ajoutées + contraintes NOT NULL historiques assouplies).
     faire_evoluer_bilans_vers_reflexion(engine)
@@ -85,3 +87,14 @@ app.include_router(retours.router)
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+
+@app.get("/reveil")
+def reveil():
+    """
+    Appelé de l'extérieur toutes les quelques minutes (tâche planifiée) : garde
+    le serveur éveillé sur l'offre gratuite et rattrape les rappels dus. Sans
+    effet nuisible si on l'appelle trop : un rappel ne part qu'une fois par jour.
+    """
+    envoyes = verifier_et_envoyer_rappels()
+    return {"status": "ok", "envoyes": envoyes}

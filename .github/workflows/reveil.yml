@@ -1,0 +1,17 @@
+# Garde le serveur Yiri (Render, offre gratuite) éveillé et fait partir les
+# rappels dus : sans trafic, Render endort le serveur après 15 minutes, et
+# plus rien ne sonne. Toutes les 10 minutes, on appelle /reveil.
+name: Réveil du serveur
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Appeler /reveil
+        run: curl -fsS --max-time 90 --retry 2 https://yiri-api.onrender.com/reveil || true

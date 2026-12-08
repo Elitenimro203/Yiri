@@ -24,14 +24,8 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
 
           {/* Routes cibles Yiri 2 (cahier des charges §30) */}
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <TodayPage />
-              </ProtectedRoute>
-            }
-          />
+          {/* « / » mène à Aujourd'hui : un seul lieu, pour que la navigation le reconnaisse. */}
+          <Route path="/" element={<Navigate to="/today" replace />} />
           <Route
             path="/today"
             element={

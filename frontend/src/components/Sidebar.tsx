@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { humeurDuJour } from '../lib/moment';
+import { useHorloge } from '../lib/horloge';
 import { useAuth } from '../context/AuthContext';
 import { useApparence } from '../design/apparence';
 import Icone, { type NomIcone } from './yiri/Icone';
@@ -35,14 +36,15 @@ export default function Sidebar() {
   const { utilisateur, deconnecter } = useAuth();
   const [apparence] = useApparence();
   const { pathname } = useLocation();
+  const maintenant = useHorloge();
   // Le soir, Aujourd'hui passe dans le noir : la navigation suit.
-  const soirSurAujourdhui = (pathname === '/' || pathname === '/today') && humeurDuJour(new Date()) === 'soir';
+  const soirSurAujourdhui = (pathname === '/' || pathname === '/today') && humeurDuJour(maintenant) === 'soir';
   const [noterOuvert, setNoterOuvert] = useState(false);
   const [noterPour, setNoterPour] = useState<number | null>(null);
   useOuvrirNoter((id) => { setNoterPour(id); setNoterOuvert(true); });
 
   return (
-    <div className="yiri y-nav-racine" data-yiri-theme={soirSurAujourdhui ? 'noir' : apparence.theme} data-humeur={pathname === '/' || pathname === '/today' ? humeurDuJour(new Date()) : undefined}>
+    <div className="yiri y-nav-racine" data-yiri-theme={soirSurAujourdhui ? 'noir' : apparence.theme} data-humeur={pathname === '/' || pathname === '/today' ? humeurDuJour(maintenant) : undefined}>
       <aside className="y-rail" aria-label="Navigation">
         <p className="y-rail-marque">Yiri</p>
         <button type="button" className="y-btn y-btn-principal y-rail-noter" onClick={() => { setNoterPour(null); setNoterOuvert(true); }}>

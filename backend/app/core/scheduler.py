@@ -1,10 +1,13 @@
 import logging
+import threading
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from apscheduler.schedulers.background import BackgroundScheduler
 
 from app.core.database import SessionLocal
-from app.core.notifications_timing import notification_doit_partir
+from app.core.config import get_settings
+from app.core.notifications_timing import notification_due
 from app.core.push_service import envoyer_push
 from app.models.notification import Notification
 from app.models.push_subscription import PushSubscription
@@ -19,30 +22,38 @@ def _libelle_notification(notif: Notification) -> tuple[str, str]:
     return ("Yiri", notif.libelle)
 
 
-def verifier_et_envoyer_rappels():
+_verrou = threading.Lock()
+
+
+def verifier_et_envoyer_rappels(maintenant: datetime | None = None) -> int:
     """
-    Appelée chaque minute. Session DB dédiée (pas celle des requêtes HTTP) car
-    ce job tourne hors contexte de requête, dans le thread du scheduler.
+    Appelée chaque minute par le planificateur, et par /reveil. Envoie les
+    rappels dus (avec rattrapage), une seule fois par jour chacun. Heure de
+    référence : le fuseau des rappels (Abidjan par défaut), jamais celle du
+    serveur. Renvoie le nombre de rappels partis.
     """
+    if maintenant is None:
+        maintenant = datetime.now(ZoneInfo(get_settings().FUSEAU_RAPPELS)).replace(tzinfo=None)
+    if not _verrou.acquire(blocking=False):
+        return 0  # une vérification est déjà en cours
     db = SessionLocal()
+    envoyes = 0
     try:
-        maintenant = datetime.now()
         notifs = db.query(Notification).filter(Notification.actif.is_(True)).all()
-
         for notif in notifs:
-            if not notification_doit_partir(notif, maintenant):
+            if not notification_due(notif, maintenant):
                 continue
-
+            notif.dernier_envoi = maintenant.date()
+            db.commit()  # noté AVANT l'envoi : jamais de doublon, même si l'envoi échoue
             titre, corps = _libelle_notification(notif)
-            subs = (
-                db.query(PushSubscription)
-                .filter(PushSubscription.id_utilisateur == notif.id_utilisateur)
-                .all()
-            )
+            subs = db.query(PushSubscription).filter(PushSubscription.id_utilisateur == notif.id_utilisateur).all()
             for sub in subs:
                 envoyer_push(db, sub, titre, corps)
+            envoyes += 1
     finally:
         db.close()
+        _verrou.release()
+    return envoyes
 
 
 _scheduler: BackgroundScheduler | None = None

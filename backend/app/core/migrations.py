@@ -402,3 +402,14 @@ def ajouter_heure_fin_sur_notifications(engine: Engine) -> None:
         return
     with engine.begin() as connexion:
         connexion.execute(text("ALTER TABLE notifications ADD COLUMN heure_fin TIME"))
+
+
+def ajouter_dernier_envoi_sur_notifications(engine: Engine) -> None:
+    """Alertes : jour du dernier envoi de chaque rappel (anti-doublon, rattrapage). Idempotent."""
+    inspecteur = inspect(engine)
+    if "notifications" not in inspecteur.get_table_names():
+        return
+    if "dernier_envoi" in {c["name"] for c in inspecteur.get_columns("notifications")}:
+        return
+    with engine.begin() as connexion:
+        connexion.execute(text("ALTER TABLE notifications ADD COLUMN dernier_envoi DATE"))

@@ -40,7 +40,34 @@ interface RequestOptions {
   asForm?: boolean;
 }
 
+// Réactivité : les lectures récentes sont gardées quelques secondes en
+// mémoire. Passer d'un onglet à l'autre ne relance pas les mêmes requêtes, et
+// deux composants qui demandent la même chose en même temps partagent un seul
+// appel. Toute écriture (POST, PATCH, DELETE…) vide ce cache : on ne montre
+// jamais une donnée qu'on vient soi-même de modifier.
+const DUREE_CACHE_MS = 20_000;
+const cacheLectures = new Map<string, { quand: number; promesse: Promise<unknown> }>();
+
+export function viderCacheLectures(): void {
+  cacheLectures.clear();
+}
+
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { method = 'GET' } = options;
+  if (method !== 'GET') {
+    cacheLectures.clear();
+    return requeteReseau<T>(path, options);
+  }
+  const cle = `${getToken() ?? ''}|${path}`;
+  const enCache = cacheLectures.get(cle);
+  if (enCache && Date.now() - enCache.quand < DUREE_CACHE_MS) return enCache.promesse as Promise<T>;
+  const promesse = requeteReseau<T>(path, options);
+  cacheLectures.set(cle, { quand: Date.now(), promesse });
+  promesse.catch(() => cacheLectures.delete(cle)); // une erreur n'est jamais gardée
+  return promesse;
+}
+
+async function requeteReseau<T>(path: string, options: RequestOptions): Promise<T> {
   const { method = 'GET', body, asForm = false } = options;
 
   const headers: Record<string, string> = {};
