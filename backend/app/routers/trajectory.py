@@ -7,7 +7,7 @@ from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.models.observation import Observation
 from app.models.revisite import Revisite, VerdictRevisite
-from app.models.programme import Programme
+from app.models.programme import Programme, StatutProgramme
 from app.models.utilisateur import Utilisateur
 from app.routers.actions import _toutes_actions_utilisateur
 from app.routers.bilans import _tous_bilans_utilisateur
@@ -60,7 +60,11 @@ def _construire_evenements(current_user: Utilisateur, db: Session) -> list[Traje
             title=f"Saison commencée : {p.nom}", content=p.intention,
             season=saison_ctx, construction=None,
         ))
-        if p.date_fin is not None:  # jamais déduit, uniquement si explicitement renseigné (§5/§2)
+        # Jamais déduit, uniquement si explicitement renseigné (§5/§2). Une fin
+        # encore à venir d'une Saison en cours n'est qu'une fin prévue : pas
+        # d'événement « terminée » daté dans le futur.
+        fin_prevue = p.statut == StatutProgramme.actif and p.date_fin is not None and p.date_fin > date_type.today()
+        if p.date_fin is not None and not fin_prevue:
             evenements.append(TrajectoryEvent(
                 type="season_ended",
                 date=datetime.combine(p.date_fin, time.min),

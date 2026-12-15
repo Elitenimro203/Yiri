@@ -413,3 +413,19 @@ def ajouter_dernier_envoi_sur_notifications(engine: Engine) -> None:
         return
     with engine.begin() as connexion:
         connexion.execute(text("ALTER TABLE notifications ADD COLUMN dernier_envoi DATE"))
+
+
+def ajouter_periode_sur_notifications(engine: Engine) -> None:
+    """
+    « Ta journée » : période facultative d'un bloc (`valable_du`,
+    `valable_au`). Les blocs existants n'en ont pas et valent toujours.
+    Idempotent, sûr à chaque démarrage.
+    """
+    inspecteur = inspect(engine)
+    if "notifications" not in inspecteur.get_table_names():
+        return
+    colonnes = {c["name"] for c in inspecteur.get_columns("notifications")}
+    with engine.begin() as connexion:
+        for nom in ("valable_du", "valable_au"):
+            if nom not in colonnes:
+                connexion.execute(text(f"ALTER TABLE notifications ADD COLUMN {nom} DATE"))

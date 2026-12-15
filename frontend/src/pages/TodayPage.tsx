@@ -28,7 +28,7 @@ import { humeurDuJour } from '../lib/moment';
 import { useHorloge } from '../lib/horloge';
 import ArbreSaison from '../components/yiri/ArbreSaison';
 import { useAuth } from '../context/AuthContext';
-import { veilleeProposee } from '../lib/veillee';
+import { ceQueTuGardes, veilleeProposee } from '../lib/veillee';
 import { ARevoir, getARevoir } from '../api/revisites';
 import { ilYA } from '../lib/anciennete';
 
@@ -146,6 +146,7 @@ export default function TodayPage() {
   const libres = actionsLibres(actions);
   const constructionsOuvertes = constructions.filter((c) => c.statut !== 'terminee' && c.statut !== 'abandonnee');
   const afficherAccueil = pret && etape === 'vide' && !accueilVu;
+  const semaine = ceQueTuGardes(reflexions, maintenant);
   const proposerVeillee = pret && etape === 'installe' && veilleeProposee(maintenant, reflexions.map((r) => r.date_creation));
 
   return (
@@ -228,6 +229,14 @@ export default function TodayPage() {
                   ? <ArbreSaison seed={saisonActive?.id_saison ?? 1} phrase={remarqueDHier.contenu} source={nomC ? `Hier · ${nomC}` : 'Hier'} />
                   : <ArbreSaison seed={saisonActive?.id_saison ?? 1} phrase={phrase.texte} source={phrase.titre} />;
               })()}
+
+              {/* Ce que tu as gardé à la veillée : tes mots, toute la semaine. Rien ne se coche. */}
+              {humeur !== 'soir' && semaine && (
+                <section className="y-carte-note y-carte-semaine" aria-label="Ce que tu gardes cette semaine">
+                  <span className="y-caption y-muted">Cette semaine, tu gardes</span>
+                  <span className="y-quote">« {semaine} »</span>
+                </section>
+              )}
 
               {humeur === 'soir' && (
                 <>

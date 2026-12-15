@@ -23,6 +23,10 @@ class Notification(Base):
     # Dernier jour où ce rappel est parti : jamais deux fois le même jour, et
     # rattrapage possible si le serveur s'est réveillé un peu en retard.
     dernier_envoi = Column(Date, nullable=True)
+    # Période facultative : un bloc qui ne vaut que pour une phase (ex. du 17
+    # janvier au 14 février). Sans elle, il vaut toujours. Bornes incluses.
+    valable_du = Column(Date, nullable=True)
+    valable_au = Column(Date, nullable=True)
 
     utilisateur = relationship("Utilisateur", back_populates="notifications")
     axe = relationship("Axe", back_populates="notifications")

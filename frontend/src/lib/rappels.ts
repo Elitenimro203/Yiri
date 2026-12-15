@@ -14,3 +14,14 @@ export function libelleJours(joursActifs: string): string {
   return isos.map((n) => JOURS[n - 1].nom).join(', ');
 }
 
+
+const MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const jourCourt = (j: string) => `${Number(j.slice(8, 10))} ${MOIS_COURTS[Number(j.slice(5, 7)) - 1]}`;
+
+/** « du 17 janv. au 13 févr. », « à partir du 17 janv. », « jusqu'au 16 janv. », ou null sans période. */
+export function libellePeriode(du?: string | null, au?: string | null): string | null {
+  if (du && au) return `du ${jourCourt(du)} au ${jourCourt(au)}`;
+  if (du) return `à partir du ${jourCourt(du)}`;
+  if (au) return `jusqu’au ${jourCourt(au)}`;
+  return null;
+}

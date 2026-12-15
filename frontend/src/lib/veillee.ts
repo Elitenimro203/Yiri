@@ -31,3 +31,24 @@ export function joursDeLaSemaine(lundi: string): string[] {
   const [a, m, d] = lundi.split('-').map(Number);
   return Array.from({ length: 7 }, (_, i) => formatJourLocal(new Date(a, m - 1, d + i)));
 }
+
+/**
+ * Ce que tu as gardé pour la semaine, à la veillée (troisième question) :
+ * tes propres mots, affichés sur Aujourd'hui pendant les sept jours qui
+ * suivent. La plus récente gagne. Ce n'est pas une liste de tâches : rien ne
+ * se coche, rien ne se compte.
+ */
+export function ceQueTuGardes(
+  reflexions: { ajustement_semaine_suivante: string | null; date_creation: string }[],
+  maintenant: Date,
+): string | null {
+  const aujourdhui = formatJourLocal(maintenant);
+  const recentes = reflexions
+    .filter((r) => r.ajustement_semaine_suivante?.trim())
+    .filter((r) => {
+      const ecart = ecartEnJours(r.date_creation.slice(0, 10), aujourdhui);
+      return ecart >= 0 && ecart <= 7;
+    })
+    .sort((a, b) => b.date_creation.localeCompare(a.date_creation));
+  return recentes[0]?.ajustement_semaine_suivante?.trim() ?? null;
+}

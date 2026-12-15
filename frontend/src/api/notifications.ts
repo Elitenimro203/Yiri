@@ -9,6 +9,9 @@ export interface Rappel {
   actif: boolean;
   notifier: boolean;
   id_axe: number | null;
+  // Période facultative (AAAA-MM-JJ, bornes incluses) : un bloc qui ne vaut que pour une phase.
+  valable_du?: string | null;
+  valable_au?: string | null;
 }
 
 export interface RappelCreate {
@@ -18,6 +21,8 @@ export interface RappelCreate {
   jours_actifs: string;
   id_axe?: number | null;
   notifier?: boolean;
+  valable_du?: string | null;
+  valable_au?: string | null;
 }
 
 export const listRappels = (): Promise<Rappel[]> => apiRequest('/notifications');

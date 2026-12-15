@@ -5,8 +5,9 @@ import { activerNotifications, ActivationResultat } from '../api/push';
 import { Rappel, listRappels, creerRappel, modifierRappel, supprimerRappel } from '../api/notifications';
 import { Construction, listerConstructions } from '../api/constructions';
 import { grouperConstructions } from '../lib/constructions';
-import { JOURS, libelleJours } from '../lib/rappels';
-import { ElementFrise, friseDuJour, heureDe, jourIsoDe, libelleDuree, minutes, semaineDe } from '../lib/taJournee';
+import { JOURS, libelleJours, libellePeriode } from '../lib/rappels';
+import { formatJourLocal } from '../lib/dates';
+import { ElementFrise, friseDuJour, heureDe, horsPeriode, jourIsoDe, libelleDuree, minutes, semaineDe, valableLe } from '../lib/taJournee';
 import Icone from '../components/yiri/Icone';
 import { useApparence } from '../design/apparence';
 import '../design/yiri-tokens.css';
@@ -94,6 +95,8 @@ export default function RappelsPage() {
   const [joursChoisis, setJoursChoisis] = useState<Set<number>>(new Set());
   const [constructionId, setConstructionId] = useState('');
   const [notifier, setNotifier] = useState(true);
+  const [valableDu, setValableDu] = useState('');
+  const [valableAu, setValableAu] = useState('');
   const [envoi, setEnvoi] = useState(false);
 
   async function charger() {
@@ -113,11 +116,15 @@ export default function RappelsPage() {
   const choix = [...saison, ...horsSaison];
   const semaine = semaineDe(maintenant);
   const dateVue = semaine[jourVu - 1];
-  const frise = friseDuJour(rappels, jourVu);
+  const jourCivilVu = formatJourLocal(dateVue);
+  const jourCivil = formatJourLocal(maintenant);
+  const frise = friseDuJour(rappels, jourVu, jourCivilVu);
+  // Les blocs d'une autre phase : ils ne valent pas ce jour-là, mais restent à portée.
+  const autresPhases = horsPeriode(rappels, jourVu, jourCivilVu);
   const blocsVus = frise.filter((e): e is Extract<ElementFrise, { type: 'bloc' }> => e.type === 'bloc');
   const nbSignes = blocsVus.filter((e) => e.rappel.actif && e.rappel.notifier).length;
   const toutesLesCloches = rappels.filter((r) => r.actif && r.notifier).length;
-  const signesDuJour = rappels.filter((r) => r.actif && r.notifier && r.jours_actifs.split(',').map(Number).includes(jourIsoDe(new Date()))).length;
+  const signesDuJour = rappels.filter((r) => r.actif && r.notifier && r.jours_actifs.split(',').map(Number).includes(aujourdhui) && valableLe(r, jourCivil)).length;
 
   // Où en est-on aujourd'hui : ce qui est passé se replie, le bloc en cours ressort.
   const hhmm = heureDe(maintenant);
@@ -146,6 +153,8 @@ export default function RappelsPage() {
     setHeureFin(r?.heure_fin ? r.heure_fin.slice(0, 5) : '');
     setConstructionId(r?.id_axe != null ? String(r.id_axe) : '');
     setNotifier(r ? r.notifier : true);
+    setValableDu(r?.valable_du?.slice(0, 10) ?? '');
+    setValableAu(r?.valable_au?.slice(0, 10) ?? '');
     setJoursChoisis(jours);
   }
   function ouvrirNouveau() { remplir(null, new Set([jourVu])); setFiche(null); setFormulaire({ mode: 'nouveau' }); }
@@ -158,7 +167,8 @@ export default function RappelsPage() {
   }
 
   const finInvalide = heureFin !== '' && heureFin <= heure;
-  const formulaireValide = libelle.trim().length > 0 && joursChoisis.size > 0 && !finInvalide;
+  const periodeInvalide = valableDu !== '' && valableAu !== '' && valableAu < valableDu;
+  const formulaireValide = libelle.trim().length > 0 && joursChoisis.size > 0 && !finInvalide && !periodeInvalide;
 
   async function enregistrer() {
     if (!formulaire || !formulaireValide) return;
@@ -171,6 +181,8 @@ export default function RappelsPage() {
       jours_actifs: [...joursChoisis].sort((a, b) => a - b).join(','),
       notifier,
       id_axe: constructionId ? parseInt(constructionId, 10) : null,
+      valable_du: valableDu || null,
+      valable_au: valableAu || null,
     };
     try {
       if (formulaire.mode === 'modifier' && formulaire.id != null) await modifierRappel(formulaire.id, corps);
@@ -211,7 +223,7 @@ export default function RappelsPage() {
 
   // Le prochain bloc à cloche, pour montrer à quoi ressemblera un signe.
   const prochainSigne = rappels
-    .filter((r) => r.actif && r.notifier && r.jours_actifs.split(',').map(Number).includes(aujourdhui) && r.heure.slice(0, 5) > hhmm)
+    .filter((r) => r.actif && r.notifier && r.jours_actifs.split(',').map(Number).includes(aujourdhui) && valableLe(r, jourCivil) && r.heure.slice(0, 5) > hhmm)
     .sort((a, b) => a.heure.localeCompare(b.heure))[0]
     ?? rappels.filter((r) => r.actif && r.notifier).sort((a, b) => a.heure.localeCompare(b.heure))[0];
   const proposerSignes = !chargement && permission === 'default' && toutesLesCloches > 0 && !masqueSignes && statutActivation !== 'active';
@@ -327,6 +339,22 @@ export default function RappelsPage() {
                 );
               })}
             </ol>
+            {!chargement && autresPhases.length > 0 && (
+              <div className="y-frise-autres">
+                <p className="y-caption y-muted">Pas ce jour-là · une autre période</p>
+                <ul role="list">
+                  {autresPhases.map((r) => (
+                    <li key={r.id_notification}>
+                      <button type="button" className="y-frise-autre" onClick={() => setFiche(r.id_notification)}>
+                        <span className="y-frise-heure">{r.heure.slice(0, 5)}</span>
+                        <span>{r.libelle}</span>
+                        <span className="y-caption y-muted">{libellePeriode(r.valable_du, r.valable_au)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </section>
 
           <section className="y-section y-journee-appareil" aria-labelledby="rap-appareil">
@@ -359,6 +387,9 @@ export default function RappelsPage() {
                   <li key={j.iso} className={rappelFiche.jours_actifs.split(',').map(Number).includes(j.iso) ? 'y-on' : ''} aria-hidden="true">{j.label}</li>
                 ))}
               </ul>
+              {libellePeriode(rappelFiche.valable_du, rappelFiche.valable_au) && (
+                <p className="y-caption y-muted">Seulement {libellePeriode(rappelFiche.valable_du, rappelFiche.valable_au)}</p>
+              )}
             </div>
             <Interrupteur
               actif={rappelFiche.notifier}
@@ -414,6 +445,22 @@ export default function RappelsPage() {
                 ))}
               </div>
               <p className="y-caption y-muted">{joursChoisis.size === 0 ? 'Choisis au moins un jour.' : libelleJours([...joursChoisis].join(','))}</p>
+            </div>
+            <div className="y-refl-champ">
+              <p className="y-label" id="form-periode">Pour une période seulement (facultatif)</p>
+              <div className="y-fiche-heures-champs" role="group" aria-labelledby="form-periode">
+                <label className="y-label y-refl-champ">
+                  À partir du
+                  <input type="date" className="y-champ" value={valableDu} onChange={(e) => setValableDu(e.target.value)} />
+                </label>
+                <label className="y-label y-refl-champ">
+                  Jusqu’au
+                  <input type="date" className="y-champ" value={valableAu} min={valableDu || undefined} onChange={(e) => setValableAu(e.target.value)} />
+                </label>
+              </div>
+              <p className={`y-caption ${periodeInvalide ? 'y-erreur' : 'y-muted'}`}>
+                {periodeInvalide ? 'La fin de la période doit venir après son début.' : 'Pour un bloc qui ne vaut que pendant une phase de ta Saison. Sans dates, il vaut toujours.'}
+              </p>
             </div>
             <Interrupteur actif={notifier} onChange={() => setNotifier((v) => !v)} titre={notifier ? 'Me faire signe au début' : 'Bloc silencieux'} detail={notifier ? 'Une notification à l’heure du début' : 'Visible dans ta journée, sans notification'} />
             <button type="button" className="y-btn y-btn-principal" onClick={enregistrer} disabled={envoi || !formulaireValide}>

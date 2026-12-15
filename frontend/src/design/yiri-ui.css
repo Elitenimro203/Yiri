@@ -651,3 +651,10 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .y-concentration-bloc { margin-top: 4px; }
 .y-concentration-ensuite { margin-top: 22px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 180px; padding: 16px 18px; border-radius: 22px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08); text-align: left; }
 .y-concentration-ensuite-heure { font-family: var(--y-font-display); font-size: 26px; line-height: 1; }
+.y-carte-semaine { gap: 8px; }
+.y-carte-semaine .y-quote { white-space: pre-line; overflow-wrap: anywhere; }
+/* Ta journée : les blocs d'une autre période, discrets sous la frise. */
+.y-frise-autres { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+.y-frise-autres ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.yiri .y-frise-autre { width: 100%; display: flex; align-items: baseline; gap: 12px; padding: 10px 16px; border: 1.5px dashed var(--y-line); border-radius: 18px; background: transparent; color: var(--y-ink-muted); font: inherit; text-align: left; cursor: pointer; }
+.y-frise-autre .y-caption { margin-left: auto; white-space: nowrap; }
