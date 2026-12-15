@@ -522,8 +522,8 @@
 .y-entete-titre { margin: 0; font-family: var(--y-font-display); font-weight: 300; font-size: 38px; line-height: 1.04; letter-spacing: -0.03em; }
 @media (max-width: 420px) { .y-entete-titre { font-size: 34px; } }
 
-/* Matin : papier crème (sauf thème noir) */
-.yiri[data-humeur='matin']:not([data-yiri-theme='noir']) { --y-bg: #F5F1E8; --y-surface: #ECE6D9; --y-line: #E2DACB; --y-glass: rgba(245, 241, 232, 0.8); }
+/* Matin : le thème choisi, tel quel (plus de papier crème imposé, qui
+   faisait d'Aujourd'hui la seule page à ne pas suivre les réglages). */
 .yiri[data-humeur='matin'] { background: var(--y-bg); }
 /* Soir : nuit bleutée */
 .yiri[data-humeur='soir'][data-yiri-theme='noir'] { --y-bg: #0E1220; --y-surface: #171C2C; --y-line: #252B3D; --y-glass: rgba(20, 24, 40, 0.82); }
