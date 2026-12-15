@@ -78,8 +78,10 @@ export default function SaisonPage() {
     }
   }
 
-  const fin = saison?.date_fin ?? aujourdhui;
   const terminee = saison?.statut !== 'actif';
+  // En cours, la Saison s'étend jusqu'à aujourd'hui ; sa fin prévue n'est qu'un repère.
+  const fin = terminee ? saison?.date_fin ?? aujourdhui : aujourdhui;
+  const finPrevue = !terminee && saison?.date_fin ? saison.date_fin.slice(0, 10) : null;
   const ordre = new Map(constructions.map((c) => [c.id_construction, c.ordre_affichage]));
   const fils = filsDeLaSaison(evenements, ordre);
   const court = (jour: string) => new Date(`${jour}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
@@ -97,7 +99,9 @@ export default function SaisonPage() {
               <header className="y-entete-page">
                 <div className="y-saison-haut">
                   <p className="y-overline">{terminee ? 'Fin de Saison' : 'Saison en cours'}</p>
-                  <span className="y-caption y-muted">{nombreDeSemaines(saison.date_debut, fin)} semaines</span>
+                  <span className="y-caption y-muted">
+                    {nombreDeSemaines(saison.date_debut, fin)} semaines{finPrevue ? ` · jusqu'au ${court(finPrevue)}` : ''}
+                  </span>
                 </div>
                 <h1 className="y-saison-titre">{saison.nom}</h1>
                 <p className="y-body y-muted">Voici ta Saison entière, fil par fil. Les vides sont des pauses, pas des fautes.</p>

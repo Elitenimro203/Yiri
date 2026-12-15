@@ -13,6 +13,7 @@ import { ApiError } from '../api/client';
 import { aujourdhuiLocal } from '../lib/dates';
 import { derniereTrace } from '../lib/traces';
 import { grouperConstructions } from '../lib/constructions';
+import { periodeSaison } from '../lib/finDeSaison';
 
 // Design 2a — « Qu'est-ce que je choisis actuellement de faire évoluer ? »
 // La liste reste compacte : tout le détail d'une Construction (Engagements,
@@ -46,6 +47,7 @@ export default function ConstructionsPage() {
   const [nomSaison, setNomSaison] = useState('');
   const [phraseSaison, setPhraseSaison] = useState('');
   const [debutSaison, setDebutSaison] = useState(aujourdhui);
+  const [finSaison, setFinSaison] = useState('');
   const [envoiSaison, setEnvoiSaison] = useState(false);
 
   // Construction : création
@@ -84,6 +86,7 @@ export default function ConstructionsPage() {
     setNomSaison(mode === 'modifier' ? saisonActive?.nom ?? '' : '');
     setPhraseSaison(mode === 'modifier' ? saisonActive?.intention ?? '' : '');
     setDebutSaison(aujourdhui);
+    setFinSaison(mode === 'modifier' ? saisonActive?.date_fin?.slice(0, 10) ?? '' : '');
   }
 
   async function enregistrerSaison() {
@@ -92,9 +95,10 @@ export default function ConstructionsPage() {
     setErreur(null);
     try {
       const phrase = phraseSaison.trim() || null;
+      const fin = finSaison || null;
       const saison = formSaison === 'modifier' && saisonActive
-        ? await modifierSaison(saisonActive.id_saison, { nom: nomSaison.trim(), intention: phrase })
-        : await creerSaison({ nom: nomSaison.trim(), intention: phrase, date_debut: debutSaison });
+        ? await modifierSaison(saisonActive.id_saison, { nom: nomSaison.trim(), intention: phrase, date_fin: fin })
+        : await creerSaison({ nom: nomSaison.trim(), intention: phrase, date_debut: debutSaison, date_fin: fin });
       setSaisonActive(saison);
       setFormSaison(null);
       setSaisons(await listerSaisons().catch(() => saisons));
@@ -198,6 +202,17 @@ export default function ConstructionsPage() {
                         <input className="y-champ y-champ-petit" type="date" value={debutSaison} onChange={(e) => setDebutSaison(e.target.value)} />
                       </label>
                     )}
+                    <label className="y-section">
+                      <span className="y-label y-muted">Elle se termine le (facultatif)</span>
+                      <input
+                        className="y-champ y-champ-petit"
+                        type="date"
+                        value={finSaison}
+                        min={formSaison === 'creer' ? debutSaison : saisonActive?.date_debut.slice(0, 10)}
+                        onChange={(e) => setFinSaison(e.target.value)}
+                      />
+                      <span className="y-caption y-muted">Un repère, pas une échéance : tu peux la changer ou la terminer quand tu veux.</span>
+                    </label>
                     <div className="y-actions-ligne">
                       <button type="button" className="y-btn y-btn-principal" onClick={enregistrerSaison} disabled={envoiSaison || !nomSaison.trim()}>
                         {formSaison === 'creer' ? 'Commencer la Saison' : 'Enregistrer'}
@@ -208,9 +223,10 @@ export default function ConstructionsPage() {
                 ) : saisonActive ? (
                   <div className="y-carte-saison">
                     <p className="y-title-card">{saisonActive.nom}</p>
-                    <p className="y-caption y-muted">
-                      Depuis le {new Date(`${saisonActive.date_debut.slice(0, 10)}T00:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
-                    </p>
+                    <p className="y-caption y-muted">{periodeSaison(saisonActive.date_debut, saisonActive.date_fin)}</p>
+                    {saisonActive.date_fin && saisonActive.date_fin.slice(0, 10) < aujourdhui && (
+                      <p className="y-label y-muted">La date prévue est passée. Tu peux terminer la Saison, ou repousser sa fin.</p>
+                    )}
                     {saisonActive.intention
                       ? <p className="y-phrase-texte">{saisonActive.intention}</p>
                       : <p className="y-label y-muted">Pas encore de phrase pour cette Saison.</p>}

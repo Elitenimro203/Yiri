@@ -122,7 +122,11 @@ def modifier_saison(
     db: Session = Depends(get_db),
 ):
     programme = _get_saison_ou_404(saison_id, current_user, db)
-    for champ, valeur in payload.model_dump(exclude_unset=True).items():
+    donnees = payload.model_dump(exclude_unset=True)
+    # Une date de fin prévue ne peut pas précéder le début (même règle qu'à la création).
+    if donnees.get("date_fin") is not None and donnees["date_fin"] < programme.date_debut:
+        raise HTTPException(status_code=422, detail="La date de fin ne peut pas précéder le début de la Saison.")
+    for champ, valeur in donnees.items():
         setattr(programme, champ, valeur)
     db.commit()
     db.refresh(programme)
@@ -138,8 +142,10 @@ def terminer_saison(
     programme = _get_saison_ou_404(saison_id, current_user, db)
     programme.statut = StatutProgramme.termine
     # La fin réelle, c'est le jour où la personne la termine — sauf si une
-    # date de fin avait déjà été posée explicitement (jamais écrasée).
-    if programme.date_fin is None:
+    # date de fin passée avait déjà été posée explicitement (jamais écrasée).
+    # Une date encore à venir n'était qu'une fin prévue : terminer plus tôt
+    # la remplace par aujourd'hui.
+    if programme.date_fin is None or programme.date_fin > date.today():
         programme.date_fin = date.today()
     db.commit()
     db.refresh(programme)
