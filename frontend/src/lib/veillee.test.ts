@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { joursDeLaSemaine, semaineARelire, veilleeProposee } from './veillee';
+import { ceQueTuGardes, joursDeLaSemaine, semaineARelire, veilleeProposee } from './veillee';
 
 const d = (j: number, h = 20) => new Date(2026, 10, j, h); // novembre 2026 : le 29 est un dimanche
 
@@ -20,5 +20,14 @@ describe('veillée', () => {
     const j = joursDeLaSemaine('2026-11-23');
     expect(j[0]).toBe('2026-11-23');
     expect(j[6]).toBe('2026-11-29');
+  });
+  it('ce que tu gardes : ta phrase de la veillée, pendant sept jours, la plus récente', () => {
+    const r = (date: string, texte: string | null) => ({ date_creation: date, ajustement_semaine_suivante: texte });
+    expect(ceQueTuGardes([], d(30, 8))).toBeNull();
+    expect(ceQueTuGardes([r('2026-11-29T21:00:00', 'Data : palier 2')], d(30, 8))).toBe('Data : palier 2');
+    expect(ceQueTuGardes([r('2026-11-29T21:00:00', 'Data : palier 2')], new Date(2026, 11, 6, 8))).toBe('Data : palier 2');
+    expect(ceQueTuGardes([r('2026-11-29T21:00:00', 'Data : palier 2')], new Date(2026, 11, 7, 8))).toBeNull();
+    expect(ceQueTuGardes([r('2026-11-28T21:00:00', '   '), r('2026-11-22T21:00:00', 'Avant')], d(29, 8))).toBe('Avant');
+    expect(ceQueTuGardes([r('2026-11-22T21:00:00', 'Avant'), r('2026-11-29T21:00:00', 'Après')], d(30, 8))).toBe('Après');
   });
 });

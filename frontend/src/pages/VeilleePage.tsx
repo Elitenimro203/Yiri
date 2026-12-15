@@ -148,7 +148,7 @@ export default function VeilleePage() {
                 rows={etape === 2 ? 2 : 4}
                 value={valeurs[etape]}
                 onChange={(e) => setters[etape](e.target.value)}
-                placeholder={etape === 2 ? 'Un mot de plus, si tu veux…' : 'Écris librement…'}
+                placeholder={etape === 2 ? 'Ce que tu veux garder en tête cette semaine…' : 'Écris librement…'}
               />
             </label>
             {erreur && <p className="y-erreur" role="alert">{erreur}</p>}
