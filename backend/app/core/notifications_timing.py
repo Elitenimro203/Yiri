@@ -3,6 +3,13 @@ from datetime import datetime, timedelta, time as time_cls
 from app.models.notification import Notification
 
 
+def dans_sa_periode(notif, jour) -> bool:
+    """Le bloc vaut-il ce jour-là ? Sans période, toujours ; bornes incluses."""
+    du = getattr(notif, "valable_du", None)
+    au = getattr(notif, "valable_au", None)
+    return (du is None or du <= jour) and (au is None or jour <= au)
+
+
 def notification_doit_partir(notif: Notification, maintenant: datetime) -> bool:
     """
     Pure et testable sans DB ni réseau : est-ce que CE rappel doit se déclencher
@@ -19,6 +26,8 @@ def notification_doit_partir(notif: Notification, maintenant: datetime) -> bool:
     jour_iso = maintenant.isoweekday()  # 1=lundi..7=dimanche, même convention que jours_actifs
     jours = {int(j.strip()) for j in notif.jours_actifs.split(',')}
     if jour_iso not in jours:
+        return False
+    if not dans_sa_periode(notif, maintenant.date()):
         return False
 
     # On compare heure+minute seulement — la comparaison exacte à la seconde
@@ -40,6 +49,8 @@ def notification_due(notif, maintenant: datetime) -> bool:
     if not notif.actif or getattr(notif, "notifier", True) is False:
         return False
     if maintenant.isoweekday() not in {int(j.strip()) for j in notif.jours_actifs.split(",")}:
+        return False
+    if not dans_sa_periode(notif, maintenant.date()):
         return False
     if getattr(notif, "dernier_envoi", None) == maintenant.date():
         return False

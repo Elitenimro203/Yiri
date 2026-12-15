@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Rappel } from '../api/notifications';
-import { blocsDuJour, blocsPourJour, finDe, friseDuJour, libelleDuree, progression, semaineDe, situer } from './taJournee';
+import { blocsDuJour, blocsPourJour, finDe, friseDuJour, horsPeriode, libelleDuree, progression, semaineDe, situer, valableLe } from './taJournee';
 
 const r = (id: number, heure: string, jours: string, extra: Partial<Rappel> = {}): Rappel => ({
   id_notification: id, libelle: `B${id}`, heure: `${heure}:00`, jours_actifs: jours, actif: true, notifier: true, id_axe: null, heure_fin: null, ...extra,
@@ -76,5 +76,28 @@ describe('Ta journée v3 : fins, temps libre, temps qui reste', () => {
   });
   it('la semaine va du lundi au dimanche', () => {
     expect(semaineDe(mardi(10)).map((d) => d.getDate())).toEqual([7, 8, 9, 10, 11, 12, 13]);
+  });
+});
+
+describe('Ta journée : blocs datés par phase', () => {
+  const phase1 = r(10, '05:00', '1,2,3,4,5', { libelle: 'Phase 1', valable_au: '2027-01-16' });
+  const phase2 = r(11, '05:00', '1,2,3,4,5', { libelle: 'Phase 2', valable_du: '2027-01-17', valable_au: '2027-02-13' });
+  const toujours = r(12, '20:30', '1,2,3,4,5');
+  const tous = [phase1, phase2, toujours];
+  it('valable : bornes incluses, sans période toujours', () => {
+    expect(valableLe(toujours, '2030-01-01')).toBe(true);
+    expect(valableLe(phase2, '2027-01-16')).toBe(false);
+    expect(valableLe(phase2, '2027-01-17')).toBe(true);
+    expect(valableLe(phase2, '2027-02-13')).toBe(true);
+    expect(valableLe(phase2, '2027-02-14')).toBe(false);
+  });
+  it('la journée change d’elle-même au changement de phase', () => {
+    expect(blocsDuJour(tous, new Date(2027, 0, 15, 9)).map((b) => b.libelle)).toEqual(['Phase 1', 'B12']); // vendredi 15
+    expect(blocsDuJour(tous, new Date(2027, 0, 18, 9)).map((b) => b.libelle)).toEqual(['Phase 2', 'B12']); // lundi 18
+  });
+  it('la frise d’une date ne montre que ses blocs, les autres sont à part', () => {
+    expect(blocsPourJour(tous, 1).length).toBe(3);
+    expect(friseDuJour(tous, 1, '2027-01-18').filter((e) => e.type === 'bloc').length).toBe(2);
+    expect(horsPeriode(tous, 1, '2027-01-18').map((x) => x.libelle)).toEqual(['Phase 1']);
   });
 });
