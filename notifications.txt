@@ -1,0 +1,44 @@
+    NotificationRecord(0x0a568b21: pkg=ci.yiri.app user=UserHandle{0} id=4202 tag=null importance=4 key=0|ci.yiri.app|4202|null|10192: Notification(channel=bloc_fin_v1 shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0xff2346b8 category=reminder vis=PUBLIC))
+      uid=10192 userId=0
+      opPkg=ci.yiri.app
+      icon=Icon(typ=RESOURCE pkg=ci.yiri.app id=0x7f070065)
+      flags=0x10
+      originalFlags=0x10
+      pri=0
+      key=0|ci.yiri.app|4202|null|10192
+      seen=true
+      groupKey=0|ci.yiri.app|4202|null|10192
+      notification=
+            fullscreenIntent=null
+            contentIntent=PendingIntent{1c37b46: PendingIntentRecord{a8d542d ci.yiri.app startActivity (allowlist: 20b9edc:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            deleteIntent=null
+            number=0
+            groupAlertBehavior=0
+--
+                android.appInfo=ApplicationInfo (ApplicationInfo{def0107 ci.yiri.app})
+                android.showWhen=Boolean (false)
+                android.bigText=String (Ensuite 19:15 · Dîner)
+            }
+--
+      mSound= android.resource://ci.yiri.app/2131558401
+      mVibration= Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=-1.0, frequencyHz=0.0, duration=60}, Step{amplitude=0.0, frequencyHz=0.0, duration=90}, Step{amplitude=-1.0, frequencyHz=0.0, duration=60}], repeat=-1}
+      mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+      mLight= null
+--
+      effectiveNotificationChannel=NotificationChannel{mId='bloc_fin_v1', mName=Fin d'un bloc, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://ci.yiri.app/2131558401, mLights=false, mLightColor=0, mVibration=[0, 60, 90, 60], mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=true, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+      mAdjustments=[]
+      shortcut=null found valid? false
+      mUserVisOverride=-1000
+--
+      AppSettings: ci.yiri.app (10192) importance=DEFAULT userSet=false
+        NotificationChannel{mId='bloc_calme_v1', mName=Bloc en cours, mDescription=hasDescription , mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=false, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=3, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='bloc_debut_v1', mName=Début d'un bloc, mDescription=hasDescription , mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://ci.yiri.app/2131558400, mLights=false, mLightColor=0, mVibration=[0, 40], mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=true, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=3, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='bloc_fin_v1', mName=Fin d'un bloc, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://ci.yiri.app/2131558401, mLights=false, mLightColor=0, mVibration=[0, 60, 90, 60], mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=true, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+      AppSettings: com.google.android.overlay.largescreenconfig (10036)
+      AppSettings: com.android.bookmarkprovider (10113)
+      AppSettings: com.android.managedprovisioning (10099) importance=DEFAULT userSet=false fixedImportance=true
+--
+      key='ci.yiri.app',
+      numEnqueuedByApp=5,
+      numPostedByApp=2,
+      numUpdatedByApp=3,

@@ -1,0 +1,20 @@
+      #1: Reason=alarm_cancelled elapsed=-1m28s274ms rtc=2026-12-16 07:21:49.203
+        Snapshot:
+          type=RTC_WAKEUP tag=*walarm*:ci.yiri.app.REVEIL_BLOC 
+          policyWhenElapsed: requester=+2m36s49ms app_standby=-2m23s629ms device_idle=-- battery_saver=-2m23s629ms tare=-2m23s629ms
+  
+  Top Alarms:
+    +4s91ms running, 4 wakeups, 4 alarms: u0a131:com.google.android.gms
+      *walarm*:com.google.android.intent.action.GCM_RECONNECT
+    +2s917ms running, 0 wakeups, 3 alarms: u0a131:com.google.android.gms
+--
+    +1s168ms 1 wakes 1 alarms, last -2m34s399ms:
+      *walarm*:ReverseChargingControl
+  u0a192:ci.yiri.app +229ms running, 1 wakeups:
+    +229ms 1 wakes 1 alarms, last -28s302ms:
+      *walarm*:ci.yiri.app.REVEIL_BLOC
+  
+  Alarm manager stats:
+    REORDER_ALARMS_FOR_STANDBY: count=239, total=1.0ms, avg=0.004ms, max calls/s=204 max dur/s=0.3ms max time=0.1ms
+    HAS_SCHEDULE_EXACT_ALARM: count=188, total=20.8ms, avg=0.111ms, max calls/s=70 max dur/s=13.9ms max time=12.7ms
+    REORDER_ALARMS_FOR_TARE: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
