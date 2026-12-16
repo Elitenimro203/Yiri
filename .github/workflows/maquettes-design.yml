@@ -27,12 +27,13 @@ jobs:
       - run: npx tsc -b && npx vitest run
       - run: VITE_API_BASE_URL=http://127.0.0.1:8787 npx vite build
       - run: npm i --no-save puppeteer-core@24
-      - name: Faux serveur et aperçu
+      - name: Faux serveur, aperçu et captures
         run: |
-          node maquettes/faux-serveur.mjs > /tmp/serveur.log 2>&1 &
-          npx vite preview --port 4173 --strictPort > /tmp/apercu.log 2>&1 &
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173 >/dev/null && curl -sf http://127.0.0.1:8787/auth/me >/dev/null && break; sleep 1; done
-      - run: node maquettes/photographier.mjs ../captures
+          nohup node maquettes/faux-serveur.mjs > /tmp/serveur.log 2>&1 &
+          nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/apercu.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:4173/ >/dev/null && curl -sf http://127.0.0.1:8787/auth/me >/dev/null && break; sleep 1; done
+          cat /tmp/apercu.log
+          node maquettes/photographier.mjs ../captures
       - name: Publier les captures sur la branche design-captures
         working-directory: captures
         env:
