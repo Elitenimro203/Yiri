@@ -2,8 +2,8 @@
 # d'écran sur un téléphone virtuel : compte à rebours sur l'écran
 # verrouillé et notification de fin de bloc.
 #
-# Ne publie rien : l'APK et les captures restent dans les « artifacts »
-# de l'exécution. Ne touche ni Vercel, ni Render, ni la base de données.
+# Publie l'APK sur une pré-version du dépôt (page « Releases ») pour
+# l'installer par lien. Ne touche ni Vercel, ni Render, ni la base de données.
 name: Appli Android
 
 on:
@@ -25,6 +25,8 @@ jobs:
     defaults:
       run:
         working-directory: frontend
+    permissions:
+      contents: write
     env:
       YIRI_VERSION_CODE: ${{ github.run_number }}
     steps:
@@ -83,6 +85,17 @@ jobs:
           name: yiri-apk
           path: frontend/android/app/build/outputs/apk/release/*.apk
           retention-days: 14
+
+      - name: Publier l'APK sur une pré-version
+        if: github.ref == 'refs/heads/appli-android'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk /tmp/yiri.apk
+          gh release create "android-${{ github.run_number }}" /tmp/yiri.apk \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease \
+            --title "Yiri pour Android (${{ github.run_number }})" \
+            --notes "Appli Android de Yiri. Ouvre ce lien depuis ton téléphone et installe yiri.apk (autorise l'installation depuis ton navigateur si Android le demande). Signature de test : pour mettre à jour, désinstalle d'abord l'ancienne version ; tes données sont sur le serveur."
 
   captures:
     needs: construire

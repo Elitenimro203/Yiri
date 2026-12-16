@@ -31,9 +31,9 @@ android {
     }
     buildTypes {
         release {
-            if (cleFichier) {
-                signingConfig signingConfigs.yiri
-            }
+            // Sans clé Yiri dans les réglages du dépôt : signature de test
+            // (différente à chaque construction, donc réinstaller pour mettre à jour).
+            signingConfig cleFichier ? signingConfigs.yiri : signingConfigs.debug
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
