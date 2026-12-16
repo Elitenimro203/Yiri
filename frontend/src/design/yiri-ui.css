@@ -701,11 +701,11 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .y-semaine-points { margin: 2px 0 0 18px; padding: 12px 0 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; border-top: 1px solid var(--y-line); }
 .y-semaine-point { display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .y-semaine-point-rond { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--y-line); background: transparent; }
-.y-semaine-point.y-trace .y-semaine-point-rond { border-color: transparent; }
-.y-semaine-point.y-avenir .y-semaine-point-rond { border-style: dashed; opacity: 0.6; }
-.y-semaine-point.y-aujourdhui .y-semaine-point-rond { box-shadow: 0 0 0 3px var(--y-bg), 0 0 0 4.5px var(--y-ink-muted); }
+.y-semaine-point.y-point-plein .y-semaine-point-rond { border-color: transparent; }
+.y-semaine-point.y-point-avenir .y-semaine-point-rond { border-style: dashed; opacity: 0.6; }
+.y-semaine-point.y-point-ce-jour .y-semaine-point-rond { box-shadow: 0 0 0 3px var(--y-bg), 0 0 0 4.5px var(--y-ink-muted); }
 .y-semaine-point-jour { font-size: 10px; color: var(--y-ink-muted); }
-.y-semaine-point.y-aujourdhui .y-semaine-point-jour { color: var(--y-ink); font-weight: 600; }
+.y-semaine-point.y-point-ce-jour .y-semaine-point-jour { color: var(--y-ink); font-weight: 600; }
 
 /* Saison : le temps en grand chiffre */
 .y-saison-temps { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 2px; }
