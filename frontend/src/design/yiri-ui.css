@@ -671,3 +671,45 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .y-bulle-mini { flex: 0 0 auto; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 46% 54% 43% 57% / 55% 45% 55% 45%; background: color-mix(in srgb, #FFFFFF 22%, transparent); box-shadow: inset 0 0 0 3px color-mix(in srgb, #FFFFFF 55%, transparent); font-size: 12px; font-variant-numeric: tabular-nums; }
 .y-hors-ligne { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 80; display: inline-flex; align-items: center; gap: 8px; max-width: calc(100% - 28px); padding: 7px 14px; border-radius: 999px; background: var(--y-glass, rgba(255,255,255,0.85)); border: 1px solid var(--y-glass-border, rgba(0,0,0,0.08)); backdrop-filter: blur(12px); color: var(--y-ink, #111214); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: var(--y-shadow-float); }
 .y-hors-ligne-point { width: 7px; height: 7px; border-radius: 50%; background: #C98A1B; }
+
+/* ---------- Inspirations Pinterest (déc. 2026) : lueur douce, grands chiffres, semaine en points ---------- */
+/* Lueur organique ton sur ton sur les cartes bleues : jamais une autre couleur que l'accent. */
+.yiri .y-maintenant, .yiri .y-frise-courant {
+  position: relative; overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(70% 60% at 88% 8%, color-mix(in srgb, #FFFFFF 30%, var(--y-accent)) 0%, transparent 70%),
+    radial-gradient(80% 70% at 4% 100%, color-mix(in srgb, #0B1020 38%, var(--y-accent)) 0%, transparent 70%),
+    var(--y-accent);
+}
+.yiri .y-maintenant::before, .yiri .y-frise-courant::before {
+  content: ''; position: absolute; z-index: -1; width: 190px; height: 190px; left: 6px; top: 48px; border-radius: 46% 54% 58% 42% / 50% 44% 56% 50%;
+  background: radial-gradient(circle at 40% 40%, color-mix(in srgb, #FFFFFF 26%, var(--y-accent)), transparent 68%);
+  filter: blur(18px); opacity: 0.9; animation: y-respire 9s ease-in-out infinite;
+}
+.yiri .y-frise-courant::before { left: auto; right: -40px; top: -60px; }
+@keyframes y-respire { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.12) rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { .yiri .y-maintenant::before, .yiri .y-frise-courant::before { animation: none; } }
+.y-anneau-chiffre { font-family: var(--y-font-display); font-size: 50px; font-weight: 300; letter-spacing: -0.03em; fill: var(--y-on-accent); }
+.y-anneau-temps { stroke-width: 5; }
+.y-anneau-fond { stroke-width: 5; }
+.y-frise-barre { height: 6px; border-radius: 3px; }
+
+/* Ta journée : le jour choisi prend l'accent */
+.yiri .y-journee-pastille[aria-selected='true'] { border-color: var(--y-accent); background: var(--y-accent); color: var(--y-on-accent); box-shadow: 0 8px 18px color-mix(in srgb, var(--y-accent) 30%, transparent); }
+
+/* Construction : la semaine en points (un fait, rien à cocher) */
+.y-semaine-points { list-style: none; margin: 2px 0 0 18px; padding: 12px 0 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; border-top: 1px solid var(--y-line); }
+.y-semaine-point { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.y-semaine-point-rond { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--y-line); background: transparent; }
+.y-semaine-point.y-trace .y-semaine-point-rond { border-color: transparent; }
+.y-semaine-point.y-avenir .y-semaine-point-rond { border-style: dashed; opacity: 0.6; }
+.y-semaine-point.y-aujourdhui .y-semaine-point-rond { box-shadow: 0 0 0 3px var(--y-bg), 0 0 0 4.5px var(--y-ink-muted); }
+.y-semaine-point-jour { font-size: 10px; color: var(--y-ink-muted); }
+.y-semaine-point.y-aujourdhui .y-semaine-point-jour { color: var(--y-ink); font-weight: 600; }
+
+/* Saison : le temps en grand chiffre */
+.y-saison-temps { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 2px; }
+.y-saison-chiffre { font-family: var(--y-font-display); font-weight: 300; font-size: 56px; line-height: 1; letter-spacing: -0.03em; color: var(--y-accent); }
+.y-saison-unite { font-family: var(--y-font-sans); font-size: 14px; letter-spacing: 0; color: var(--y-ink-muted); }
+.y-saison-fil { display: block; height: 6px; border-radius: 3px; background: var(--y-line); overflow: hidden; }
+.y-saison-fil > span { display: block; height: 100%; border-radius: 3px; background: var(--y-accent); }

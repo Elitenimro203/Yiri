@@ -19,8 +19,10 @@ function Anneau({ ecoule, total, reste, petit = false }: { ecoule: number; total
       ))}
       <circle cx="70" cy="70" r={r} className="y-anneau-fond" />
       <circle cx="70" cy="70" r={r} className="y-anneau-temps" strokeDasharray={`${c * part} ${c}`} transform="rotate(-90 70 70)" />
-      {!petit && <text x="70" y="72" textAnchor="middle" className="y-anneau-valeur">{libelleDuree(reste)}</text>}
-      {!petit && <text x="70" y="94" textAnchor="middle" className="y-anneau-legende">{reste > 1 ? 'restantes' : 'restante'}</text>}
+      {!petit && reste < 60 && <text x="70" y="78" textAnchor="middle" className="y-anneau-chiffre">{reste}</text>}
+      {!petit && reste < 60 && <text x="70" y="100" textAnchor="middle" className="y-anneau-legende">{reste > 1 ? 'min restantes' : 'min restante'}</text>}
+      {!petit && reste >= 60 && <text x="70" y="72" textAnchor="middle" className="y-anneau-valeur">{libelleDuree(reste)}</text>}
+      {!petit && reste >= 60 && <text x="70" y="94" textAnchor="middle" className="y-anneau-legende">restantes</text>}
     </svg>
   );
 }

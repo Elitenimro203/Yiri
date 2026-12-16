@@ -305,6 +305,10 @@ export default function TodayPage() {
                         derniereTrace={derniereTrace(actions, c.id_construction)}
                         aujourdhui={aujourdhui}
                         avecNoter
+                        joursAvecTrace={[
+                          ...actions.filter((a) => a.id_axe === c.id_construction && a.date_action).map((a) => a.date_action!.slice(0, 10)),
+                          ...observations.filter((o) => o.id_axe === c.id_construction).map((o) => o.date_creation.slice(0, 10)),
+                        ]}
                       />
                     ))
                   )}

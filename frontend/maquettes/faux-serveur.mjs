@@ -28,6 +28,12 @@ const routes = {
     { id_construction: 3, id_saison: 1, nom: 'Freelance', intention: 'Deux premiers clients', statut: 'active', ordre_affichage: 3, date_creation: '2026-12-02' },
   ],
   '/revisites/a-revoir': null,
+  '/actions': (() => {
+    const d = new Date(); const lundi = new Date(d); lundi.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    const j = (k) => { const x = new Date(lundi); x.setUTCDate(lundi.getUTCDate() + k); return x.toISOString().slice(0, 10) + 'T10:00:00'; };
+    const a = (id, axe, k, contenu) => ({ id_entree: id, id_axe: axe, id_engagement: null, date_action: j(k), contenu });
+    return [a(1, 1, 0, 'Module dbt'), a(2, 1, 1, 'Exercices SQL'), a(3, 1, 2, 'Pipeline Airflow'), a(4, 2, 0, 'Course 5 km'), a(5, 2, 2, 'Course 6 km'), a(6, 3, 1, 'Maquette O’Barber')];
+  })(),
 };
 http.createServer((req, res) => {
   const chemin = req.url.split('?')[0];

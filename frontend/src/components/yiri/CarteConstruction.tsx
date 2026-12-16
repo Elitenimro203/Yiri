@@ -15,13 +15,22 @@ interface Props {
   aujourdhui: string;
   /** Affiche le bouton + qui ouvre la feuille Noter réglée sur cette Construction. */
   avecNoter?: boolean;
+  /** Jours (AAAA-MM-JJ) de la semaine en cours où une trace existe : un fait, jamais un score. */
+  joursAvecTrace?: string[];
+}
+
+const INITIALES = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+function semaineDe(aujourdhui: string): string[] {
+  const d = new Date(`${aujourdhui}T12:00:00`);
+  const lundi = new Date(d); lundi.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, k) => { const j = new Date(lundi); j.setDate(lundi.getDate() + k); return `${j.getFullYear()}-${String(j.getMonth() + 1).padStart(2, '0')}-${String(j.getDate()).padStart(2, '0')}`; });
 }
 
 // Une Construction : ce que la personne choisit de faire évoluer. Jamais de
 // pourcentage, de compteur ni de jauge — seulement ce à quoi elle s'est
 // engagée et la date de sa dernière trace, comme un fait.
 export default function CarteConstruction({
-  construction: c, index, engagements, derniereTrace, aujourdhui, avecNoter = false,
+  construction: c, index, engagements, derniereTrace, aujourdhui, avecNoter = false, joursAvecTrace,
 }: Props) {
   const sousTitre = engagements[0]?.description ?? c.intention ?? null;
 
@@ -43,7 +52,19 @@ export default function CarteConstruction({
         </button>
         )}
       </div>
-
+      {joursAvecTrace && (
+        <ol className="y-semaine-points" aria-label="Cette semaine" role="list">
+          {semaineDe(aujourdhui).map((j, k) => {
+            const trace = joursAvecTrace.includes(j);
+            return (
+              <li key={j} className={`y-semaine-point${trace ? ' y-trace' : ''}${j === aujourdhui ? ' y-aujourdhui' : ''}${j > aujourdhui ? ' y-avenir' : ''}`} aria-label={`${INITIALES[k]} ${trace ? 'une trace' : 'pas de trace'}`}>
+                <span className="y-semaine-point-rond" style={trace ? { background: couleurFil(index) } : undefined} aria-hidden="true" />
+                <span className="y-semaine-point-jour" aria-hidden="true">{INITIALES[k]}</span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </article>
   );
 }
