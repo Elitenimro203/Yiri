@@ -69,7 +69,11 @@ public final class Planificateur {
         } catch (JSONException ignore) {
             return;
         }
-        prefs(c).edit().putString(CLE_ESSAI, a.toString()).apply();
+        // Le début est montré tout de suite : le prochain réveil ne le rejoue pas.
+        prefs(c).edit()
+            .putString(CLE_ESSAI, a.toString())
+            .putLong(CLE_DERNIER_PASSAGE, System.currentTimeMillis())
+            .apply();
         Notifs.afficherEnCours(c, e, Notifs.Son.DEBUT, "");
         prefs(c).edit().putString(CLE_AFFICHE, e.cle).apply();
         planifier(c);
@@ -107,7 +111,9 @@ public final class Planificateur {
     static void reveil(Context c) {
         long t = System.currentTimeMillis();
         SharedPreferences p = prefs(c);
-        long depuis = Math.max(p.getLong(CLE_DERNIER_PASSAGE, t), t - RATTRAPAGE_MAX_MS);
+        // Sans passage enregistré, on rattrape les dix dernières minutes : un
+        // réveil arrive toujours un peu après l'heure du signe.
+        long depuis = Math.max(p.getLong(CLE_DERNIER_PASSAGE, t - RATTRAPAGE_MAX_MS), t - RATTRAPAGE_MAX_MS);
         long jusqua = t + 30_000L; // un réveil un peu en avance compte
 
         Evenement debut = null;

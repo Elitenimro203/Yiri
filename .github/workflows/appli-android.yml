@@ -116,10 +116,11 @@ jobs:
             adb install -r apk/*.apk
             adb shell pm grant ci.yiri.app android.permission.POST_NOTIFICATIONS
             adb shell settings put system time_12_24 24
+            adb shell locksettings set-disabled false
             adb shell am start -n ci.yiri.app/.MainActivity
             sleep 12
             adb exec-out screencap -p > captures/1-ouverture.png
-            adb shell am broadcast -n ci.yiri.app/.alarmes.EssaiDepuisOrdinateur -a ci.yiri.app.ESSAI_DEBUG --es titre "Sport · course" --ei minutes 45 --ei deja 17 --es ensuite "18:30 · Lecture"
+            adb shell "am broadcast -n ci.yiri.app/.alarmes.EssaiDepuisOrdinateur -a ci.yiri.app.ESSAI_DEBUG --es titre 'Sport · course' --ei minutes 45 --ei deja 17 --es ensuite '18:30 · Lecture'"
             sleep 4
             adb shell input keyevent 3
             sleep 2
@@ -127,20 +128,21 @@ jobs:
             sleep 3
             adb exec-out screencap -p > captures/2-volet-bloc-en-cours.png
             adb shell cmd statusbar collapse
+            sleep 1
             adb shell input keyevent 26
             sleep 3
-            adb shell input keyevent 224
+            adb shell input keyevent 26
             sleep 4
             adb exec-out screencap -p > captures/3-ecran-verrouille.png
             sleep 30
             adb exec-out screencap -p > captures/4-ecran-verrouille-30s-plus-tard.png
             adb shell wm dismiss-keyguard
             sleep 2
-            adb shell am broadcast -n ci.yiri.app/.alarmes.EssaiDepuisOrdinateur -a ci.yiri.app.ESSAI_DEBUG --es titre "Lecture" --ei minutes 2 --ei deja 1 --es ensuite "19:15 · Dîner"
+            adb shell "am broadcast -n ci.yiri.app/.alarmes.EssaiDepuisOrdinateur -a ci.yiri.app.ESSAI_DEBUG --es titre 'Lecture' --ei minutes 2 --ei deja 1 --es ensuite '19:15 · Dîner'"
             sleep 3
             adb shell input keyevent 26
             sleep 75
-            adb shell input keyevent 224
+            adb shell input keyevent 26
             sleep 4
             adb exec-out screencap -p > captures/5-ecran-verrouille-fin-de-bloc.png
             adb shell wm dismiss-keyguard
@@ -148,7 +150,9 @@ jobs:
             adb shell cmd statusbar expand-notifications
             sleep 3
             adb exec-out screencap -p > captures/6-volet-fin-de-bloc.png
-            adb logcat -d -s Yiri:* AndroidRuntime:E > captures/journal.txt || true
+            adb shell dumpsys notification --noredact | grep -A3 "ci.yiri.app" > captures/notifications.txt || true
+            adb shell dumpsys alarm | grep -B2 -A6 "ci.yiri.app" > captures/alarmes.txt || true
+            adb logcat -d -t 400 | grep -i -E "yiri|AndroidRuntime" > captures/journal.txt || true
 
       - uses: actions/upload-artifact@v4
         if: always()

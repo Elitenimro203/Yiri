@@ -107,14 +107,14 @@ final class Notifs {
 
         String plage = e.heureDebut + " → " + e.heureFin;
         String bas = !blocPrecedent.isEmpty() ? "Fin de « " + blocPrecedent + " »"
-            : !e.ensuite.isEmpty() ? "Ensuite " + e.ensuite : "Jusqu'à " + e.heureFin;
+            : !e.ensuite.isEmpty() ? "Ensuite " + e.ensuite : "Rien de prévu juste après";
 
         RemoteViews petit = new RemoteViews(c.getPackageName(), R.layout.notif_bloc);
         petit.setTextViewText(R.id.titre, e.titre);
         petit.setTextViewText(R.id.plage, "jusqu'à " + e.heureFin);
         petit.setChronometer(R.id.chrono, base, null, true);
         petit.setChronometerCountDown(R.id.chrono, true);
-        petit.setProgressBar(R.id.anneau, 1000, ecoule, false);
+        petit.setProgressBar(R.id.anneau, 1000, 1000 - ecoule, false);
 
         RemoteViews grand = new RemoteViews(c.getPackageName(), R.layout.notif_bloc_grand);
         grand.setTextViewText(R.id.titre, e.titre);
@@ -122,7 +122,7 @@ final class Notifs {
         grand.setTextViewText(R.id.ensuite, bas);
         grand.setChronometer(R.id.chrono, base, null, true);
         grand.setChronometerCountDown(R.id.chrono, true);
-        grand.setProgressBar(R.id.anneau, 1000, ecoule, false);
+        grand.setProgressBar(R.id.anneau, 1000, 1000 - ecoule, false);
 
         String canal = son == Son.FIN ? CANAL_FIN : son == Son.DEBUT ? CANAL_DEBUT : CANAL_CALME;
         Notification.Builder b = builder(c, canal)
