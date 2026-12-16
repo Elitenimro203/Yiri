@@ -1,0 +1,45 @@
+name: Maquettes design (captures d'écran)
+
+on:
+  push:
+    branches: [design-pinterest]
+    paths: ['frontend/**', '.github/workflows/maquettes-design.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: maquettes-design
+  cancel-in-progress: true
+
+jobs:
+  photographier:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx tsc -b && npx vitest run
+      - run: VITE_API_BASE_URL=http://127.0.0.1:8787 npx vite build
+      - run: npm i --no-save puppeteer-core@24
+      - name: Faux serveur et aperçu
+        run: |
+          node maquettes/faux-serveur.mjs > /tmp/serveur.log 2>&1 &
+          npx vite preview --port 4173 --strictPort > /tmp/apercu.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173 >/dev/null && curl -sf http://127.0.0.1:8787/auth/me >/dev/null && break; sleep 1; done
+      - run: node maquettes/photographier.mjs ../captures
+      - name: Publier les captures sur la branche design-captures
+        working-directory: captures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp /tmp/serveur.log /tmp/apercu.log . || true
+          git init -q && git checkout -q -b design-captures
+          git config user.name "yiri-ci" && git config user.email "ci@yiri.invalid"
+          git add -A && git commit -qm "Captures ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" design-captures
