@@ -34,13 +34,3 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:4173/ >/dev/null && curl -sf http://127.0.0.1:8787/auth/me >/dev/null && break; sleep 1; done
           cat /tmp/apercu.log
           node maquettes/photographier.mjs ../captures
-      - name: Publier les captures sur la branche design-captures
-        working-directory: captures
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp /tmp/serveur.log /tmp/apercu.log . || true
-          git init -q && git checkout -q -b design-captures
-          git config user.name "yiri-ci" && git config user.email "ci@yiri.invalid"
-          git add -A && git commit -qm "Captures ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" design-captures
