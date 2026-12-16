@@ -53,17 +53,17 @@ export default function CarteConstruction({
         )}
       </div>
       {joursAvecTrace && (
-        <ol className="y-semaine-points" aria-label="Cette semaine" role="list">
+        <div className="y-semaine-points" aria-label="Cette semaine" role="list">
           {semaineDe(aujourdhui).map((j, k) => {
             const trace = joursAvecTrace.includes(j);
             return (
-              <li key={j} className={`y-semaine-point${trace ? ' y-trace' : ''}${j === aujourdhui ? ' y-aujourdhui' : ''}${j > aujourdhui ? ' y-avenir' : ''}`} aria-label={`${INITIALES[k]} ${trace ? 'une trace' : 'pas de trace'}`}>
+              <div role="listitem" key={j} className={`y-semaine-point${trace ? ' y-trace' : ''}${j === aujourdhui ? ' y-aujourdhui' : ''}${j > aujourdhui ? ' y-avenir' : ''}`} aria-label={`${INITIALES[k]} ${trace ? 'une trace' : 'pas de trace'}`}>
                 <span className="y-semaine-point-rond" style={trace ? { background: couleurFil(index) } : undefined} aria-hidden="true" />
                 <span className="y-semaine-point-jour" aria-hidden="true">{INITIALES[k]}</span>
-              </li>
+              </div>
             );
           })}
-        </ol>
+        </div>
       )}
     </article>
   );
