@@ -30,7 +30,7 @@ for (const theme of ['clair']) {
   await page.goto('http://127.0.0.1:4173/login', { waitUntil: 'networkidle0' });
   await new Promise((r) => setTimeout(r, 1200));
   await page.screenshot({ path: `${sortie}/${theme}-connexion.png` });
-  await page.evaluate(() => { localStorage.setItem('yiri_token', 'demo'); localStorage.setItem('yiri.accueilVu', '1'); });
+  await page.evaluate(() => { localStorage.setItem('yiri_token', 'demo'); localStorage.setItem('yiri.accueilVu', '1'); localStorage.setItem('yiri.signes.plusTard', String(Date.now())); });
   for (const [nom, url, clic] of ecrans) {
     await page.goto(`http://127.0.0.1:4173${url}`, { waitUntil: 'networkidle0' });
     await new Promise((r) => setTimeout(r, 1500));
