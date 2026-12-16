@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La bulle organique : deux formes douces superposées, bleu Yiri. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp" android:height="100dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <path android:fillColor="#7B90D4" android:fillAlpha="0.55"
+        android:pathData="M54,3 C76,4 96,20 97,44 C98,68 82,92 57,97 C33,101 9,88 4,63 C-1,40 13,15 33,7 C40,4 47,3 54,3 Z" />
+    <path android:fillColor="#2346B8"
+        android:pathData="M50,8 C70,7 89,19 92,41 C95,62 84,85 61,91 C39,97 16,87 10,66 C4,45 13,22 31,13 C37,10 43,8 50,8 Z" />
+</vector>

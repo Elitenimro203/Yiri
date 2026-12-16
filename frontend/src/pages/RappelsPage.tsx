@@ -9,6 +9,8 @@ import { JOURS, libelleJours, libellePeriode } from '../lib/rappels';
 import { formatJourLocal } from '../lib/dates';
 import { ElementFrise, friseDuJour, heureDe, horsPeriode, jourIsoDe, libelleDuree, minutes, semaineDe, valableLe } from '../lib/taJournee';
 import Icone from '../components/yiri/Icone';
+import SignesTelephone from '../components/yiri/SignesTelephone';
+import { estAppliAndroid } from '../natif/alarmes';
 import { useApparence } from '../design/apparence';
 import '../design/yiri-tokens.css';
 import '../design/yiri-ui.css';
@@ -226,7 +228,7 @@ export default function RappelsPage() {
     .filter((r) => r.actif && r.notifier && r.jours_actifs.split(',').map(Number).includes(aujourdhui) && valableLe(r, jourCivil) && r.heure.slice(0, 5) > hhmm)
     .sort((a, b) => a.heure.localeCompare(b.heure))[0]
     ?? rappels.filter((r) => r.actif && r.notifier).sort((a, b) => a.heure.localeCompare(b.heure))[0];
-  const proposerSignes = !chargement && permission === 'default' && toutesLesCloches > 0 && !masqueSignes && statutActivation !== 'active';
+  const proposerSignes = !estAppliAndroid() && !chargement && permission === 'default' && toutesLesCloches > 0 && !masqueSignes && statutActivation !== 'active';
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
@@ -246,6 +248,10 @@ export default function RappelsPage() {
           </header>
 
           {erreur && <p className="y-erreur" role="alert">{erreur}</p>}
+
+          {estAppliAndroid() && !chargement && (
+            <SignesTelephone prochain={prochainSigne ? { heure: prochainSigne.heure.slice(0, 5), libelle: prochainSigne.libelle } : null} />
+          )}
 
           {proposerSignes && (
             <section className="y-signes" aria-labelledby="titre-signes">

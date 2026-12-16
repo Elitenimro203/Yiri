@@ -1,4 +1,5 @@
 import { apiRequest } from './client';
+import { programmerSurLeTelephone } from '../natif/alarmes';
 
 export interface Rappel {
   id_notification: number;
@@ -25,13 +26,25 @@ export interface RappelCreate {
   valable_au?: string | null;
 }
 
-export const listRappels = (): Promise<Rappel[]> => apiRequest('/notifications');
+// Chaque lecture des blocs met aussi à jour les signes programmés sur le
+// téléphone (appli Android) ; chaque modification relit la liste pour ça.
+export const listRappels = (): Promise<Rappel[]> =>
+  apiRequest<Rappel[]>('/notifications').then((rappels) => {
+    void programmerSurLeTelephone(rappels);
+    return rappels;
+  });
+
+const puisReprogrammer = <T,>(p: Promise<T>): Promise<T> =>
+  p.then((r) => {
+    void listRappels().catch(() => {});
+    return r;
+  });
 
 export const creerRappel = (payload: RappelCreate): Promise<Rappel> =>
-  apiRequest('/notifications', { method: 'POST', body: payload });
+  puisReprogrammer(apiRequest('/notifications', { method: 'POST', body: payload }));
 
 export const modifierRappel = (id: number, payload: Partial<RappelCreate & { actif: boolean; notifier: boolean }>): Promise<Rappel> =>
-  apiRequest(`/notifications/${id}`, { method: 'PATCH', body: payload });
+  puisReprogrammer(apiRequest(`/notifications/${id}`, { method: 'PATCH', body: payload }));
 
 export const supprimerRappel = (id: number): Promise<void> =>
-  apiRequest(`/notifications/${id}`, { method: 'DELETE' });
+  puisReprogrammer(apiRequest(`/notifications/${id}`, { method: 'DELETE' }));

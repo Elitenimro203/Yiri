@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
 import * as authApi from '../api/auth';
 import { getToken, setToken, clearToken, ApiError } from '../api/client';
+import { annulerSurLeTelephone } from '../natif/alarmes';
 
 interface AuthContextValue {
   utilisateur: authApi.Utilisateur | null;
@@ -19,6 +20,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const deconnecter = useCallback(() => {
     clearToken();
+    void annulerSurLeTelephone();
     setUtilisateur(null);
   }, []);
 
@@ -35,7 +37,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authApi
       .getMe()
       .then(setUtilisateur)
-      .catch(() => clearToken())
+      // Seul un vrai refus du serveur déconnecte. Sans réseau (appli hors
+      // ligne), on garde la session : la copie locale prendra le relais.
+      .catch((e) => { if (e instanceof ApiError && e.status === 401) clearToken(); })
       .finally(() => setChargement(false));
   }, []);
 

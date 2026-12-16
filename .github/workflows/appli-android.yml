@@ -1,0 +1,156 @@
+# Construit l'appli Android de Yiri (Capacitor) et prend des captures
+# d'écran sur un téléphone virtuel : compte à rebours sur l'écran
+# verrouillé et notification de fin de bloc.
+#
+# Ne publie rien : l'APK et les captures restent dans les « artifacts »
+# de l'exécution. Ne touche ni Vercel, ni Render, ni la base de données.
+name: Appli Android
+
+on:
+  push:
+    branches: [appli-android]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/appli-android.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: appli-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      YIRI_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Dépendances et vérifications
+        run: |
+          npm ci
+          npx tsc -b
+          npx vitest run
+
+      - name: Construire l'interface (mode appli)
+        run: npx vite build --mode android
+
+      - name: Copier l'interface dans le projet Android
+        run: npx cap sync android
+
+      - name: Clé de signature (si fournie)
+        env:
+          CLE_B64: ${{ secrets.YIRI_CLE_B64 }}
+        run: |
+          if [ -n "$CLE_B64" ]; then
+            echo "$CLE_B64" | base64 -d > "$RUNNER_TEMP/yiri.jks"
+            echo "YIRI_CLE_FICHIER=$RUNNER_TEMP/yiri.jks" >> "$GITHUB_ENV"
+          fi
+
+      - name: Construire les APK
+        working-directory: frontend/android
+        env:
+          YIRI_CLE_MDP: ${{ secrets.YIRI_CLE_MDP }}
+          YIRI_CLE_ALIAS: ${{ secrets.YIRI_CLE_ALIAS }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yiri-apk-test
+          path: frontend/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yiri-apk
+          path: frontend/android/app/build/outputs/apk/release/*.apk
+          retention-days: 14
+
+  captures:
+    needs: construire
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: yiri-apk-test
+          path: apk
+
+      - name: Activer KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Téléphone virtuel et captures
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            mkdir -p captures
+            adb install -r apk/*.apk
+            adb shell pm grant ci.yiri.app android.permission.POST_NOTIFICATIONS
+            adb shell settings put system time_12_24 24
+            adb shell am start -n ci.yiri.app/.MainActivity
+            sleep 12
+            adb exec-out screencap -p > captures/1-ouverture.png
+            adb shell am broadcast -n ci.yiri.app/.alarmes.EssaiDepuisOrdinateur -a ci.yiri.app.ESSAI_DEBUG --es titre "Sport · course" --ei minutes 45 --ei deja 17 --es ensuite "18:30 · Lecture"
+            sleep 4
+            adb shell input keyevent 3
+            sleep 2
+            adb shell cmd statusbar expand-notifications
+            sleep 3
+            adb exec-out screencap -p > captures/2-volet-bloc-en-cours.png
+            adb shell cmd statusbar collapse
+            adb shell input keyevent 26
+            sleep 3
+            adb shell input keyevent 224
+            sleep 4
+            adb exec-out screencap -p > captures/3-ecran-verrouille.png
+            sleep 30
+            adb exec-out screencap -p > captures/4-ecran-verrouille-30s-plus-tard.png
+            adb shell wm dismiss-keyguard
+            sleep 2
+            adb shell am broadcast -n ci.yiri.app/.alarmes.EssaiDepuisOrdinateur -a ci.yiri.app.ESSAI_DEBUG --es titre "Lecture" --ei minutes 2 --ei deja 1 --es ensuite "19:15 · Dîner"
+            sleep 3
+            adb shell input keyevent 26
+            sleep 75
+            adb shell input keyevent 224
+            sleep 4
+            adb exec-out screencap -p > captures/5-ecran-verrouille-fin-de-bloc.png
+            adb shell wm dismiss-keyguard
+            sleep 2
+            adb shell cmd statusbar expand-notifications
+            sleep 3
+            adb exec-out screencap -p > captures/6-volet-fin-de-bloc.png
+            adb logcat -d -s Yiri:* AndroidRuntime:E > captures/journal.txt || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yiri-captures
+          path: captures
+          retention-days: 14

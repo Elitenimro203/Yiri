@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import ReveilGlobal from './components/yiri/ReveilGlobal';
+import SynchroAppli from './components/yiri/SynchroAppli';
 import LoginPage from './pages/LoginPage';
 import TodayPage from './pages/TodayPage';
 import ConstructionsPage from './pages/ConstructionsPage';
@@ -20,6 +21,7 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <ReveilGlobal />
+        <SynchroAppli />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
 

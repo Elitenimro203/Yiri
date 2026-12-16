@@ -22,6 +22,7 @@ export function setToken(token: string): void {
 
 export function clearToken(): void {
   localStorage.removeItem(TOKEN_KEY);
+  oublierCopiesLocales();
 }
 
 export class ApiError extends Error {
@@ -61,7 +62,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const cle = `${getToken() ?? ''}|${path}`;
   const enCache = cacheLectures.get(cle);
   if (enCache && Date.now() - enCache.quand < DUREE_CACHE_MS) return enCache.promesse as Promise<T>;
-  const promesse = requeteReseau<T>(path, options);
+  const promesse = estAppli() ? lectureHorsLigneDabord<T>(path, options) : requeteReseau<T>(path, options);
   cacheLectures.set(cle, { quand: Date.now(), promesse });
   promesse.catch(() => cacheLectures.delete(cle)); // une erreur n'est jamais gardée
   return promesse;
@@ -112,6 +113,57 @@ async function requeteReseau<T>(path: string, options: RequestOptions): Promise<
   }
 
   return data as T;
+}
+
+// ---------- Appli Android : hors ligne d'abord ----------
+// Dans l'appli, chaque lecture réussie est gardée sur le téléphone. Sans
+// réseau, ou quand le serveur met trop de temps à se réveiller, Yiri montre
+// la dernière copie tout de suite et met la copie à jour dès que le serveur
+// répond. Les écritures, elles, passent toujours par le serveur (sauvegarde).
+
+const PREFIXE_COPIE = 'yiri_copie:';
+const ATTENTE_MAX_MS = 6_000;
+const estAppli = () => typeof window !== 'undefined' && Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
+
+function lireCopie<T>(path: string): { quand: number; donnees: T } | null {
+  try {
+    const brut = localStorage.getItem(PREFIXE_COPIE + path);
+    return brut ? JSON.parse(brut) : null;
+  } catch {
+    return null;
+  }
+}
+
+function oublierCopiesLocales(): void {
+  try {
+    Object.keys(localStorage).filter((k) => k.startsWith(PREFIXE_COPIE)).forEach((k) => localStorage.removeItem(k));
+  } catch { /* rien */ }
+}
+
+function signalerHorsLigne(depuis: number | null): void {
+  window.dispatchEvent(new CustomEvent('yiri:hors-ligne', { detail: { depuis } }));
+}
+
+async function lectureHorsLigneDabord<T>(path: string, options: RequestOptions): Promise<T> {
+  const reseau = requeteReseau<T>(path, options).then((donnees) => {
+    try { localStorage.setItem(PREFIXE_COPIE + path, JSON.stringify({ quand: Date.now(), donnees })); } catch { /* mémoire pleine : tant pis */ }
+    signalerHorsLigne(null);
+    return donnees;
+  });
+  const copie = lireCopie<T>(path);
+  if (!copie) return reseau;
+  const repli = (): T => { signalerHorsLigne(copie.quand); return copie.donnees; };
+  return new Promise<T>((resolve, reject) => {
+    const minuteur = window.setTimeout(() => resolve(repli()), ATTENTE_MAX_MS);
+    reseau.then(
+      (d) => { window.clearTimeout(minuteur); resolve(d); },
+      (e) => {
+        window.clearTimeout(minuteur);
+        // Le serveur a répondu « non » (session expirée…) : on ne masque pas ça.
+        if (e instanceof ApiError) reject(e); else resolve(repli());
+      },
+    );
+  });
 }
 
 /**

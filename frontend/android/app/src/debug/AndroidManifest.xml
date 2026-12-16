@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Version de test uniquement : permet de lancer un bloc d'essai depuis
+     l'ordinateur (adb) pour vérifier l'écran verrouillé. Absent de la
+     version installée sur le téléphone. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name=".alarmes.EssaiDepuisOrdinateur"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="ci.yiri.app.ESSAI_DEBUG" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

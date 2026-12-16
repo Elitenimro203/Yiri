@@ -7,6 +7,7 @@ import { register } from '../api/auth';
 import { useApparence } from '../design/apparence';
 import { validerInscription } from '../lib/validationInscription';
 import BoutonGoogle from '../components/yiri/BoutonGoogle';
+import { estAppliAndroid } from '../natif/alarmes';
 import '../design/yiri-tokens.css';
 import '../design/yiri-ui.css';
 
@@ -106,7 +107,8 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <BoutonGoogle sombre={apparence.theme === 'noir'} onJeton={handleGoogle} />
+        {/* Le bouton Google ne fonctionne pas dans l'appli Android : e-mail et mot de passe seulement. */}
+        {!estAppliAndroid() && <BoutonGoogle sombre={apparence.theme === 'noir'} onJeton={handleGoogle} />}
 
         <form className="y-auth-form" onSubmit={handleSubmit} noValidate>
           {inscription && (
