@@ -5,8 +5,8 @@ import http from 'node:http';
 const pad = (n) => String(n).padStart(2, '0');
 const hm = (d) => `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:00`;
 function blocs() {
-  const now = new Date();
-  const debut = new Date(now.getTime() - 17 * 60000); debut.setUTCSeconds(0);
+  const now = new Date(); now.setUTCHours(14, 30, 0, 0);
+  const debut = new Date(now.getTime() - 17 * 60000);
   const fin = new Date(debut.getTime() + 45 * 60000);
   const ensuite = new Date(fin.getTime() + 15 * 60000);
   const avant = new Date(debut.getTime() - 90 * 60000);

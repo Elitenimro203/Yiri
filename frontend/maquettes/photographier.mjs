@@ -10,6 +10,14 @@ for (const theme of ['clair', 'sombre']) {
   const page = await navigateur.newPage();
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await page.emulateTimezone('Africa/Abidjan');
+  // Horloge figée à 14:30 (heure d'Abidjan) pour voir « Ta journée » en plein bloc.
+  await page.evaluateOnNewDocument(() => {
+    const cible = new Date(); cible.setUTCHours(14, 30, 0, 0);
+    const decalage = cible.getTime() - Date.now();
+    const D = Date;
+    class Faux extends D { constructor(...a) { if (a.length === 0) super(D.now() + decalage); else super(...a); } static now() { return D.now() + decalage; } }
+    globalThis.Date = Faux;
+  });
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme === 'sombre' ? 'dark' : 'light' }]);
   await page.goto('http://127.0.0.1:4173/login');
   await page.evaluate(() => { localStorage.setItem('yiri_token', 'demo'); localStorage.setItem('yiri.accueilVu', '1'); });
