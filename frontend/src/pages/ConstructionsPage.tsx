@@ -13,6 +13,7 @@ import { ApiError } from '../api/client';
 import { aujourdhuiLocal } from '../lib/dates';
 import { derniereTrace } from '../lib/traces';
 import { grouperConstructions } from '../lib/constructions';
+import TempsDeSaison from '../components/yiri/TempsDeSaison';
 import { periodeSaison } from '../lib/finDeSaison';
 
 // Design 2a — « Qu'est-ce que je choisis actuellement de faire évoluer ? »
@@ -224,20 +225,7 @@ export default function ConstructionsPage() {
                   <div className="y-carte-saison">
                     <p className="y-title-card">{saisonActive.nom}</p>
                     <p className="y-caption y-muted">{periodeSaison(saisonActive.date_debut, saisonActive.date_fin)}</p>
-                    {(() => {
-                      const jourMs = 86_400_000;
-                      const debut = Date.parse(saisonActive.date_debut.slice(0, 10));
-                      const fin = saisonActive.date_fin ? Date.parse(saisonActive.date_fin.slice(0, 10)) : null;
-                      const n = Math.floor((Date.parse(aujourdhui) - debut) / jourMs) + 1;
-                      const total = fin ? Math.floor((fin - debut) / jourMs) + 1 : null;
-                      if (n < 1 || (total && n > total)) return null;
-                      return (
-                        <div className="y-saison-temps" aria-label={total ? `Jour ${n} sur ${total}` : `Jour ${n}`}>
-                          <span className="y-saison-chiffre">{n}<span className="y-saison-unite">{total ? ` / ${total} jours` : ' jours'}</span></span>
-                          {total && <span className="y-saison-fil" aria-hidden="true"><span style={{ width: `${Math.round((100 * n) / total)}%` }} /></span>}
-                        </div>
-                      );
-                    })()}
+                    <TempsDeSaison debut={saisonActive.date_debut} fin={saisonActive.date_fin} aujourdhui={aujourdhui} />
                     {saisonActive.date_fin && saisonActive.date_fin.slice(0, 10) < aujourdhui && (
                       <p className="y-label y-muted">La date prévue est passée. Tu peux terminer la Saison, ou repousser sa fin.</p>
                     )}

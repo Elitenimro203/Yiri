@@ -711,6 +711,103 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .y-saison-temps { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 2px; }
 .y-saison-chiffre { font-family: var(--y-font-display); font-weight: 300; font-size: 56px; line-height: 1; letter-spacing: -0.03em; color: var(--y-accent); }
 .y-saison-unite { font-family: var(--y-font-sans); font-size: 14px; letter-spacing: 0; color: var(--y-ink-muted); }
-.y-saison-fil { display: block; height: 6px; border-radius: 3px; background: var(--y-line); overflow: hidden; }
-.y-saison-fil > span { display: block; height: 100%; border-radius: 3px; background: var(--y-accent); }
+.y-saison-ecoule { display: block; height: 6px; border-radius: 3px; background: var(--y-line); overflow: hidden; }
+.y-saison-ecoule > span { display: block; height: 100%; border-radius: 3px; background: var(--y-accent); }
 .yiri .y-frise-progres > span:last-child { font-family: var(--y-font-display); font-size: 20px; color: var(--y-on-accent); }
+
+/* ---------- Inspirations Pinterest, 2e passe : toutes les pages (déc. 2026) ---------- */
+/* Une seule famille de cartes profondes : bleu ton sur ton, lueur qui respire. Jamais une autre couleur. */
+.yiri .y-tuile-sombre, .yiri a.y-refl-entree-carte {
+  position: relative; overflow: hidden; isolation: isolate; color: var(--y-on-accent);
+  background:
+    radial-gradient(70% 70% at 92% 0%, color-mix(in srgb, #FFFFFF 24%, var(--y-accent)) 0%, transparent 70%),
+    radial-gradient(90% 80% at 0% 100%, color-mix(in srgb, #0B1020 45%, var(--y-accent)) 0%, transparent 72%),
+    color-mix(in srgb, #0B1020 18%, var(--y-accent));
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--y-accent) 26%, transparent);
+}
+.yiri .y-tuile-sombre::before, .yiri a.y-refl-entree-carte::before {
+  content: ''; position: absolute; z-index: -1; width: 210px; height: 210px; right: -50px; top: -70px; border-radius: 46% 54% 58% 42% / 50% 44% 56% 50%;
+  background: radial-gradient(circle at 40% 40%, color-mix(in srgb, #FFFFFF 30%, var(--y-accent)), transparent 68%);
+  filter: blur(20px); opacity: 0.85; animation: y-respire 11s ease-in-out infinite;
+}
+.yiri .y-tuile-sombre .y-caption, .yiri a.y-refl-entree-carte .y-caption { color: var(--y-on-accent-muted); }
+.yiri .y-refl-entree-bouton { color: var(--y-accent); }
+@media (prefers-reduced-motion: reduce) { .yiri .y-tuile-sombre::before, .yiri a.y-refl-entree-carte::before { animation: none; } }
+
+/* Puces : la puce choisie prend l'accent, comme le jour choisi dans Ta journée */
+.yiri .y-puce[aria-pressed='true'], .yiri .y-puce[aria-checked='true'] { border-color: var(--y-accent); background: var(--y-accent); color: var(--y-on-accent); box-shadow: 0 6px 16px color-mix(in srgb, var(--y-accent) 26%, transparent); }
+
+/* Connexion : une sphère bleue douce au-dessus du formulaire, champs pleins et arrondis */
+.yiri.y-auth { position: relative; overflow: hidden; isolation: isolate; align-items: flex-start; padding-top: calc(96px + env(safe-area-inset-top)); }
+.yiri.y-auth::before {
+  content: ''; position: absolute; z-index: -1; width: 300px; height: 300px; right: -90px; top: -80px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #FFFFFF 0%, color-mix(in srgb, #FFFFFF 40%, var(--y-accent)) 22%, var(--y-accent) 58%, color-mix(in srgb, #0B1020 40%, var(--y-accent)) 100%);
+  box-shadow: 0 30px 70px color-mix(in srgb, var(--y-accent) 30%, transparent); opacity: 0.92; animation: y-respire 12s ease-in-out infinite;
+}
+.yiri.y-auth::after {
+  content: ''; position: absolute; z-index: -1; width: 120px; height: 120px; left: -30px; top: 170px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, #FFFFFF 55%, var(--y-accent)), color-mix(in srgb, #FFFFFF 85%, var(--y-accent)) 70%);
+  filter: blur(2px); opacity: 0.7;
+}
+.yiri.y-auth .y-rail-marque { font-family: var(--y-font-display); font-size: 30px; letter-spacing: -0.02em; color: var(--y-ink); }
+.yiri.y-auth .y-question { font-size: clamp(34px, 9vw, 40px); }
+.yiri.y-auth .y-champ { min-height: 54px; border-radius: 16px; border: 1.5px solid transparent; background: var(--y-surface); }
+.yiri.y-auth .y-champ:focus { border-color: var(--y-accent); background: var(--y-bg); box-shadow: 0 0 0 4px color-mix(in srgb, var(--y-accent) 12%, transparent); outline: none; }
+.yiri.y-auth .y-auth-form .y-btn { min-height: 56px; border-radius: 999px; box-shadow: 0 14px 30px color-mix(in srgb, var(--y-accent) 30%, transparent); }
+@media (prefers-reduced-motion: reduce) { .yiri.y-auth::before { animation: none; } }
+
+/* Une Construction : la semaine en points sous le titre, tuiles plus douces */
+.y-portrait-semaine { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; padding: 14px 16px; border-radius: 20px; background: var(--y-surface); }
+.y-portrait-semaine .y-semaine-points { margin: 0; padding: 0; border: 0; }
+.y-portrait-semaine .y-semaine-point-rond { width: 16px; height: 16px; }
+.y-portrait-semaine .y-semaine-point.y-point-ce-jour .y-semaine-point-rond { box-shadow: 0 0 0 3px var(--y-surface), 0 0 0 4.5px var(--y-accent); }
+.yiri .y-portrait-pastille { gap: 8px; background: color-mix(in srgb, var(--y-accent) 9%, var(--y-bg)); color: var(--y-accent); font-weight: 600; }
+.yiri .y-portrait-pastille::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--y-accent); }
+.yiri .y-tuile { border-radius: 26px; padding: 20px; }
+.yiri .y-tuile-accent { background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--y-accent) 16%, var(--y-bg)), color-mix(in srgb, var(--y-accent) 6%, var(--y-bg))); }
+.y-tuile-heure { font-size: 40px; font-weight: 300; letter-spacing: -0.02em; color: var(--y-accent); }
+
+/* Ton chemin : chaque jour dans sa carte, la date en pastille comme dans Ta journée */
+.yiri .y-chemin-jour { border-top: 0; padding: 6px 0; align-items: start; }
+.yiri .y-chemin-date { padding: 8px 0 10px; border-radius: 999px; background: var(--y-surface); }
+.yiri .y-chemin-date-num { font-size: 22px; }
+.yiri .y-chemin-traces { padding: 14px 16px; border-radius: 22px; background: var(--y-surface); gap: 14px; }
+.yiri .y-chemin-trace { position: relative; }
+.yiri .y-chemin-bande-titre { font-size: 26px; }
+.yiri .y-chemin-semaine { display: flex; flex-direction: column; gap: 4px; }
+
+/* Saison : chaque fil dans sa carte, des perles bien visibles */
+.yiri .y-saison-fils { gap: 10px; }
+.yiri .y-saison-fil { gap: 8px; padding: 14px 16px 10px; border-radius: 20px; background: var(--y-surface); }
+.yiri .y-saison-fil > .y-caption { color: var(--y-ink); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.yiri .y-saison-fil > .y-caption::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--fil); }
+.yiri .y-saison-trait { height: 4px; top: 6px; border-radius: 2px; opacity: 0.18; }
+.yiri .y-saison-perle { width: 10px; height: 10px; top: 3px; margin-left: -5px; box-shadow: 0 0 0 2px var(--y-surface); }
+.yiri .y-saison-anneau { width: 10px; height: 10px; top: 3px; margin-left: -5px; border-width: 2px; background: var(--y-surface); }
+.yiri .y-saison-dates { padding: 0 6px; }
+.yiri .y-saison-appris { border-top: 0; margin-top: 8px; padding: 18px; border-radius: 22px; background: var(--y-surface); }
+
+/* Ça te revient : la phrase posée dans une carte qui respire */
+.yiri .y-revient-citation {
+  position: relative; overflow: hidden; isolation: isolate; padding: 28px 24px; border-radius: 30px;
+  background: radial-gradient(110% 90% at 100% 0%, color-mix(in srgb, var(--y-accent) 16%, var(--y-bg)), color-mix(in srgb, var(--y-accent) 5%, var(--y-bg)));
+}
+.yiri .y-revient-citation::before {
+  content: ''; position: absolute; z-index: -1; width: 180px; height: 180px; right: -50px; bottom: -70px; border-radius: 46% 54% 58% 42% / 50% 44% 56% 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--y-accent) 30%, transparent), transparent 70%); filter: blur(16px); animation: y-respire 10s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .yiri .y-revient-citation::before { animation: none; } }
+
+/* Veillée et Réfléchir : champ de verre, halo plus vivant */
+.yiri .y-veillee-champ { border-radius: 26px; border-color: color-mix(in srgb, var(--y-ink) 14%, transparent); background: color-mix(in srgb, var(--y-ink) 5%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.yiri .y-veillee-champ:focus { border-color: color-mix(in srgb, var(--y-accent) 70%, var(--y-ink)); }
+.y-veillee-halo { animation: y-respire 14s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .y-veillee-halo { animation: none; } }
+
+/* Fiche d'un bloc : l'heure et les jours prennent l'accent */
+.yiri .y-fiche-heures { background: var(--y-accent); color: var(--y-on-accent); box-shadow: 0 8px 18px color-mix(in srgb, var(--y-accent) 28%, transparent); }
+.yiri .y-fiche-jours li.y-on { background: var(--y-accent); color: var(--y-on-accent); }
+.yiri .y-fiche-jours li { width: 40px; height: 40px; }
+.yiri .y-fiche-titre { font-size: 34px; font-weight: 300; }
+/* Correctif : le texte du bouton « Me concentrer » était bleu sur bleu */
+.yiri a.y-fiche-concentrer { color: var(--y-on-accent); min-height: 56px; border-radius: 999px; box-shadow: 0 14px 30px color-mix(in srgb, var(--y-accent) 30%, transparent); }

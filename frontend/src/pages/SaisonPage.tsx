@@ -10,6 +10,7 @@ import { TrajectoryEvent, getTrajectory } from '../api/trajectory';
 import { Bilan, TypeDecision, creerReflexion, listerMesReflexions } from '../api/programmes';
 import { ApiError } from '../api/client';
 import { aujourdhuiLocal } from '../lib/dates';
+import TempsDeSaison from '../components/yiri/TempsDeSaison';
 import { enseignement, filsDeLaSaison, nombreDeSemaines, position } from '../lib/finDeSaison';
 
 // Fin de Saison, fil par fil : la Saison entière sur ses fils, ta phrase
@@ -105,6 +106,7 @@ export default function SaisonPage() {
                 </div>
                 <h1 className="y-saison-titre">{saison.nom}</h1>
                 <p className="y-body y-muted">Voici ta Saison entière, fil par fil. Les vides sont des pauses, pas des fautes.</p>
+                {!terminee && <TempsDeSaison debut={saison.date_debut} fin={finPrevue} aujourdhui={aujourdhui} />}
               </header>
 
               {fils.length > 0 ? (

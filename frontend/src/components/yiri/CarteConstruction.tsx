@@ -26,6 +26,23 @@ function semaineDe(aujourdhui: string): string[] {
   return Array.from({ length: 7 }, (_, k) => { const j = new Date(lundi); j.setDate(lundi.getDate() + k); return `${j.getFullYear()}-${String(j.getMonth() + 1).padStart(2, '0')}-${String(j.getDate()).padStart(2, '0')}`; });
 }
 
+/** Les sept jours de la semaine : un point plein là où il y a une trace. Un fait, jamais un score. */
+export function PointsSemaine({ joursAvecTrace, aujourdhui, couleur }: { joursAvecTrace: string[]; aujourdhui: string; couleur: string }) {
+  return (
+    <div className="y-semaine-points" aria-label="Cette semaine" role="list">
+      {semaineDe(aujourdhui).map((j, k) => {
+        const trace = joursAvecTrace.includes(j);
+        return (
+          <div role="listitem" key={j} className={`y-semaine-point${trace ? ' y-point-plein' : ''}${j === aujourdhui ? ' y-point-ce-jour' : ''}${j > aujourdhui ? ' y-point-avenir' : ''}`} aria-label={`${INITIALES[k]} ${trace ? 'une trace' : 'pas de trace'}`}>
+            <span className="y-semaine-point-rond" style={trace ? { background: couleur } : undefined} aria-hidden="true" />
+            <span className="y-semaine-point-jour" aria-hidden="true">{INITIALES[k]}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 // Une Construction : ce que la personne choisit de faire évoluer. Jamais de
 // pourcentage, de compteur ni de jauge — seulement ce à quoi elle s'est
 // engagée et la date de sa dernière trace, comme un fait.
@@ -52,19 +69,7 @@ export default function CarteConstruction({
         </button>
         )}
       </div>
-      {joursAvecTrace && (
-        <div className="y-semaine-points" aria-label="Cette semaine" role="list">
-          {semaineDe(aujourdhui).map((j, k) => {
-            const trace = joursAvecTrace.includes(j);
-            return (
-              <div role="listitem" key={j} className={`y-semaine-point${trace ? ' y-point-plein' : ''}${j === aujourdhui ? ' y-point-ce-jour' : ''}${j > aujourdhui ? ' y-point-avenir' : ''}`} aria-label={`${INITIALES[k]} ${trace ? 'une trace' : 'pas de trace'}`}>
-                <span className="y-semaine-point-rond" style={trace ? { background: couleurFil(index) } : undefined} aria-hidden="true" />
-                <span className="y-semaine-point-jour" aria-hidden="true">{INITIALES[k]}</span>
-              </div>
-            );
-          })}
-        </div>
-      )}
+      {joursAvecTrace && <PointsSemaine joursAvecTrace={joursAvecTrace} aujourdhui={aujourdhui} couleur={couleurFil(index)} />}
     </article>
   );
 }

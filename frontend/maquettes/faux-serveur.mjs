@@ -69,7 +69,7 @@ const evenements = [
   ev('revisit', 6, '18:00:00', 2, 'Revisite', 'Toujours vrai.'),
   ev('construction_created', 14, '09:00:00', 3, 'Freelance', 'Deux premiers clients'),
   ev('season_started', 15, '08:00:00', 1, 'Saison des fondations', 'Poser les bases'),
-].map((e) => (e.type === 'season_started' ? { ...e, construction: null } : e));
+].map((e) => (e.type === 'season_started' ? { ...e, construction: null } : e.type === 'action' ? { ...e, content: e.title } : e));
 routes['/trajectory'] = { items: evenements, total: evenements.length, limit: 200, offset: 0 };
 const eng = (id, axe, description, type = 'recurrent') => ({ id_engagement: id, id_axe: axe, description, type, date_debut: '2026-12-01', date_fin: null, actif: true });
 const engagements = { 1: [eng(1, 1, 'Une heure de SQL chaque matin'), eng(2, 1, 'Finir le module Airflow', 'ponctuel')], 2: [eng(3, 2, 'Courir trois fois par semaine')], 3: [eng(4, 3, 'Écrire à deux prospects par semaine')] };

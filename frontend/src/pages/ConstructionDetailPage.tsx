@@ -26,6 +26,7 @@ import { aujourdhuiLocal } from '../lib/dates';
 import { construireFil, type DecisionPourFil } from '../lib/traces';
 import { LIBELLES_STATUT } from '../lib/constructions';
 import { useTraceAjoutee } from '../lib/evenements';
+import { PointsSemaine } from '../components/yiri/CarteConstruction';
 
 // Une Construction, en portrait (charte de l'expérience) : ce qu'elle est,
 // ce que j'accepte de faire, ma dernière remarque, sa place dans ma journée,
@@ -229,6 +230,10 @@ export default function ConstructionDetailPage() {
                   {derniereDate && ` · dernière trace ${libelleJourRelatif(derniereDate, aujourdhui).toLowerCase()}`}
                 </p>
                 {construction.intention && <p className="y-body">{construction.intention}</p>}
+                <div className="y-portrait-semaine">
+                  <span className="y-caption y-muted">Cette semaine</span>
+                  <PointsSemaine joursAvecTrace={dates} aujourdhui={aujourdhui} couleur="var(--y-accent)" />
+                </div>
               </header>
 
               <div className="y-tuiles">
