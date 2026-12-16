@@ -5,9 +5,14 @@ on:
     branches: [design-pinterest]
     paths: ['frontend/**', '.github/workflows/maquettes-design.yml']
   workflow_dispatch:
+    inputs:
+      avant:
+        description: "Photographier le code de appli-android (l'état avant) avec les maquettes de cette branche"
+        type: boolean
+        default: false
 
 concurrency:
-  group: maquettes-design
+  group: maquettes-design-${{ inputs.avant }}
   cancel-in-progress: true
 
 jobs:
@@ -20,6 +25,12 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Prendre le code de l'appli actuelle (état avant)
+        if: ${{ inputs.avant }}
+        working-directory: .
+        run: git checkout origin/appli-android -- frontend/src
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -41,5 +52,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp /tmp/serveur.log /tmp/apercu.log . || true
-          gh release delete captures-design --repo "$GITHUB_REPOSITORY" -y --cleanup-tag || true
-          gh release create captures-design --repo "$GITHUB_REPOSITORY" --draft --title "Captures design ${GITHUB_SHA::7}" --notes "Captures d'écran automatiques, pas une version." *.png *.log
+          NOM=captures-design; [ "${{ inputs.avant }}" = "true" ] && NOM=captures-avant
+          gh release delete $NOM --repo "$GITHUB_REPOSITORY" -y --cleanup-tag || true
+          gh release create $NOM --repo "$GITHUB_REPOSITORY" --draft --title "Captures $NOM ${GITHUB_SHA::7}" --notes "Captures d'écran automatiques, pas une version." *.png *.log
