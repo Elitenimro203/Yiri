@@ -34,3 +34,12 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:4173/ >/dev/null && curl -sf http://127.0.0.1:8787/auth/me >/dev/null && break; sleep 1; done
           cat /tmp/apercu.log
           node maquettes/photographier.mjs ../captures
+      # Captures rangées dans un brouillon de version (invisible au public, ignoré par Vercel).
+      - name: Ranger les captures dans un brouillon de version
+        working-directory: captures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp /tmp/serveur.log /tmp/apercu.log . || true
+          gh release delete captures-design --repo "$GITHUB_REPOSITORY" -y --cleanup-tag || true
+          gh release create captures-design --repo "$GITHUB_REPOSITORY" --draft --title "Captures design ${GITHUB_SHA::7}" --notes "Captures d'écran automatiques, pas une version." *.png *.log

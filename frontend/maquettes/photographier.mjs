@@ -4,7 +4,13 @@ import fs from 'node:fs';
 
 const sortie = process.argv[2] ?? 'captures';
 fs.mkdirSync(sortie, { recursive: true });
-const ecrans = [['aujourdhui', '/today'], ['ta-journee', '/reminders'], ['constructions', '/constructions'], ['concentration', '/concentration']];
+// [nom, adresse, clic facultatif après chargement]
+const ecrans = [
+  ['aujourdhui', '/today'], ['ta-journee', '/reminders'], ['fiche-bloc', '/reminders', '.y-frise-courant'],
+  ['constructions', '/constructions'], ['construction', '/constructions/1'], ['chemin', '/trajectory'],
+  ['saison', '/saison/1'], ['reflexions', '/reflections'], ['reflechir', '/reflechir'],
+  ['veillee', '/veillee'], ['revient', '/revient'], ['concentration', '/concentration'],
+];
 const navigateur = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 for (const theme of ['clair']) {
   const page = await navigateur.newPage();
@@ -19,14 +25,21 @@ for (const theme of ['clair']) {
     globalThis.Date = Faux;
   });
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme === 'sombre' ? 'dark' : 'light' }]);
-  await page.goto('http://127.0.0.1:4173/login');
+  await page.goto('http://127.0.0.1:4173/login', { waitUntil: 'networkidle0' });
+  await page.evaluate(() => localStorage.setItem('yiri.accueilVu', '1'));
+  await page.goto('http://127.0.0.1:4173/login', { waitUntil: 'networkidle0' });
+  await new Promise((r) => setTimeout(r, 1200));
+  await page.screenshot({ path: `${sortie}/${theme}-connexion.png` });
   await page.evaluate(() => { localStorage.setItem('yiri_token', 'demo'); localStorage.setItem('yiri.accueilVu', '1'); });
-  for (const [nom, url] of ecrans) {
+  for (const [nom, url, clic] of ecrans) {
     await page.goto(`http://127.0.0.1:4173${url}`, { waitUntil: 'networkidle0' });
     await new Promise((r) => setTimeout(r, 1500));
+    if (clic) { try { await page.click(clic); await new Promise((r) => setTimeout(r, 900)); } catch (e) { console.log('clic impossible', nom, e.message); } }
     await page.screenshot({ path: `${sortie}/${theme}-${nom}.png` });
-    await page.addStyleTag({ content: '.y-barre{display:none!important}' });
-    await page.screenshot({ path: `${sortie}/${theme}-${nom}-long.png`, fullPage: true });
+    if (!clic) {
+      await page.addStyleTag({ content: '.y-barre{display:none!important}' });
+      await page.screenshot({ path: `${sortie}/${theme}-${nom}-long.png`, fullPage: true });
+    }
   }
   await page.close();
 }

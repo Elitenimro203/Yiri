@@ -35,6 +35,45 @@ const routes = {
     return [a(1, 1, 0, 'Module dbt'), a(2, 1, 1, 'Exercices SQL'), a(3, 1, 2, 'Pipeline Airflow'), a(4, 2, 0, 'Course 5 km'), a(5, 2, 2, 'Course 6 km'), a(6, 3, 1, 'Maquette O’Barber')];
   })(),
 };
+
+// Jours relatifs à aujourd'hui (UTC) pour des données crédibles.
+const ilYa = (k, h = '10:00:00') => { const x = new Date(); x.setUTCDate(x.getUTCDate() - k); return x.toISOString().slice(0, 10) + 'T' + h; };
+const obs = (id, axe, k, contenu) => ({ id_observation: id, id_utilisateur: 1, id_axe: axe, id_entree: null, contenu, date_creation: ilYa(k, '08:40:00') });
+routes['/observations'] = [
+  obs(1, 1, 0, 'Les jointures passent mieux quand je dessine les tables avant d’écrire.'),
+  obs(2, 2, 1, 'Courir le matin tôt, avant la chaleur, rend la sortie presque facile.'),
+  obs(3, 3, 2, 'Le client répond plus vite quand je propose deux options plutôt qu’une.'),
+  obs(4, 1, 5, 'Une heure concentrée vaut mieux que trois heures dispersées.'),
+  obs(5, 2, 9, 'Je saute la course quand je me couche après minuit.'),
+];
+const bil = (id, axe, k, comprehension, type_decision, remarque) => ({ id_bilan: id, id_programme: null, id_utilisateur: 1, id_axe: axe, semaine: null, score_snapshot: null, quoi_a_marche: null, quoi_n_a_pas_marche: null, ajustement_semaine_suivante: null, remarque, comprehension, decision: null, type_decision, date_creation: ilYa(k, '21:00:00') });
+routes['/bilans'] = [
+  bil(1, 1, 1, 'Je progresse quand je pratique sur un vrai jeu de données.', 'approfondir', 'Monter un petit pipeline de bout en bout.'),
+  bil(2, 2, 4, 'Trois sorties par semaine, c’est tenable si elles sont courtes.', 'continuer', null),
+  bil(3, 3, 8, 'Le premier client vient du réseau, pas des annonces.', 'modifier', 'Écrire à cinq personnes que je connais.'),
+];
+const saison = routes['/seasons/active'];
+routes['/seasons'] = [saison, { id_saison: 0, nom: 'Saison d’essai', intention: 'Trouver mon rythme', date_debut: '2026-09-01', date_fin: '2026-11-30', statut: 'termine' }];
+routes['/seasons/1'] = saison;
+routes['/revisites/a-revoir'] = { observation: routes['/observations'][3], nom_construction: 'Data engineering', confirmee_depuis: ilYa(12) };
+const cons = (id) => { const c = routes['/constructions'].find((x) => x.id_construction === id); return c ? { id_construction: id, nom: c.nom } : null; };
+const ev = (type, k, h, axe, title, content) => ({ type, date: ilYa(k, h), source_type: type, source_id: k * 10 + axe, title, content, season: { id_saison: 1, nom: saison.nom }, construction: cons(axe) });
+const evenements = [
+  ev('observation', 0, '08:40:00', 1, 'Observation', routes['/observations'][0].contenu),
+  ev('action', 0, '10:00:00', 1, 'Module dbt', null),
+  ev('action', 1, '07:10:00', 2, 'Course 5 km', null),
+  ev('reflection', 1, '21:00:00', 1, 'Réflexion', routes['/bilans'][0].comprehension),
+  ev('decision', 1, '21:05:00', 1, 'Approfondir', routes['/bilans'][0].remarque),
+  ev('observation', 2, '19:40:00', 3, 'Observation', routes['/observations'][2].contenu),
+  ev('action', 2, '15:00:00', 3, 'Maquette O’Barber', null),
+  ev('revisit', 6, '18:00:00', 2, 'Revisite', 'Toujours vrai.'),
+  ev('construction_created', 14, '09:00:00', 3, 'Freelance', 'Deux premiers clients'),
+  ev('season_started', 15, '08:00:00', 1, 'Saison des fondations', 'Poser les bases'),
+].map((e) => (e.type === 'season_started' ? { ...e, construction: null } : e));
+routes['/trajectory'] = { items: evenements, total: evenements.length, limit: 200, offset: 0 };
+const eng = (id, axe, description, type = 'recurrent') => ({ id_engagement: id, id_axe: axe, description, type, date_debut: '2026-12-01', date_fin: null, actif: true });
+const engagements = { 1: [eng(1, 1, 'Une heure de SQL chaque matin'), eng(2, 1, 'Finir le module Airflow', 'ponctuel')], 2: [eng(3, 2, 'Courir trois fois par semaine')], 3: [eng(4, 3, 'Écrire à deux prospects par semaine')] };
+
 http.createServer((req, res) => {
   const chemin = req.url.split('?')[0];
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -42,6 +81,8 @@ http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Methods', '*');
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   let corps = chemin === '/notifications' ? blocs() : chemin in routes ? routes[chemin] : [];
+  const m = chemin.match(/^\/axes\/(\d+)\/engagements$/);
+  if (m) corps = engagements[m[1]] ?? [];
   if (chemin.startsWith('/constructions/') ) corps = routes['/constructions'].find((c) => `/constructions/${c.id_construction}` === chemin) ?? null;
   res.writeHead(200, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify(corps));
