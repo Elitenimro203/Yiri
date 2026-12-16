@@ -88,6 +88,8 @@ jobs:
     needs: construire
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -154,3 +156,18 @@ jobs:
           name: yiri-captures
           path: captures
           retention-days: 14
+
+      # Copie des captures sur une branche à part (appli-android-captures),
+      # pour pouvoir les montrer sans télécharger d'archive.
+      - name: Publier les captures sur la branche appli-android-captures
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd captures
+          git init -q -b appli-android-captures
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Captures de l'appli Android (exécution ${{ github.run_number }})"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" appli-android-captures
