@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import Column, Integer, String, DateTime
+from sqlalchemy import Column, Integer, String, DateTime, Text
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
@@ -16,6 +16,9 @@ class Utilisateur(Base):
     # Connexion Google : identifiant stable du compte Google (« sub »). NULL pour
     # un compte créé avec mot de passe et jamais relié à Google.
     google_sub = Column(String(64), unique=True, nullable=True, index=True)
+    # Ambiances musicales (JSON : [{"nom", "lien"}]) : choisies d'un geste
+    # pendant un bloc, gardées ici pour survivre à une réinstallation.
+    ambiances = Column(Text, nullable=True)
     date_creation = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
     programmes = relationship("Programme", back_populates="utilisateur", cascade="all, delete-orphan")

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ouvrirMusique } from '../natif/alarmes';
+import { Ambiance, listerAmbiances } from '../api/ambiances';
 import { Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import { activerNotifications, ActivationResultat } from '../api/push';
@@ -101,6 +102,8 @@ export default function RappelsPage() {
   const [valableDu, setValableDu] = useState('');
   const [valableAu, setValableAu] = useState('');
   const [musique, setMusique] = useState('');
+  const [ambiances, setAmbiances] = useState<Ambiance[]>([]);
+  useEffect(() => { listerAmbiances().then(setAmbiances).catch(() => {}); }, []);
   const [envoi, setEnvoi] = useState(false);
 
   async function charger() {
@@ -409,7 +412,7 @@ export default function RappelsPage() {
               detail={rappelFiche.notifier ? 'Une notification, rien de plus' : 'Il reste visible dans ta journée'}
             />
             {rappelFiche.musique && (
-              <button type="button" className="y-btn y-btn-secondaire" onClick={() => void ouvrirMusique(rappelFiche.musique!)}>▶ Lancer la musique du bloc</button>
+              <button type="button" className="y-btn y-btn-secondaire" onClick={() => void ouvrirMusique(rappelFiche.musique!)}>▶ Lancer l’ambiance du bloc</button>
             )}
             {estAujourdhui && blocsVus.some((e) => e.rappel.id_notification === rappelFiche.id_notification && enCours(e)) && (
               <Link to="/concentration" className="y-btn y-btn-principal y-fiche-concentrer">Me concentrer sur ce bloc</Link>
@@ -477,11 +480,17 @@ export default function RappelsPage() {
               </p>
             </div>
             <label className="y-label y-refl-champ">
-              Musique du bloc (facultatif)
+              Ambiance proposée pour ce bloc (facultatif)
+              {ambiances.some((a) => a.lien) && (
+                <select className="y-champ" value={ambiances.some((a) => a.lien && a.lien === musique) ? musique : ''} onChange={(e) => setMusique(e.target.value)}>
+                  <option value="">Aucune, ou un autre lien ci-dessous</option>
+                  {ambiances.filter((a) => a.lien).map((a) => <option key={a.nom} value={a.lien}>{a.nom}</option>)}
+                </select>
+              )}
               <input className="y-champ" type="url" inputMode="url" placeholder="Lien d’une playlist Boomplay, YouTube…" value={musique} onChange={(e) => setMusique(e.target.value)} maxLength={500} aria-describedby="aide-musique" />
             </label>
             <p id="aide-musique" className={`y-caption ${musiqueInvalide ? 'y-erreur' : 'y-muted'}`}>
-              {musiqueInvalide ? 'Colle un lien qui commence par https://' : 'Dans Boomplay : ta playlist → Partager → Copier le lien. Au début du bloc, un geste la lance.'}
+              {musiqueInvalide ? 'Colle un lien qui commence par https://' : 'Elle apparaît dans la notification de début. Tu peux toujours en choisir une autre avec « ▶ Musique ».'}
             </p>
             <Interrupteur actif={notifier} onChange={() => setNotifier((v) => !v)} titre={notifier ? 'Me faire signe au début' : 'Bloc silencieux'} detail={notifier ? 'Une notification à l’heure du début' : 'Visible dans ta journée, sans notification'} />
             <button type="button" className="y-btn y-btn-principal" onClick={enregistrer} disabled={envoi || !formulaireValide}>

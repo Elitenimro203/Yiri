@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Rappel } from '../../api/notifications';
 import type { Construction } from '../../api/constructions';
 import { blocsDuJour, libelleDuree, progression, situer } from '../../lib/taJournee';
-import { ouvrirMusique } from '../../natif/alarmes';
+import FeuilleAmbiances from './FeuilleAmbiances';
 
 // « Ta journée » sur Aujourd'hui : ce qui se passe maintenant, le temps qui
 // reste, et ce qui vient ensuite. L'anneau mesure le temps, jamais une
@@ -36,6 +36,8 @@ export default function TaJournee({ rappels, constructions, variante = 'carte' }
     const t = window.setInterval(() => setMaintenant(new Date()), 30_000);
     return () => window.clearInterval(t);
   }, []);
+  const [musique, setMusique] = useState(false);
+  const fermerMusique = useCallback(() => setMusique(false), []);
 
   const blocs = blocsDuJour(rappels, maintenant);
   if (blocs.length === 0) {
@@ -92,11 +94,12 @@ export default function TaJournee({ rappels, constructions, variante = 'carte' }
         <span className="y-maintenant-lien">Ta journée →</span>
       </span>
       </Link>
-      {courant?.musique && (
-        <button type="button" className="y-maintenant-concentrer y-maintenant-musique" onClick={() => void ouvrirMusique(courant.musique!)}>
-          ▶ Lancer la musique du bloc
+      {courant && (
+        <button type="button" className="y-maintenant-concentrer y-maintenant-musique" onClick={() => setMusique(true)}>
+          ▶ Musique
         </button>
       )}
+      {musique && <FeuilleAmbiances onFermer={fermerMusique} proposee={courant?.musique} />}
       {courant && prog && <Link to="/concentration" className="y-maintenant-concentrer">Me concentrer sur ce bloc</Link>}
     </div>
   );

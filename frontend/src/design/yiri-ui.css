@@ -813,3 +813,11 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 /* Correctif : le texte du bouton « Me concentrer » était bleu sur bleu */
 .yiri button.y-maintenant-musique { width: 100%; border: none; font-family: inherit; cursor: pointer; margin-bottom: 8px; }
 .yiri a.y-fiche-concentrer { color: var(--y-on-accent); min-height: 56px; border-radius: 999px; box-shadow: 0 14px 30px color-mix(in srgb, var(--y-accent) 30%, transparent); }
+
+/* Musique : ambiances choisies d'un geste */
+.yiri .y-ambiances { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.yiri button.y-ambiance { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--y-line); background: var(--y-bg); color: var(--y-ink); font: inherit; text-align: left; cursor: pointer; }
+.yiri .y-ambiance-nom { font-size: 16px; font-weight: 600; }
+.yiri button.y-ambiance-vide { border-style: dashed; }
+.yiri .y-ambiance-edition { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--y-line); }
+.yiri button.y-lien-discret { align-self: flex-start; border: none; background: none; color: var(--y-ink-muted); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 0; }

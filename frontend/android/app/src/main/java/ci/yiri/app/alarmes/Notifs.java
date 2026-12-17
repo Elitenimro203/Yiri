@@ -136,7 +136,7 @@ final class Notifs {
 
     private static void ajouterMusique(Context c, Notification.Builder b, Evenement e) {
         if (!lienValide(e.musique)) return;
-        b.addAction(new Notification.Action.Builder(null, "▶ Lancer la musique", ouvrirMusique(c, e.musique)).build());
+        b.addAction(new Notification.Action.Builder(null, "▶ Ambiance du bloc", ouvrirMusique(c, e.musique)).build());
     }
 
     private static PendingIntent ouvrirYiri(Context c) {

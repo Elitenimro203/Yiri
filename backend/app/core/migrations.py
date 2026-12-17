@@ -443,3 +443,15 @@ def ajouter_musique_sur_notifications(engine: Engine) -> None:
         return
     with engine.begin() as connexion:
         connexion.execute(text("ALTER TABLE notifications ADD COLUMN musique VARCHAR(500)"))
+
+
+def ajouter_ambiances_sur_utilisateurs(engine: Engine) -> None:
+    """
+    Ambiances musicales : colonne texte facultative `ambiances` (JSON) sur
+    `utilisateurs`. Idempotent, sûr à chaque démarrage.
+    """
+    inspecteur = inspect(engine)
+    if "ambiances" in {c["name"] for c in inspecteur.get_columns("utilisateurs")}:
+        return
+    with engine.begin() as connexion:
+        connexion.execute(text("ALTER TABLE utilisateurs ADD COLUMN ambiances TEXT"))

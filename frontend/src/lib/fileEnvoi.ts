@@ -38,6 +38,7 @@ export function peutAttendre(path: string): boolean {
   const p = path.split('?')[0];
   if (p.startsWith('/auth') || p.startsWith('/push')) return false;
   if (/^\/(observations|actions|retours|bilans|notifications|revisites|sessions)(\/|$)/.test(p)) return true;
+  if (p === '/ambiances') return true;
   if (/^\/programmes\/\d+\/bilans(\/|$)/.test(p)) return true;
   if (/^\/axes\/\d+\/suivi\//.test(p)) return true;
   return false;
