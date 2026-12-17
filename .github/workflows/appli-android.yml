@@ -163,6 +163,14 @@ jobs:
             adb shell cmd statusbar expand-notifications
             sleep 3
             adb exec-out screencap -p > captures/6-volet-fin-de-bloc.png
+            adb shell cmd statusbar collapse
+            sleep 1
+            adb shell "am broadcast -n ci.yiri.app/.alarmes.EssaiDepuisOrdinateur -a ci.yiri.app.ESSAI_DEBUG --es titre 'Réveil' --ei minutes 15 --es ensuite '04:45 · Méditation' --ez reveil true --es musique 'https://www.boomplay.com/'"
+            sleep 3
+            adb exec-out screencap -p > captures/7-reveil.png
+            adb shell cmd statusbar expand-notifications
+            sleep 3
+            adb exec-out screencap -p > captures/8-volet-reveil.png
             adb shell dumpsys notification --noredact | grep -A3 "ci.yiri.app" > captures/notifications.txt || true
             adb shell dumpsys alarm | grep -B2 -A6 "ci.yiri.app" > captures/alarmes.txt || true
             adb logcat -d -t 400 | grep -i -E "yiri|AndroidRuntime" > captures/journal.txt || true

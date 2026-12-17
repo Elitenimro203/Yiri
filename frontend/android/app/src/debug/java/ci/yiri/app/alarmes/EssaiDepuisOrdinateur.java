@@ -13,6 +13,17 @@ public class EssaiDepuisOrdinateur extends BroadcastReceiver {
             Planificateur.essai(context);
             return;
         }
+        if (intent.getBooleanExtra("reveil", false)) {
+            // Essai du réveil du matin : sonnerie qui insiste, avec la musique du bloc.
+            long t = System.currentTimeMillis();
+            long fin = t + intent.getIntExtra("minutes", 15) * 60 * 1000L;
+            String musique = intent.getStringExtra("musique");
+            Evenement e = new Evenement("essai-reveil-" + t, titre, t, fin, true,
+                Notifs.heure(t), Notifs.heure(fin), intent.getStringExtra("ensuite") == null ? "" : intent.getStringExtra("ensuite"),
+                true, musique == null ? "" : musique);
+            Notifs.afficherReveil(context, e);
+            return;
+        }
         Planificateur.essai(context, titre,
             intent.getIntExtra("minutes", 2),
             intent.getIntExtra("deja", 0),
