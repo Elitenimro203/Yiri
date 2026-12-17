@@ -21,6 +21,7 @@ interface YiriAlarmesPlugin {
   demanderNotifications(): Promise<EtatAlarmes>;
   ouvrirReglageBatterie(): Promise<void>;
   ouvrirReglagesNotifications(): Promise<void>;
+  ouvrirLien(o: { url: string }): Promise<void>;
 }
 
 export const estAppliAndroid = (): boolean => Capacitor.isNativePlatform();
@@ -40,4 +41,17 @@ export async function programmerSurLeTelephone(rappels: Rappel[]): Promise<void>
 export async function annulerSurLeTelephone(): Promise<void> {
   if (!estAppliAndroid()) return;
   await YiriAlarmes.annuler().catch(() => {});
+}
+
+/**
+ * Ouvre la musique d'un bloc. Dans l'appli, Android choisit l'appli qui prend
+ * le lien (Boomplay, YouTube, Spotify…) ; sur le web, un nouvel onglet.
+ */
+export async function ouvrirMusique(url: string): Promise<void> {
+  if (!/^https?:\/\//.test(url)) return;
+  if (estAppliAndroid()) {
+    await YiriAlarmes.ouvrirLien({ url }).catch(() => { window.open(url, '_blank', 'noopener'); });
+  } else {
+    window.open(url, '_blank', 'noopener');
+  }
 }

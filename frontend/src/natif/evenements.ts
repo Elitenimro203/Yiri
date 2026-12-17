@@ -13,7 +13,12 @@ export interface EvenementBloc {
   heureDebut: string;
   heureFin: string;
   ensuite: string; // « 15:45 · Bloc création », ou vide
+  reveil: boolean; // premier bloc du matin qui fait signe : sonne comme un réveil
+  musique: string; // lien à ouvrir d'un geste, ou vide
 }
+
+/** Avant 10 h, le premier bloc qui fait signe sonne comme un réveil. */
+const HEURE_LIMITE_REVEIL = '10:00';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const jourCivil = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -32,6 +37,8 @@ export function evenementsAVenir(rappels: Rappel[], maintenant: Date, jours = 14
     // k = -1 : la veille, pour un bloc du soir qui passe minuit.
     const jour = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + k);
     const blocs = blocsDuJour(rappels, jour);
+    const premier = blocs.find((b) => b.notifier);
+    const idReveil = premier && premier.heure < HEURE_LIMITE_REVEIL ? premier.id : null;
     blocs.forEach((b, i) => {
       const finH = finDe(blocs, i);
       const debut = instant(jour, b.heure);
@@ -51,6 +58,8 @@ export function evenementsAVenir(rappels: Rappel[], maintenant: Date, jours = 14
         heureDebut: b.heure,
         heureFin: finH ?? '',
         ensuite: suivant ? `${suivant.heure} · ${suivant.libelle}` : '',
+        reveil: b.id === idReveil,
+        musique: b.musique ?? '',
       });
     });
   }

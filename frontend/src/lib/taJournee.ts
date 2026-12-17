@@ -13,6 +13,7 @@ export interface Bloc {
   libelle: string;
   idConstruction: number | null;
   notifier: boolean;
+  musique: string | null;
 }
 
 const iso = (d: Date) => ((d.getDay() + 6) % 7) + 1; // 1 = lundi … 7 = dimanche
@@ -54,6 +55,7 @@ export function blocsDuJour(rappels: Rappel[], date: Date): Bloc[] {
         libelle: r.libelle,
         idConstruction: r.id_axe,
         notifier: r.notifier !== false,
+        musique: r.musique || null,
       };
     });
 }

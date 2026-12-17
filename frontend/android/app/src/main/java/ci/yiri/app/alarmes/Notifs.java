@@ -20,19 +20,29 @@ import ci.yiri.app.MainActivity;
 import ci.yiri.app.R;
 
 /**
- * Les signes de Yiri sur le téléphone. Trois canaux, que la personne peut
- * régler dans Android : début d'un bloc (son doux), fin d'un bloc (carillon
- * doux) et bloc en cours (silencieux, c'est la bulle qui compte à rebours).
+ * Les signes de Yiri sur le téléphone. Cinq canaux, que la personne peut
+ * régler dans Android : réveil (son d'alarme qui insiste, passe le mode
+ * Ne pas déranger comme un réveil), début d'un bloc (son doux), « encore
+ * 5 min » (petit signe), fin d'un bloc (carillon) et bloc en cours
+ * (silencieux, c'est la bulle qui compte à rebours).
  */
 final class Notifs {
     enum Son { AUCUN, DEBUT, FIN }
 
+    static final String CANAL_REVEIL = "bloc_reveil_v1";
     static final String CANAL_DEBUT = "bloc_debut_v1";
+    static final String CANAL_BIENTOT = "bloc_bientot_v1";
     static final String CANAL_FIN = "bloc_fin_v1";
     static final String CANAL_CALME = "bloc_calme_v1";
 
+    static final String ACTION_ARRET_REVEIL = "ci.yiri.app.ARRET_REVEIL";
+
     private static final int ID_EN_COURS = 4201;
     private static final int ID_SIGNE = 4202;
+    private static final int ID_REVEIL = 4203;
+    private static final int ID_BIENTOT = 4204;
+    /** Le réveil sonne au plus 10 minutes s'il n'est pas arrêté. */
+    private static final long REVEIL_MAX_MS = 10 * 60 * 1000L;
 
     private Notifs() {}
 
@@ -69,6 +79,29 @@ final class Notifs {
         calme.setShowBadge(false);
         calme.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
 
+        // Le réveil passe par le volume « Alarme » : il sonne comme le réveil
+        // du téléphone, y compris en mode Ne pas déranger (si les alarmes y
+        // sont autorisées, ce qui est le réglage d'Android par défaut).
+        AudioAttributes alarme = new AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build();
+        NotificationChannel reveil = new NotificationChannel(CANAL_REVEIL, "Réveil (premier bloc du matin)", NotificationManager.IMPORTANCE_HIGH);
+        reveil.setDescription("Sonne comme un réveil au premier bloc de la journée, jusqu'à ce que tu l'arrêtes.");
+        reveil.setSound(son(c, R.raw.yiri_reveil), alarme);
+        reveil.enableVibration(true);
+        reveil.setVibrationPattern(new long[] {0, 400, 300, 400, 300, 400});
+        reveil.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+
+        NotificationChannel bientot = new NotificationChannel(CANAL_BIENTOT, "Encore 5 minutes", NotificationManager.IMPORTANCE_DEFAULT);
+        bientot.setDescription("Un petit signe 5 minutes avant la fin d'un bloc d'au moins 20 minutes.");
+        bientot.setSound(son(c, R.raw.yiri_bientot), attributs);
+        bientot.enableVibration(true);
+        bientot.setVibrationPattern(new long[] {0, 30});
+        bientot.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+
+        nm.createNotificationChannel(reveil);
+        nm.createNotificationChannel(bientot);
         nm.createNotificationChannel(debut);
         nm.createNotificationChannel(fin);
         nm.createNotificationChannel(calme);
@@ -89,6 +122,21 @@ final class Notifs {
             .setContentIntent(ouvrirYiri(c))
             .setShowWhen(false);
         return b;
+    }
+
+    static boolean lienValide(String url) {
+        return url != null && (url.startsWith("https://") || url.startsWith("http://"));
+    }
+
+    /** Ouvre la musique du bloc dans l'appli qui prend le lien (Boomplay, YouTube…). */
+    private static PendingIntent ouvrirMusique(Context c, String url) {
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return PendingIntent.getActivity(c, 7, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static void ajouterMusique(Context c, Notification.Builder b, Evenement e) {
+        if (!lienValide(e.musique)) return;
+        b.addAction(new Notification.Action.Builder(null, "▶ Lancer la musique", ouvrirMusique(c, e.musique)).build());
     }
 
     private static PendingIntent ouvrirYiri(Context c) {
@@ -137,10 +185,50 @@ final class Notifs {
             .setCustomBigContentView(grand);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) b.setTimeoutAfter(reste + 60_000L);
         if (son == Son.AUCUN && Build.VERSION.SDK_INT < Build.VERSION_CODES.O) b.setSound(null);
+        ajouterMusique(c, b, e);
 
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (son != Son.AUCUN) nm.cancel(ID_SIGNE);
         nm.notify(ID_EN_COURS, b.build());
+    }
+
+    /**
+     * Premier bloc du matin : un son d'alarme qui insiste (comme un réveil)
+     * jusqu'à ce que tu touches « Je suis debout » ou balaies la notification,
+     * 10 minutes au plus.
+     */
+    static void afficherReveil(Context c, Evenement e) {
+        Intent arret = new Intent(c, ReveilBloc.class).setAction(ACTION_ARRET_REVEIL);
+        PendingIntent piArret = PendingIntent.getBroadcast(c, 9, arret, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        String texte = e.aUneFin() ? e.heureDebut + " → " + e.heureFin : "C'est l'heure.";
+        Notification.Builder b = builder(c, CANAL_REVEIL)
+            .setContentTitle(e.heureDebut + " · " + e.titre)
+            .setContentText(texte)
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setAutoCancel(true)
+            .setDeleteIntent(piArret)
+            .addAction(new Notification.Action.Builder(null, "Je suis debout", piArret).build());
+        ajouterMusique(c, b, e);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) b.setTimeoutAfter(REVEIL_MAX_MS);
+        Notification n = b.build();
+        n.flags |= Notification.FLAG_INSISTENT;
+        c.getSystemService(NotificationManager.class).notify(ID_REVEIL, n);
+    }
+
+    static void arreterReveil(Context c) {
+        c.getSystemService(NotificationManager.class).cancel(ID_REVEIL);
+    }
+
+    /** Cinq minutes avant la fin d'un bloc : un petit signe pour conclure sans couper net. */
+    static void afficherBientot(Context c, Evenement e) {
+        String texte = !e.ensuite.isEmpty() ? "Ensuite " + e.ensuite : "Prends le temps de conclure.";
+        Notification.Builder b = builder(c, CANAL_BIENTOT)
+            .setContentTitle("Encore 5 min · " + e.titre)
+            .setContentText(texte)
+            .setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_REMINDER);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) b.setTimeoutAfter(5 * 60 * 1000L);
+        c.getSystemService(NotificationManager.class).notify(ID_BIENTOT, b.build());
     }
 
     static void retirerEnCours(Context c) {
@@ -154,6 +242,7 @@ final class Notifs {
             .setContentText("C'est l'heure. Rien d'autre.")
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_REMINDER);
+        ajouterMusique(c, b, e);
         c.getSystemService(NotificationManager.class).notify(ID_SIGNE, b.build());
     }
 
@@ -167,6 +256,8 @@ final class Notifs {
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_REMINDER);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) b.setTimeoutAfter(30 * 60 * 1000L);
-        c.getSystemService(NotificationManager.class).notify(ID_SIGNE, b.build());
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        nm.cancel(ID_BIENTOT);
+        nm.notify(ID_SIGNE, b.build());
     }
 }

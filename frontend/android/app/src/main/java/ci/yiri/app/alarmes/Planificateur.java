@@ -28,6 +28,7 @@ public final class Planificateur {
     static final String ACTION_REVEIL = "ci.yiri.app.REVEIL_BLOC";
     private static final int REQ_EVENEMENT = 1;
     private static final int REQ_MISE_A_JOUR = 2;
+    private static final int REQ_REVEIL = 3;
 
     /** Au-delà, on ne fait plus sonner un signe manqué (téléphone éteint, etc.). */
     private static final long RATTRAPAGE_MAX_MS = 10 * 60 * 1000L;
@@ -84,6 +85,8 @@ public final class Planificateur {
         AlarmManager am = c.getSystemService(AlarmManager.class);
         am.cancel(intention(c, REQ_EVENEMENT));
         am.cancel(intention(c, REQ_MISE_A_JOUR));
+        am.cancel(intention(c, REQ_REVEIL));
+        Notifs.arreterReveil(c);
         Notifs.retirerEnCours(c);
     }
 
@@ -118,22 +121,29 @@ public final class Planificateur {
 
         Evenement debut = null;
         Evenement fin = null;
+        Evenement bientot = null;
         for (Evenement e : lire(c)) {
             if (e.debut > depuis && e.debut <= jusqua && (debut == null || e.debut > debut.debut)) debut = e;
             if (e.aUneFin() && e.fin > depuis && e.fin <= jusqua && (fin == null || e.fin > fin.fin)) fin = e;
+            long b = e.bientotFini();
+            if (e.sonne && b > depuis && b <= jusqua) bientot = e;
         }
         p.edit().putLong(CLE_DERNIER_PASSAGE, jusqua).apply();
+
+        if (bientot != null && debut == null && fin == null) Notifs.afficherBientot(c, bientot);
+        // Le réveil sonne en plus de la bulle : un son d'alarme qui insiste.
+        if (debut != null && debut.sonne && debut.reveil) Notifs.afficherReveil(c, debut);
 
         if (debut != null) {
             if (debut.aUneFin()) {
                 // Un bloc qui commence quand un autre finit : un seul son, celui de la fin.
-                Notifs.Son son = !debut.sonne ? Notifs.Son.AUCUN : (fin != null && fin.sonne ? Notifs.Son.FIN : Notifs.Son.DEBUT);
+                Notifs.Son son = !debut.sonne || debut.reveil ? Notifs.Son.AUCUN : (fin != null && fin.sonne ? Notifs.Son.FIN : Notifs.Son.DEBUT);
                 Notifs.afficherEnCours(c, debut, son, fin != null ? fin.titre : "");
                 p.edit().putString(CLE_AFFICHE, debut.cle).apply();
             } else {
                 Notifs.retirerEnCours(c);
                 p.edit().remove(CLE_AFFICHE).apply();
-                if (debut.sonne) Notifs.afficherDebutSimple(c, debut);
+                if (debut.sonne && !debut.reveil) Notifs.afficherDebutSimple(c, debut);
             }
         } else if (fin != null) {
             Notifs.retirerEnCours(c);
@@ -155,6 +165,7 @@ public final class Planificateur {
             if (e.enCoursA(t) && (courant == null || e.debut > courant.debut)) courant = e;
             if (e.debut > t) prochain = Math.min(prochain, e.debut);
             if (e.aUneFin() && e.fin > t) prochain = Math.min(prochain, e.fin);
+            if (e.sonne && e.bientotFini() > t) prochain = Math.min(prochain, e.bientotFini());
         }
 
         String affiche = p.getString(CLE_AFFICHE, null);
@@ -177,6 +188,19 @@ public final class Planificateur {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, prochain, pi);
         }
 
+        // Le prochain réveil du matin passe par setAlarmClock : Android le traite
+        // comme le réveil du téléphone (jamais retardé, icône de réveil visible).
+        Evenement prochainReveil = null;
+        for (Evenement e : liste) {
+            if (e.reveil && e.sonne && e.debut > t && (prochainReveil == null || e.debut < prochainReveil.debut)) prochainReveil = e;
+        }
+        PendingIntent piReveil = intention(c, REQ_REVEIL);
+        if (prochainReveil != null) {
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(prochainReveil.debut, ouvrirYiri(c)), piReveil);
+        } else {
+            am.cancel(piReveil);
+        }
+
         PendingIntent maj = intention(c, REQ_MISE_A_JOUR);
         if (courant != null && t + MISE_A_JOUR_MS < courant.fin) {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t + MISE_A_JOUR_MS, maj);
@@ -187,6 +211,11 @@ public final class Planificateur {
 
     static boolean peutEtreExact(AlarmManager am) {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms();
+    }
+
+    private static PendingIntent ouvrirYiri(Context c) {
+        Intent i = new Intent(c, ci.yiri.app.MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(c, 11, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static PendingIntent intention(Context c, int code) {

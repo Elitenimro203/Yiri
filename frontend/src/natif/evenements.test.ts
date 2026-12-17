@@ -46,4 +46,22 @@ describe('evenementsAVenir', () => {
   it('un bloc silencieux ne sonne pas', () => {
     expect(evenementsAVenir([r(1, '20:00', '21:00', '2', { notifier: false })], maintenant, 1)[0].sonne).toBe(false);
   });
+
+  it('le premier bloc du matin qui fait signe sonne comme un réveil (4 h 30, 17 déc.)', () => {
+    const ev = evenementsAVenir([
+      r(1, '04:15', '04:30', '1,2,3,4,5,6,7', { notifier: false }),
+      r(2, '04:30', '04:45'),
+      r(3, '04:45', '05:15', '1,2,3,4,5,6,7', { musique: 'https://www.boomplay.com/playlists/1' }),
+    ], new Date(2026, 11, 17, 0, 0), 1);
+    expect(ev.filter((e) => e.cle.endsWith('2026-12-17')).map((e) => [e.cle, e.reveil, e.musique])).toEqual([
+      ['1@2026-12-17', false, ''],
+      ['2@2026-12-17', true, ''],
+      ['3@2026-12-17', false, 'https://www.boomplay.com/playlists/1'],
+    ]);
+  });
+
+  it('pas de réveil pour un premier bloc après 10 h', () => {
+    const ev = evenementsAVenir([r(1, '11:00', '12:00')], new Date(2026, 11, 17, 0, 0), 1);
+    expect(ev.every((e) => !e.reveil)).toBe(true);
+  });
 });

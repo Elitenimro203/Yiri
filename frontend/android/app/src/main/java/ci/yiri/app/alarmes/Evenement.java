@@ -17,8 +17,15 @@ final class Evenement {
     final String heureDebut;
     final String heureFin;
     final String ensuite; // « 15:45 · Bloc création », ou vide
+    final boolean reveil; // premier bloc du matin : sonne comme un réveil
+    final String musique; // lien à ouvrir d'un geste, ou vide
 
     Evenement(String cle, String titre, long debut, long fin, boolean sonne, String heureDebut, String heureFin, String ensuite) {
+        this(cle, titre, debut, fin, sonne, heureDebut, heureFin, ensuite, false, "");
+    }
+
+    Evenement(String cle, String titre, long debut, long fin, boolean sonne, String heureDebut, String heureFin, String ensuite,
+              boolean reveil, String musique) {
         this.cle = cle;
         this.titre = titre;
         this.debut = debut;
@@ -27,6 +34,13 @@ final class Evenement {
         this.heureDebut = heureDebut;
         this.heureFin = heureFin;
         this.ensuite = ensuite;
+        this.reveil = reveil;
+        this.musique = musique == null ? "" : musique;
+    }
+
+    /** « Encore 5 min » : seulement pour un bloc d'au moins 20 minutes. */
+    long bientotFini() {
+        return aUneFin() && fin - debut >= 20 * 60 * 1000L ? fin - 5 * 60 * 1000L : 0;
     }
 
     boolean aUneFin() {
@@ -47,6 +61,8 @@ final class Evenement {
         o.put("heureDebut", heureDebut);
         o.put("heureFin", heureFin);
         o.put("ensuite", ensuite);
+        o.put("reveil", reveil);
+        o.put("musique", musique);
         return o;
     }
 
@@ -59,7 +75,9 @@ final class Evenement {
             o.optBoolean("sonne", true),
             o.optString("heureDebut", ""),
             o.optString("heureFin", ""),
-            o.optString("ensuite", "")
+            o.optString("ensuite", ""),
+            o.optBoolean("reveil", false),
+            o.optString("musique", "")
         );
     }
 

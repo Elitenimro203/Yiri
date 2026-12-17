@@ -27,6 +27,9 @@ class Notification(Base):
     # janvier au 14 février). Sans elle, il vaut toujours. Bornes incluses.
     valable_du = Column(Date, nullable=True)
     valable_au = Column(Date, nullable=True)
+    # Musique du bloc, facultative : un lien (playlist Boomplay, YouTube…)
+    # que le téléphone propose d'ouvrir d'un geste au début du bloc.
+    musique = Column(String(500), nullable=True)
 
     utilisateur = relationship("Utilisateur", back_populates="notifications")
     axe = relationship("Axe", back_populates="notifications")

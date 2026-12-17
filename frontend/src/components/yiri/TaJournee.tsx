@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { Rappel } from '../../api/notifications';
 import type { Construction } from '../../api/constructions';
 import { blocsDuJour, libelleDuree, progression, situer } from '../../lib/taJournee';
+import { ouvrirMusique } from '../../natif/alarmes';
 
 // « Ta journée » sur Aujourd'hui : ce qui se passe maintenant, le temps qui
 // reste, et ce qui vient ensuite. L'anneau mesure le temps, jamais une
@@ -91,6 +92,11 @@ export default function TaJournee({ rappels, constructions, variante = 'carte' }
         <span className="y-maintenant-lien">Ta journée →</span>
       </span>
       </Link>
+      {courant?.musique && (
+        <button type="button" className="y-maintenant-concentrer y-maintenant-musique" onClick={() => void ouvrirMusique(courant.musique!)}>
+          ▶ Lancer la musique du bloc
+        </button>
+      )}
       {courant && prog && <Link to="/concentration" className="y-maintenant-concentrer">Me concentrer sur ce bloc</Link>}
     </div>
   );

@@ -429,3 +429,17 @@ def ajouter_periode_sur_notifications(engine: Engine) -> None:
         for nom in ("valable_du", "valable_au"):
             if nom not in colonnes:
                 connexion.execute(text(f"ALTER TABLE notifications ADD COLUMN {nom} DATE"))
+
+
+def ajouter_musique_sur_notifications(engine: Engine) -> None:
+    """
+    Musique par bloc : lien facultatif (playlist Boomplay, YouTube, Spotify…)
+    ouvert d'un geste au début du bloc. Idempotent, sûr à chaque démarrage.
+    """
+    inspecteur = inspect(engine)
+    if "notifications" not in inspecteur.get_table_names():
+        return
+    if "musique" in {c["name"] for c in inspecteur.get_columns("notifications")}:
+        return
+    with engine.begin() as connexion:
+        connexion.execute(text("ALTER TABLE notifications ADD COLUMN musique VARCHAR(500)"))

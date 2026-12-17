@@ -9,6 +9,7 @@ from app.core.migrations import (
     ajouter_heure_fin_sur_notifications,
     ajouter_dernier_envoi_sur_notifications,
     ajouter_periode_sur_notifications,
+    ajouter_musique_sur_notifications,
     ajouter_id_engagement_sur_entrees_suivi,
     faire_evoluer_bilans_vers_reflexion,
     faire_evoluer_programme_vers_saison,
@@ -48,6 +49,7 @@ def on_startup():
     ajouter_heure_fin_sur_notifications(engine)
     ajouter_dernier_envoi_sur_notifications(engine)
     ajouter_periode_sur_notifications(engine)
+    ajouter_musique_sur_notifications(engine)
     # Mission 4 : fait évoluer `bilans` vers le modèle Réflexion (colonnes
     # nullables ajoutées + contraintes NOT NULL historiques assouplies).
     faire_evoluer_bilans_vers_reflexion(engine)

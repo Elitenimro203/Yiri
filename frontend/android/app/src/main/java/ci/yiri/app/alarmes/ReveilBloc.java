@@ -8,6 +8,10 @@ import android.content.Intent;
 public class ReveilBloc extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
+        if (Notifs.ACTION_ARRET_REVEIL.equals(intent.getAction())) {
+            Notifs.arreterReveil(context);
+            return;
+        }
         Planificateur.reveil(context);
     }
 }

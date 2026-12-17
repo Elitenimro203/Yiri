@@ -624,6 +624,7 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 
 /* Carte Maintenant : l'entrée du mode concentration */
 .yiri a.y-maintenant-concentrer { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; background: color-mix(in srgb, var(--y-on-accent) 16%, transparent); color: var(--y-on-accent); font-size: 15px; font-weight: 600; text-decoration: none; }
+.yiri button.y-maintenant-musique { width: 100%; border: none; font-family: inherit; cursor: pointer; margin-bottom: 8px; }
 .yiri a.y-fiche-concentrer { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 
 /* Fiche Construction : tuiles cliquables, ce qu'elle t'a appris */
@@ -810,4 +811,5 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .yiri .y-fiche-jours li { width: 40px; height: 40px; }
 .yiri .y-fiche-titre { font-size: 34px; font-weight: 300; }
 /* Correctif : le texte du bouton « Me concentrer » était bleu sur bleu */
+.yiri button.y-maintenant-musique { width: 100%; border: none; font-family: inherit; cursor: pointer; margin-bottom: 8px; }
 .yiri a.y-fiche-concentrer { color: var(--y-on-accent); min-height: 56px; border-radius: 999px; box-shadow: 0 14px 30px color-mix(in srgb, var(--y-accent) 30%, transparent); }

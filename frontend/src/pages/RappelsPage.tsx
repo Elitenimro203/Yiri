@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ouvrirMusique } from '../natif/alarmes';
 import { Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import { activerNotifications, ActivationResultat } from '../api/push';
@@ -99,6 +100,7 @@ export default function RappelsPage() {
   const [notifier, setNotifier] = useState(true);
   const [valableDu, setValableDu] = useState('');
   const [valableAu, setValableAu] = useState('');
+  const [musique, setMusique] = useState('');
   const [envoi, setEnvoi] = useState(false);
 
   async function charger() {
@@ -157,6 +159,7 @@ export default function RappelsPage() {
     setNotifier(r ? r.notifier : true);
     setValableDu(r?.valable_du?.slice(0, 10) ?? '');
     setValableAu(r?.valable_au?.slice(0, 10) ?? '');
+    setMusique(r?.musique ?? '');
     setJoursChoisis(jours);
   }
   function ouvrirNouveau() { remplir(null, new Set([jourVu])); setFiche(null); setFormulaire({ mode: 'nouveau' }); }
@@ -170,7 +173,8 @@ export default function RappelsPage() {
 
   const finInvalide = heureFin !== '' && heureFin <= heure;
   const periodeInvalide = valableDu !== '' && valableAu !== '' && valableAu < valableDu;
-  const formulaireValide = libelle.trim().length > 0 && joursChoisis.size > 0 && !finInvalide && !periodeInvalide;
+  const musiqueInvalide = musique.trim() !== '' && !/^https?:\/\//.test(musique.trim());
+  const formulaireValide = libelle.trim().length > 0 && joursChoisis.size > 0 && !finInvalide && !periodeInvalide && !musiqueInvalide;
 
   async function enregistrer() {
     if (!formulaire || !formulaireValide) return;
@@ -185,6 +189,7 @@ export default function RappelsPage() {
       id_axe: constructionId ? parseInt(constructionId, 10) : null,
       valable_du: valableDu || null,
       valable_au: valableAu || null,
+      musique: musique.trim() || null,
     };
     try {
       if (formulaire.mode === 'modifier' && formulaire.id != null) await modifierRappel(formulaire.id, corps);
@@ -403,6 +408,9 @@ export default function RappelsPage() {
               titre={rappelFiche.notifier ? `Yiri te fait signe à ${rappelFiche.heure.slice(0, 5)}` : 'Bloc silencieux'}
               detail={rappelFiche.notifier ? 'Une notification, rien de plus' : 'Il reste visible dans ta journée'}
             />
+            {rappelFiche.musique && (
+              <button type="button" className="y-btn y-btn-secondaire" onClick={() => void ouvrirMusique(rappelFiche.musique!)}>▶ Lancer la musique du bloc</button>
+            )}
             {estAujourdhui && blocsVus.some((e) => e.rappel.id_notification === rappelFiche.id_notification && enCours(e)) && (
               <Link to="/concentration" className="y-btn y-btn-principal y-fiche-concentrer">Me concentrer sur ce bloc</Link>
             )}
@@ -468,6 +476,13 @@ export default function RappelsPage() {
                 {periodeInvalide ? 'La fin de la période doit venir après son début.' : 'Pour un bloc qui ne vaut que pendant une phase de ta Saison. Sans dates, il vaut toujours.'}
               </p>
             </div>
+            <label className="y-label y-refl-champ">
+              Musique du bloc (facultatif)
+              <input className="y-champ" type="url" inputMode="url" placeholder="Lien d’une playlist Boomplay, YouTube…" value={musique} onChange={(e) => setMusique(e.target.value)} maxLength={500} aria-describedby="aide-musique" />
+            </label>
+            <p id="aide-musique" className={`y-caption ${musiqueInvalide ? 'y-erreur' : 'y-muted'}`}>
+              {musiqueInvalide ? 'Colle un lien qui commence par https://' : 'Dans Boomplay : ta playlist → Partager → Copier le lien. Au début du bloc, un geste la lance.'}
+            </p>
             <Interrupteur actif={notifier} onChange={() => setNotifier((v) => !v)} titre={notifier ? 'Me faire signe au début' : 'Bloc silencieux'} detail={notifier ? 'Une notification à l’heure du début' : 'Visible dans ta journée, sans notification'} />
             <button type="button" className="y-btn y-btn-principal" onClick={enregistrer} disabled={envoi || !formulaireValide}>
               {envoi ? 'Enregistrement…' : formulaire.mode === 'modifier' ? 'Enregistrer' : 'Ajouter le bloc'}

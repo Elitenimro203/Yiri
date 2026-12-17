@@ -102,6 +102,23 @@ public class YiriAlarmesPlugin extends Plugin {
         call.resolve();
     }
 
+    /** Ouvre un lien web dans l'appli qui le prend en charge (Boomplay, YouTube, Spotify…). */
+    @PluginMethod
+    public void ouvrirLien(PluginCall call) {
+        String url = call.getString("url", "");
+        if (!Notifs.lienValide(url)) {
+            call.reject("Lien invalide");
+            return;
+        }
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Aucune appli pour ouvrir ce lien");
+        }
+    }
+
     private JSObject lireEtat() {
         Context c = getContext();
         NotificationManager nm = c.getSystemService(NotificationManager.class);

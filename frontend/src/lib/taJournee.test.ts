@@ -27,7 +27,9 @@ describe('Ta journée', () => {
     expect(situer(blocs, lundi(9))).toMatchObject({ courant: { libelle: 'Parcours Data' }, suivant: { id: 4 } });
     expect(situer(blocs, lundi(4))).toMatchObject({ courant: null, suivant: { id: 3 } });
     expect(situer(blocs, lundi(8, 30)).courant?.libelle).toBe('Parcours Data');
-    expect(situer(blocs, lundi(23))).toMatchObject({ courant: { id: 4 }, suivant: null });
+    // Le bloc de 17:30 est en pause : le bloc de 14:00 s'arrête à 17:30, pas à minuit.
+    expect(situer(blocs, lundi(16))).toMatchObject({ courant: { id: 4 }, suivant: null });
+    expect(situer(blocs, lundi(23))).toMatchObject({ courant: null, suivant: null });
   });
 });
 

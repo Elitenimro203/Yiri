@@ -13,6 +13,8 @@ export interface Rappel {
   // Période facultative (AAAA-MM-JJ, bornes incluses) : un bloc qui ne vaut que pour une phase.
   valable_du?: string | null;
   valable_au?: string | null;
+  // Musique du bloc, facultative : un lien (playlist Boomplay, YouTube…).
+  musique?: string | null;
 }
 
 export interface RappelCreate {
@@ -24,6 +26,7 @@ export interface RappelCreate {
   notifier?: boolean;
   valable_du?: string | null;
   valable_au?: string | null;
+  musique?: string | null;
 }
 
 // Chaque lecture des blocs met aussi à jour les signes programmés sur le
