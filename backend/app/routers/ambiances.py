@@ -17,9 +17,10 @@ router = APIRouter(prefix="/ambiances", tags=["ambiances"])
 
 # Proposées tant que la personne n'a rien enregistré : des noms, sans lien.
 PAR_DEFAUT = [
-    {"nom": "Gospel et paroles", "lien": "", "detail": "Quand les paroles ne gênent pas"},
-    {"nom": "Calme · piano et kora", "lien": "", "detail": "Gibran Alcocer, Einaudi « Experience », Greensleeves, Tido Kang"},
-    {"nom": "Manga", "lien": "", "detail": "Mélodies d'animés pour entrer dans le flow"},
+    {"nom": "Gospel et paroles", "lien": "", "detail": "« Ma nature », « Enfant du pays »… quand les paroles ne gênent pas"},
+    {"nom": "Rap", "lien": "", "detail": "Pour l'énergie"},
+    {"nom": "Mélodies calmes", "lien": "", "detail": "Gibran Alcocer, Einaudi « Experience », Greensleeves, Tido Kang"},
+    {"nom": "Openings et endings d'anime", "lien": "", "detail": "Pour entrer dans le flow"},
 ]
 
 

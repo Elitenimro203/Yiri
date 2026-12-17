@@ -6,7 +6,7 @@ def test_ambiances_par_defaut_puis_les_siennes(client):
     h = enregistrer_et_connecter(client, "amb1")
     r = client.get("/ambiances", headers=h)
     assert r.status_code == 200
-    assert [a["nom"] for a in r.json()["ambiances"]] == ["Gospel et paroles", "Calme · piano et kora", "Manga"]
+    assert [a["nom"] for a in r.json()["ambiances"]] == ["Gospel et paroles", "Rap", "Mélodies calmes", "Openings et endings d'anime"]
 
     mes = {"ambiances": [{"nom": "Manga", "lien": "https://www.boomplay.com/playlists/42"}]}
     r = client.put("/ambiances", json=mes, headers=h)
