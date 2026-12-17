@@ -183,7 +183,10 @@ public final class Planificateur {
         if (prochain == Long.MAX_VALUE) {
             am.cancel(pi);
         } else if (peutEtreExact(am)) {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, prochain, pi);
+            // setAlarmClock plutôt que setExactAndAllowWhileIdle : certains
+            // téléphones retardaient les débuts et fins de plusieurs minutes
+            // (essai du 17 déc.). Un réveil, Android ne le retarde jamais.
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(prochain, ouvrirYiri(c)), pi);
         } else {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, prochain, pi);
         }
