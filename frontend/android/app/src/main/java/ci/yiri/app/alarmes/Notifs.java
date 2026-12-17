@@ -30,9 +30,9 @@ final class Notifs {
     enum Son { AUCUN, DEBUT, FIN }
 
     static final String CANAL_REVEIL = "bloc_reveil_v1";
-    static final String CANAL_DEBUT = "bloc_debut_v1";
+    static final String CANAL_DEBUT = "bloc_debut_v2";
     static final String CANAL_BIENTOT = "bloc_bientot_v1";
-    static final String CANAL_FIN = "bloc_fin_v1";
+    static final String CANAL_FIN = "bloc_fin_v2";
     static final String CANAL_CALME = "bloc_calme_v1";
 
     static final String ACTION_ARRET_REVEIL = "ci.yiri.app.ARRET_REVEIL";
@@ -58,18 +58,18 @@ final class Notifs {
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build();
 
-        NotificationChannel debut = new NotificationChannel(CANAL_DEBUT, "Début d'un bloc", NotificationManager.IMPORTANCE_DEFAULT);
-        debut.setDescription("Un son doux quand un bloc de ta journée commence.");
+        NotificationChannel debut = new NotificationChannel(CANAL_DEBUT, "Début d'un bloc", NotificationManager.IMPORTANCE_HIGH);
+        debut.setDescription("Deux notes qui montent quand un bloc commence. Tu peux choisir un autre son ici.");
         debut.setSound(son(c, R.raw.yiri_debut), attributs);
         debut.enableVibration(true);
-        debut.setVibrationPattern(new long[] {0, 40});
+        debut.setVibrationPattern(new long[] {0, 120, 80, 120});
         debut.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
 
         NotificationChannel fin = new NotificationChannel(CANAL_FIN, "Fin d'un bloc", NotificationManager.IMPORTANCE_HIGH);
-        fin.setDescription("Un carillon doux quand le temps d'un bloc est écoulé.");
+        fin.setDescription("Trois notes qui descendent quand le temps d'un bloc est écoulé. Tu peux choisir un autre son ici.");
         fin.setSound(son(c, R.raw.yiri_fin), attributs);
         fin.enableVibration(true);
-        fin.setVibrationPattern(new long[] {0, 60, 90, 60});
+        fin.setVibrationPattern(new long[] {0, 200, 120, 200, 120, 200});
         fin.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
 
         NotificationChannel calme = new NotificationChannel(CANAL_CALME, "Bloc en cours", NotificationManager.IMPORTANCE_DEFAULT);
@@ -100,6 +100,9 @@ final class Notifs {
         bientot.setVibrationPattern(new long[] {0, 30});
         bientot.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
 
+        // Anciennes catégories (son plus discret) : remplacées par les v2.
+        nm.deleteNotificationChannel("bloc_debut_v1");
+        nm.deleteNotificationChannel("bloc_fin_v1");
         nm.createNotificationChannel(reveil);
         nm.createNotificationChannel(bientot);
         nm.createNotificationChannel(debut);
