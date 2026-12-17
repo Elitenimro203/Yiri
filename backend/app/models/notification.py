@@ -30,6 +30,9 @@ class Notification(Base):
     # Musique du bloc, facultative : un lien (playlist Boomplay, YouTube…)
     # que le téléphone propose d'ouvrir d'un geste au début du bloc.
     musique = Column(String(500), nullable=True)
+    # Sonne comme un réveil (volume Alarme, insiste jusqu'à l'arrêt), à
+    # n'importe quelle heure : la sieste de 14 h comme le lever de 4 h 30.
+    reveil = Column(Boolean, default=False, nullable=False, server_default="0")
 
     utilisateur = relationship("Utilisateur", back_populates="notifications")
     axe = relationship("Axe", back_populates="notifications")

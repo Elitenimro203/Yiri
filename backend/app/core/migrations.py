@@ -445,6 +445,22 @@ def ajouter_musique_sur_notifications(engine: Engine) -> None:
         connexion.execute(text("ALTER TABLE notifications ADD COLUMN musique VARCHAR(500)"))
 
 
+def ajouter_reveil_sur_notifications(engine: Engine) -> None:
+    """
+    Réveil sur n'importe quel bloc : colonne `reveil` (faux par défaut). Les
+    blocs existants gardent la règle d'avant (premier bloc avant 10 h).
+    Idempotent, sûr à chaque démarrage.
+    """
+    inspecteur = inspect(engine)
+    if "notifications" not in inspecteur.get_table_names():
+        return
+    if "reveil" in {c["name"] for c in inspecteur.get_columns("notifications")}:
+        return
+    defaut = "FALSE" if engine.dialect.name == "postgresql" else "0"
+    with engine.begin() as connexion:
+        connexion.execute(text(f"ALTER TABLE notifications ADD COLUMN reveil BOOLEAN NOT NULL DEFAULT {defaut}"))
+
+
 def ajouter_ambiances_sur_utilisateurs(engine: Engine) -> None:
     """
     Ambiances musicales : colonne texte facultative `ambiances` (JSON) sur

@@ -64,4 +64,19 @@ describe('evenementsAVenir', () => {
     const ev = evenementsAVenir([r(1, '11:00', '12:00')], new Date(2026, 11, 17, 0, 0), 1);
     expect(ev.every((e) => !e.reveil)).toBe(true);
   });
+
+  it('un bloc marqué « réveil » sonne comme un réveil à n’importe quelle heure (sieste de 14 h)', () => {
+    const ev = evenementsAVenir([
+      r(1, '04:30', '04:45'),
+      r(2, '12:30', '14:00', '1,2,3,4,5,6,7', { notifier: false }),
+      r(3, '14:00', '15:00', '1,2,3,4,5,6,7', { reveil: true }),
+      r(4, '15:00', '16:00', '1,2,3,4,5,6,7', { reveil: true, notifier: false }),
+    ], new Date(2026, 11, 17, 0, 0), 1);
+    expect(ev.filter((e) => e.cle.endsWith('2026-12-17')).map((e) => [e.cle, e.reveil])).toEqual([
+      ['1@2026-12-17', true],
+      ['2@2026-12-17', false],
+      ['3@2026-12-17', true],
+      ['4@2026-12-17', false], // muet : un réveil sans signe ne sonne pas
+    ]);
+  });
 });

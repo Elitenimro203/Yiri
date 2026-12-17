@@ -5,11 +5,13 @@ import { Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import { activerNotifications, ActivationResultat } from '../api/push';
 import { Rappel, listRappels, creerRappel, modifierRappel, supprimerRappel } from '../api/notifications';
+import { garderLeLien, lienDans } from '../lib/lien';
+import { idReveilDuMatin } from '../natif/evenements';
 import { Construction, listerConstructions } from '../api/constructions';
 import { grouperConstructions } from '../lib/constructions';
 import { JOURS, libelleJours, libellePeriode } from '../lib/rappels';
 import { formatJourLocal } from '../lib/dates';
-import { ElementFrise, friseDuJour, heureDe, horsPeriode, jourIsoDe, libelleDuree, minutes, semaineDe, valableLe } from '../lib/taJournee';
+import { ElementFrise, blocsDuJour, friseDuJour, heureDe, horsPeriode, jourIsoDe, libelleDuree, minutes, semaineDe, valableLe } from '../lib/taJournee';
 import Icone from '../components/yiri/Icone';
 import SignesTelephone from '../components/yiri/SignesTelephone';
 import { estAppliAndroid } from '../natif/alarmes';
@@ -99,6 +101,7 @@ export default function RappelsPage() {
   const [joursChoisis, setJoursChoisis] = useState<Set<number>>(new Set());
   const [constructionId, setConstructionId] = useState('');
   const [notifier, setNotifier] = useState(true);
+  const [reveil, setReveil] = useState(false);
   const [valableDu, setValableDu] = useState('');
   const [valableAu, setValableAu] = useState('');
   const [musique, setMusique] = useState('');
@@ -149,6 +152,7 @@ export default function RappelsPage() {
   const enCours = (e: ElementFrise) => estAujourdhui && e.type === 'bloc' && e.rappel.actif && e.rappel.heure.slice(0, 5) <= hhmm && (e.fin == null || e.fin > hhmm);
 
   const rappelFiche = rappels.find((r) => r.id_notification === fiche) ?? null;
+  const reveilDuMatin = idReveilDuMatin(blocsDuJour(rappels, dateVue));
   const finFiche = blocsVus.find((e) => e.rappel.id_notification === fiche)?.fin ?? null;
 
   const fermerFiche = useCallback(() => setFiche(null), []);
@@ -160,6 +164,7 @@ export default function RappelsPage() {
     setHeureFin(r?.heure_fin ? r.heure_fin.slice(0, 5) : '');
     setConstructionId(r?.id_axe != null ? String(r.id_axe) : '');
     setNotifier(r ? r.notifier : true);
+    setReveil(r?.reveil === true);
     setValableDu(r?.valable_du?.slice(0, 10) ?? '');
     setValableAu(r?.valable_au?.slice(0, 10) ?? '');
     setMusique(r?.musique ?? '');
@@ -176,7 +181,7 @@ export default function RappelsPage() {
 
   const finInvalide = heureFin !== '' && heureFin <= heure;
   const periodeInvalide = valableDu !== '' && valableAu !== '' && valableAu < valableDu;
-  const musiqueInvalide = musique.trim() !== '' && !/^https?:\/\//.test(musique.trim());
+  const musiqueInvalide = musique.trim() !== '' && !lienDans(musique);
   const formulaireValide = libelle.trim().length > 0 && joursChoisis.size > 0 && !finInvalide && !periodeInvalide && !musiqueInvalide;
 
   async function enregistrer() {
@@ -189,10 +194,11 @@ export default function RappelsPage() {
       heure_fin: heureFin ? `${heureFin}:00` : null,
       jours_actifs: [...joursChoisis].sort((a, b) => a - b).join(','),
       notifier,
+      reveil: notifier && reveil,
       id_axe: constructionId ? parseInt(constructionId, 10) : null,
       valable_du: valableDu || null,
       valable_au: valableAu || null,
-      musique: musique.trim() || null,
+      musique: lienDans(musique),
     };
     try {
       if (formulaire.mode === 'modifier' && formulaire.id != null) await modifierRappel(formulaire.id, corps);
@@ -206,9 +212,10 @@ export default function RappelsPage() {
     }
   }
 
-  async function basculer(r: Rappel, champ: 'actif' | 'notifier') {
-    setRappels((liste) => liste.map((x) => (x.id_notification === r.id_notification ? { ...x, [champ]: !r[champ] } : x)));
-    await modifierRappel(r.id_notification, { [champ]: !r[champ] }).catch(() => setErreur('Impossible de modifier le bloc.'));
+  async function basculer(r: Rappel, champ: 'actif' | 'notifier' | 'reveil') {
+    const valeur = !r[champ];
+    setRappels((liste) => liste.map((x) => (x.id_notification === r.id_notification ? { ...x, [champ]: valeur } : x)));
+    await modifierRappel(r.id_notification, { [champ]: valeur }).catch(() => setErreur('Impossible de modifier le bloc.'));
     charger();
   }
 
@@ -411,6 +418,17 @@ export default function RappelsPage() {
               titre={rappelFiche.notifier ? `Yiri te fait signe à ${rappelFiche.heure.slice(0, 5)}` : 'Bloc silencieux'}
               detail={rappelFiche.notifier ? 'Une notification, rien de plus' : 'Il reste visible dans ta journée'}
             />
+            {rappelFiche.notifier && reveilDuMatin === rappelFiche.id_notification && !rappelFiche.reveil && (
+              <p className="y-caption y-muted">Premier bloc du matin : il sonne déjà comme un réveil.</p>
+            )}
+            {rappelFiche.notifier && !(reveilDuMatin === rappelFiche.id_notification && !rappelFiche.reveil) && (
+              <Interrupteur
+                actif={rappelFiche.reveil === true}
+                onChange={() => basculer(rappelFiche, 'reveil')}
+                titre="Sonner comme un réveil"
+                detail={rappelFiche.reveil ? 'Volume du réveil, même en silencieux, jusqu’à ce que tu l’arrêtes' : 'Pour te lever, ou à la fin d’une sieste'}
+              />
+            )}
             {rappelFiche.musique && (
               <button type="button" className="y-btn y-btn-secondaire" onClick={() => void ouvrirMusique(rappelFiche.musique!)}>▶ Lancer l’ambiance du bloc</button>
             )}
@@ -487,12 +505,15 @@ export default function RappelsPage() {
                   {ambiances.filter((a) => a.lien).map((a) => <option key={a.nom} value={a.lien}>{a.nom}</option>)}
                 </select>
               )}
-              <input className="y-champ" type="url" inputMode="url" placeholder="Lien d’une playlist Boomplay, YouTube…" value={musique} onChange={(e) => setMusique(e.target.value)} maxLength={500} aria-describedby="aide-musique" />
+              <input className="y-champ" type="url" inputMode="url" placeholder="Lien d’une playlist Boomplay, YouTube…" value={musique} onChange={(e) => setMusique(garderLeLien(e.target.value))} maxLength={1000} aria-describedby="aide-musique" />
             </label>
             <p id="aide-musique" className={`y-caption ${musiqueInvalide ? 'y-erreur' : 'y-muted'}`}>
               {musiqueInvalide ? 'Colle un lien qui commence par https://' : 'Elle apparaît dans la notification de début. Tu peux toujours en choisir une autre avec « ▶ Musique ».'}
             </p>
             <Interrupteur actif={notifier} onChange={() => setNotifier((v) => !v)} titre={notifier ? 'Me faire signe au début' : 'Bloc silencieux'} detail={notifier ? 'Une notification à l’heure du début' : 'Visible dans ta journée, sans notification'} />
+            {notifier && (
+              <Interrupteur actif={reveil} onChange={() => setReveil((v) => !v)} titre="Sonner comme un réveil" detail={reveil ? 'Volume du réveil, même en silencieux, jusqu’à ce que tu l’arrêtes' : 'Pour te lever, ou à la fin d’une sieste'} />
+            )}
             <button type="button" className="y-btn y-btn-principal" onClick={enregistrer} disabled={envoi || !formulaireValide}>
               {envoi ? 'Enregistrement…' : formulaire.mode === 'modifier' ? 'Enregistrer' : 'Ajouter le bloc'}
             </button>

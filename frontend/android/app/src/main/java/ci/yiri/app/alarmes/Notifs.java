@@ -86,8 +86,8 @@ final class Notifs {
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build();
-        NotificationChannel reveil = new NotificationChannel(CANAL_REVEIL, "Réveil (premier bloc du matin)", NotificationManager.IMPORTANCE_HIGH);
-        reveil.setDescription("Sonne comme un réveil au premier bloc de la journée, jusqu'à ce que tu l'arrêtes.");
+        NotificationChannel reveil = new NotificationChannel(CANAL_REVEIL, "Réveil", NotificationManager.IMPORTANCE_HIGH);
+        reveil.setDescription("Le premier bloc du matin et les blocs marqués « réveil » sonnent comme un réveil, jusqu'à ce que tu l'arrêtes.");
         reveil.setSound(son(c, R.raw.yiri_reveil), alarme);
         reveil.enableVibration(true);
         reveil.setVibrationPattern(new long[] {0, 400, 300, 400, 300, 400});

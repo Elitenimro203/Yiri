@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Ambiance, enregistrerAmbiances, listerAmbiances } from '../../api/ambiances';
 import { ouvrirMusique } from '../../natif/alarmes';
 import { compteCourant } from '../../api/client';
+import { garderLeLien } from '../../lib/lien';
 import { favorite, lireChoix, momentDe, ordonner, retenirChoix, scores } from '../../lib/memoireAmbiances';
 
 // « ▶ Musique » : l'envie du moment, en un geste. Yiri ouvre la playlist
@@ -114,7 +115,7 @@ export default function FeuilleAmbiances({ onFermer, proposee, bloc }: { onFerme
             {brouillon.map((a, i) => (
               <div key={i} className="y-refl-champ y-ambiance-edition">
                 <input className="y-champ" aria-label="Nom de l’ambiance" placeholder="Nom (ex. Rap)" value={a.nom} maxLength={60} onChange={(e) => changer(i, 'nom', e.target.value)} />
-                <input className="y-champ" type="url" inputMode="url" aria-label="Lien de la playlist" placeholder="https://www.boomplay.com/playlists/…" value={a.lien} maxLength={500} onChange={(e) => changer(i, 'lien', e.target.value)} />
+                <input className="y-champ" type="url" inputMode="url" aria-label="Lien de la playlist" placeholder="https://www.boomplay.com/playlists/…" value={a.lien} maxLength={1000} onChange={(e) => changer(i, 'lien', garderLeLien(e.target.value))} />
                 <input className="y-champ" aria-label="Ce qu’on y trouve" placeholder="Ce qu’on y trouve (facultatif)" value={a.detail ?? ''} maxLength={200} onChange={(e) => changer(i, 'detail', e.target.value)} />
                 {a.lien.trim() !== '' && !lienValide(a.lien) && <p className="y-caption y-erreur">Le lien doit commencer par https://</p>}
                 <button type="button" className="y-lien-discret" onClick={() => setBrouillon((b) => b.filter((_, j) => j !== i))}>Retirer</button>

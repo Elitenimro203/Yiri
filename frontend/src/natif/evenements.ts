@@ -13,12 +13,21 @@ export interface EvenementBloc {
   heureDebut: string;
   heureFin: string;
   ensuite: string; // « 15:45 · Bloc création », ou vide
-  reveil: boolean; // premier bloc du matin qui fait signe : sonne comme un réveil
+  reveil: boolean; // sonne comme un réveil : bloc marqué « réveil », ou premier bloc du matin qui fait signe
   musique: string; // lien à ouvrir d'un geste, ou vide
 }
 
-/** Avant 10 h, le premier bloc qui fait signe sonne comme un réveil. */
+/**
+ * Avant 10 h, le premier bloc qui fait signe sonne comme un réveil, même sans
+ * être marqué. Tout bloc marqué « réveil » sonne ainsi, à n'importe quelle heure.
+ */
 const HEURE_LIMITE_REVEIL = '10:00';
+
+/** Le bloc qui sonne déjà comme un réveil sans être marqué : le premier qui fait signe, avant 10 h. */
+export function idReveilDuMatin(blocs: { id: number; heure: string; notifier: boolean }[]): number | null {
+  const premier = blocs.find((b) => b.notifier);
+  return premier && premier.heure < HEURE_LIMITE_REVEIL ? premier.id : null;
+}
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const jourCivil = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -37,8 +46,7 @@ export function evenementsAVenir(rappels: Rappel[], maintenant: Date, jours = 14
     // k = -1 : la veille, pour un bloc du soir qui passe minuit.
     const jour = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + k);
     const blocs = blocsDuJour(rappels, jour);
-    const premier = blocs.find((b) => b.notifier);
-    const idReveil = premier && premier.heure < HEURE_LIMITE_REVEIL ? premier.id : null;
+    const idReveil = idReveilDuMatin(blocs);
     blocs.forEach((b, i) => {
       const finH = finDe(blocs, i);
       const debut = instant(jour, b.heure);
@@ -58,7 +66,7 @@ export function evenementsAVenir(rappels: Rappel[], maintenant: Date, jours = 14
         heureDebut: b.heure,
         heureFin: finH ?? '',
         ensuite: suivant ? `${suivant.heure} · ${suivant.libelle}` : '',
-        reveil: b.id === idReveil,
+        reveil: b.notifier && (b.reveil || b.id === idReveil),
         musique: b.musique ?? '',
       });
     });

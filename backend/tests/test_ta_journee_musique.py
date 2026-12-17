@@ -21,3 +21,13 @@ def test_un_bloc_sans_musique_reste_sans_musique(client):
     h = enregistrer_et_connecter(client, "mus2")
     r = client.post("/notifications", json={"libelle": "Méditation", "heure": "04:45", "jours_actifs": "1"}, headers=h)
     assert r.status_code == 201 and r.json()["musique"] is None
+
+
+def test_partage_boomplay_colle_avec_du_texte(client):
+    # Le bouton « Partager » de Boomplay colle du texte avant le lien.
+    h = enregistrer_et_connecter(client, "mus3")
+    partage = "Écoute Ma nature sur Boomplay ! https://www.boomplay.com/songs/98765?from=share"
+    r = client.post("/notifications", json={"libelle": "Bloc gospel", "heure": "06:00", "jours_actifs": "1",
+                                             "musique": partage}, headers=h)
+    assert r.status_code == 201
+    assert r.json()["musique"] == "https://www.boomplay.com/songs/98765?from=share"

@@ -6,6 +6,7 @@ from app.core.database import Base, engine
 from app.core.migrations import (
     ajouter_google_sub_sur_utilisateurs,
     ajouter_notifier_sur_notifications,
+    ajouter_reveil_sur_notifications,
     ajouter_heure_fin_sur_notifications,
     ajouter_dernier_envoi_sur_notifications,
     ajouter_periode_sur_notifications,
@@ -51,6 +52,7 @@ def on_startup():
     ajouter_dernier_envoi_sur_notifications(engine)
     ajouter_periode_sur_notifications(engine)
     ajouter_musique_sur_notifications(engine)
+    ajouter_reveil_sur_notifications(engine)
     ajouter_ambiances_sur_utilisateurs(engine)
     # Mission 4 : fait évoluer `bilans` vers le modèle Réflexion (colonnes
     # nullables ajoutées + contraintes NOT NULL historiques assouplies).

@@ -14,6 +14,7 @@ export interface Bloc {
   idConstruction: number | null;
   notifier: boolean;
   musique: string | null;
+  reveil: boolean;
 }
 
 const iso = (d: Date) => ((d.getDay() + 6) % 7) + 1; // 1 = lundi … 7 = dimanche
@@ -56,6 +57,7 @@ export function blocsDuJour(rappels: Rappel[], date: Date): Bloc[] {
         idConstruction: r.id_axe,
         notifier: r.notifier !== false,
         musique: r.musique || null,
+        reveil: r.reveil === true,
       };
     });
 }
