@@ -51,12 +51,12 @@ export function ordonner<T extends { nom: string }>(ambiances: T[], s: Map<strin
     .map((x) => x.a);
 }
 
-/** L'ambiance à mettre en avant : il faut au moins 2 choix (poids ≥ 4) pour oser la proposer. */
+/** L'ambiance à mettre en avant : un seul choix (poids 4 au plus) ne suffit pas pour la proposer. */
 export function favorite(s: Map<string, number>): string | null {
   let meilleure: string | null = null;
   let max = 0;
   for (const [nom, p] of s) if (p > max) { max = p; meilleure = nom; }
-  return max >= 4 ? meilleure : null;
+  return max > 4 ? meilleure : null;
 }
 
 // --- Stockage sur le téléphone, par compte ---
