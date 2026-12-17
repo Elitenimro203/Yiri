@@ -36,7 +36,10 @@ export default function TaJournee({ rappels, constructions, variante = 'carte' }
     const t = window.setInterval(() => setMaintenant(new Date()), 30_000);
     return () => window.clearInterval(t);
   }, []);
-  const [musique, setMusique] = useState(false);
+  // Un lien partagé vers Yiri (Boomplay → Partager → Yiri) arrive en ?ranger=… :
+  // la feuille s'ouvre directement sur « Ranger un son ».
+  const [partage] = useState(() => new URLSearchParams(window.location.search).get('ranger'));
+  const [musique, setMusique] = useState(() => partage != null);
   const fermerMusique = useCallback(() => setMusique(false), []);
 
   const blocs = blocsDuJour(rappels, maintenant);
@@ -99,7 +102,7 @@ export default function TaJournee({ rappels, constructions, variante = 'carte' }
           ▶ Musique
         </button>
       )}
-      {musique && <FeuilleAmbiances onFermer={fermerMusique} proposee={courant?.musique} bloc={courant ? { libelle: courant.libelle, heure: courant.heure } : null} />}
+      {musique && <FeuilleAmbiances onFermer={fermerMusique} proposee={courant?.musique} ranger={partage} bloc={courant ? { libelle: courant.libelle, heure: courant.heure, fin: courant.heureFin } : null} />}
       {courant && prog && <Link to="/concentration" className="y-maintenant-concentrer">Me concentrer sur ce bloc</Link>}
     </div>
   );

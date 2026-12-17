@@ -45,6 +45,9 @@ def enregistrer_ambiances(
     current_user: Utilisateur = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    for a in payload.ambiances:
+        if a.sons and not a.lien:
+            a.lien = a.sons[0].lien
     current_user.ambiances = json.dumps([a.model_dump() for a in payload.ambiances], ensure_ascii=False)
     db.add(current_user)
     db.commit()

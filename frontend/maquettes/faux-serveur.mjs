@@ -11,10 +11,10 @@ function blocs() {
   const ensuite = new Date(fin.getTime() + 15 * 60000);
   const avant = new Date(debut.getTime() - 90 * 60000);
   const tous = '1,2,3,4,5,6,7';
-  const b = (id, libelle, h, hf, axe) => ({ id_notification: id, libelle, heure: hm(h), heure_fin: hf ? hm(hf) : null, jours_actifs: tous, actif: true, notifier: true, id_axe: axe, valable_du: null, valable_au: null });
+  const b = (id, libelle, h, hf, axe, musique = null) => ({ id_notification: id, libelle, heure: hm(h), heure_fin: hf ? hm(hf) : null, jours_actifs: tous, actif: true, notifier: true, id_axe: axe, valable_du: null, valable_au: null, musique, reveil: false });
   return [
     b(1, 'Révision SQL', avant, new Date(avant.getTime() + 60 * 60000), 1),
-    b(2, 'Sport · course', debut, fin, 2),
+    b(2, 'Sport · course', debut, fin, 2, 'https://www.boomplay.com/playlists/700002'),
     b(3, 'Lecture', ensuite, new Date(ensuite.getTime() + 40 * 60000), null),
   ];
 }
@@ -36,6 +36,15 @@ const routes = {
   })(),
 };
 
+// Ambiances musicales : plusieurs sons par ambiance, une couleur d'humeur.
+const son = (lien, titre) => ({ lien, titre });
+routes['/ambiances'] = { ambiances: [
+  { nom: 'Gospel et paroles', lien: '', detail: '', teinte: 'ambre', sons: [son('https://www.boomplay.com/playlists/700001', 'Gospel du matin'), son('https://www.boomplay.com/songs/800001', 'Ma nature'), son('https://www.boomplay.com/songs/800002', 'Enfant du pays')] },
+  { nom: 'Rap', lien: '', detail: 'Pour l’énergie', teinte: 'braise', sons: [son('https://www.boomplay.com/playlists/700002', 'Rap ivoire'), son('https://www.youtube.com/playlist?list=PLdemo1', 'Rap US')] },
+  { nom: 'Mélodies calmes', lien: '', detail: 'Alcocer, Einaudi, Greensleeves, Tido Kang', teinte: 'nuit', sons: [son('https://www.youtube.com/watch?v=demo&list=PLdemo2', 'Piano pour travailler'), son('https://www.boomplay.com/albums/900001', 'Experience')] },
+  { nom: 'Anime', lien: '', detail: 'Openings et endings', teinte: 'violet', sons: [son('https://www.youtube.com/playlist?list=PLdemo3', 'Openings')] },
+  { nom: 'Afro chill', lien: '', detail: '', teinte: 'lagune', sons: [] },
+] };
 // Jours relatifs à aujourd'hui (UTC) pour des données crédibles.
 const ilYa = (k, h = '10:00:00') => { const x = new Date(); x.setUTCDate(x.getUTCDate() - k); return x.toISOString().slice(0, 10) + 'T' + h; };
 const obs = (id, axe, k, contenu) => ({ id_observation: id, id_utilisateur: 1, id_axe: axe, id_entree: null, contenu, date_creation: ilYa(k, '08:40:00') });

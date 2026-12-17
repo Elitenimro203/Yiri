@@ -10,9 +10,13 @@ on:
         description: "Photographier le code de appli-android (l'état avant) avec les maquettes de cette branche"
         type: boolean
         default: false
+      jeu:
+        description: "Jeu d'écrans à photographier (vide = tous ; « ambiances » = la musique, en clair et en sombre)"
+        type: string
+        default: ''
 
 concurrency:
-  group: maquettes-design-${{ inputs.avant }}
+  group: maquettes-design-${{ inputs.avant }}-${{ inputs.jeu }}
   cancel-in-progress: true
 
 jobs:
@@ -39,6 +43,8 @@ jobs:
       - run: VITE_API_BASE_URL=http://127.0.0.1:8787 npx vite build
       - run: npm i --no-save puppeteer-core@24
       - name: Faux serveur, aperçu et captures
+        env:
+          JEU: ${{ inputs.jeu }}
         run: |
           nohup node maquettes/faux-serveur.mjs > /tmp/serveur.log 2>&1 &
           nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/apercu.log 2>&1 &
@@ -53,5 +59,6 @@ jobs:
         run: |
           cp /tmp/serveur.log /tmp/apercu.log . || true
           NOM=captures-design; [ "${{ inputs.avant }}" = "true" ] && NOM=captures-avant
+          [ -n "${{ inputs.jeu }}" ] && NOM=captures-${{ inputs.jeu }}
           gh release delete $NOM --repo "$GITHUB_REPOSITORY" -y --cleanup-tag || true
           gh release create $NOM --repo "$GITHUB_REPOSITORY" --draft --title "Captures $NOM ${GITHUB_SHA::7}" --notes "Captures d'écran automatiques, pas une version." *.png *.log

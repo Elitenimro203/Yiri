@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ouvrirMusique } from '../natif/alarmes';
-import { Ambiance, listerAmbiances } from '../api/ambiances';
+import { Ambiance, listerAmbiances, sonsDe, teinteDe } from '../api/ambiances';
 import { Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import { activerNotifications, ActivationResultat } from '../api/push';
@@ -105,6 +105,7 @@ export default function RappelsPage() {
   const [valableDu, setValableDu] = useState('');
   const [valableAu, setValableAu] = useState('');
   const [musique, setMusique] = useState('');
+  const [autreLien, setAutreLien] = useState(false);
   const [ambiances, setAmbiances] = useState<Ambiance[]>([]);
   useEffect(() => { listerAmbiances().then(setAmbiances).catch(() => {}); }, []);
   const [envoi, setEnvoi] = useState(false);
@@ -168,6 +169,7 @@ export default function RappelsPage() {
     setValableDu(r?.valable_du?.slice(0, 10) ?? '');
     setValableAu(r?.valable_au?.slice(0, 10) ?? '');
     setMusique(r?.musique ?? '');
+    setAutreLien(!!r?.musique && !ambiances.some((a) => sonsDe(a).some((x) => x.lien === r.musique)));
     setJoursChoisis(jours);
   }
   function ouvrirNouveau() { remplir(null, new Set([jourVu])); setFiche(null); setFormulaire({ mode: 'nouveau' }); }
@@ -430,7 +432,7 @@ export default function RappelsPage() {
               />
             )}
             {rappelFiche.musique && (
-              <button type="button" className="y-btn y-btn-secondaire" onClick={() => void ouvrirMusique(rappelFiche.musique!)}>▶ Lancer l’ambiance du bloc</button>
+              <button type="button" className="y-btn y-btn-secondaire" onClick={() => void ouvrirMusique(rappelFiche.musique!)}>▶ {ambiances.find((a) => sonsDe(a).some((x) => x.lien === rappelFiche.musique))?.nom ?? 'Lancer l’ambiance du bloc'}</button>
             )}
             {estAujourdhui && blocsVus.some((e) => e.rappel.id_notification === rappelFiche.id_notification && enCours(e)) && (
               <Link to="/concentration" className="y-btn y-btn-principal y-fiche-concentrer">Me concentrer sur ce bloc</Link>
@@ -497,18 +499,28 @@ export default function RappelsPage() {
                 {periodeInvalide ? 'La fin de la période doit venir après son début.' : 'Pour un bloc qui ne vaut que pendant une phase de ta Saison. Sans dates, il vaut toujours.'}
               </p>
             </div>
-            <label className="y-label y-refl-champ">
-              Ambiance proposée pour ce bloc (facultatif)
-              {ambiances.some((a) => a.lien) && (
-                <select className="y-champ" value={ambiances.some((a) => a.lien && a.lien === musique) ? musique : ''} onChange={(e) => setMusique(e.target.value)}>
-                  <option value="">Aucune, ou un autre lien ci-dessous</option>
-                  {ambiances.filter((a) => a.lien).map((a) => <option key={a.nom} value={a.lien}>{a.nom}</option>)}
-                </select>
+            <fieldset className="y-amb-choix">
+              <legend className="y-label">Ambiance pour ce bloc (facultatif)</legend>
+              <div className="y-puces y-puces-defilantes" role="radiogroup">
+                <button type="button" role="radio" aria-checked={!autreLien && musique.trim() === ''} className="y-puce" onClick={() => { setAutreLien(false); setMusique(''); }}>Aucune</button>
+                {ambiances.map((a, i) => {
+                  const sons = sonsDe(a);
+                  if (sons.length === 0) return null;
+                  const choisie = !autreLien && sons.some((x) => x.lien === musique.trim());
+                  return (
+                    <button key={a.nom} type="button" role="radio" aria-checked={choisie} className="y-puce y-amb-puce" onClick={() => { setAutreLien(false); setMusique(sons[0].lien); }}>
+                      <span className="y-amb-point" data-teinte={teinteDe(a, i)} aria-hidden="true" />{a.nom}
+                    </button>
+                  );
+                })}
+                <button type="button" role="radio" aria-checked={autreLien} className="y-puce" onClick={() => setAutreLien(true)}>Un autre lien</button>
+              </div>
+              {autreLien && (
+                <input className="y-champ" type="url" inputMode="url" placeholder="Lien d’une playlist Boomplay, YouTube…" value={musique} onChange={(e) => setMusique(garderLeLien(e.target.value))} maxLength={1000} aria-describedby="aide-musique" />
               )}
-              <input className="y-champ" type="url" inputMode="url" placeholder="Lien d’une playlist Boomplay, YouTube…" value={musique} onChange={(e) => setMusique(garderLeLien(e.target.value))} maxLength={1000} aria-describedby="aide-musique" />
-            </label>
+            </fieldset>
             <p id="aide-musique" className={`y-caption ${musiqueInvalide ? 'y-erreur' : 'y-muted'}`}>
-              {musiqueInvalide ? 'Colle un lien qui commence par https://' : 'Elle apparaît dans la notification de début. Tu peux toujours en choisir une autre avec « ▶ Musique ».'}
+              {musiqueInvalide ? 'Colle un lien qui commence par https://' : 'Au début du bloc, la notification la propose en premier. Tu gardes le choix avec « ▶ Musique ».'}
             </p>
             <Interrupteur actif={notifier} onChange={() => setNotifier((v) => !v)} titre={notifier ? 'Me faire signe au début' : 'Bloc silencieux'} detail={notifier ? 'Une notification à l’heure du début' : 'Visible dans ta journée, sans notification'} />
             {notifier && (

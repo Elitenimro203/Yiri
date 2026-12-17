@@ -815,10 +815,72 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .yiri a.y-fiche-concentrer { color: var(--y-on-accent); min-height: 56px; border-radius: 999px; box-shadow: 0 14px 30px color-mix(in srgb, var(--y-accent) 30%, transparent); }
 
 /* Musique : ambiances choisies d'un geste */
-.yiri .y-ambiances { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.yiri button.y-ambiance { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--y-line); background: var(--y-bg); color: var(--y-ink); font: inherit; text-align: left; cursor: pointer; }
-.yiri .y-ambiance-nom { font-size: 16px; font-weight: 600; }
-.yiri .y-ambiance-habituelle { font-weight: 500; color: var(--y-accent); }
-.yiri button.y-ambiance-vide { border-style: dashed; }
-.yiri .y-ambiance-edition { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--y-line); }
 .yiri button.y-lien-discret { align-self: flex-start; border: none; background: none; color: var(--y-ink-muted); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 0; }
+
+/* ── Ambiances musicales : tuiles d'humeur, ranger un son ─────────────── */
+.yiri [data-teinte='ambre'] { --t1: #F4B04A; --t2: #B4461A; }
+.yiri [data-teinte='braise'] { --t1: #EE6A3C; --t2: #7E1730; }
+.yiri [data-teinte='nuit'] { --t1: #4C6FE0; --t2: #0E1A4A; }
+.yiri [data-teinte='violet'] { --t1: #9A6BEA; --t2: #2C1760; }
+.yiri [data-teinte='lagune'] { --t1: #2BA896; --t2: #0C3A3B; }
+.yiri [data-teinte='sable'] { --t1: #D6AF84; --t2: #5E3F28; }
+.yiri .y-amb { gap: var(--y-space-4); }
+.yiri .y-amb-tete { display: flex; flex-direction: column; gap: 4px; }
+.yiri .y-amb-contexte { margin: 0 0 0 56px; font-size: 14px; color: var(--y-ink-muted); }
+.yiri .y-amb-contexte strong { color: var(--y-ink); font-weight: 600; }
+.yiri .y-amb-vedette, .yiri .y-amb-tuile, .yiri .y-amb-entete {
+  position: relative; overflow: hidden; color: #fff; border: none; text-align: left; font: inherit; cursor: pointer;
+  background-color: var(--t2);
+  background-image:
+    repeating-radial-gradient(circle at 108% -8%, rgba(255,255,255,0.13) 0 1.5px, transparent 1.5px 13px),
+    linear-gradient(205deg, var(--t1), var(--t2) 78%);
+}
+.yiri .y-amb-vedette { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto auto; align-items: end; column-gap: 12px; min-height: 148px; padding: 18px 18px 18px 20px; border-radius: 24px; box-shadow: 0 14px 30px color-mix(in srgb, var(--t2) 38%, transparent); }
+.yiri .y-amb-vedette-raison { grid-column: 1 / -1; align-self: start; justify-self: start; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.18); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; backdrop-filter: blur(6px); }
+.yiri .y-amb-vedette-nom { grid-column: 1; margin-top: 22px; font-family: var(--y-font-display); font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+.yiri .y-amb-vedette-meta { grid-column: 1; margin-top: 4px; font-size: 13px; opacity: 0.88; }
+.yiri .y-amb-lecture { grid-column: 2; grid-row: 2 / 4; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #fff; color: var(--t2); font-size: 20px; padding-left: 3px; box-shadow: 0 8px 18px rgba(0,0,0,0.22); }
+.yiri .y-amb-grille { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.yiri .y-amb-case { position: relative; }
+.yiri .y-amb-tuile { width: 100%; min-height: 118px; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; padding: 14px; border-radius: 20px; }
+.yiri .y-amb-tuile-nom { font-size: 17px; font-weight: 650; line-height: 1.15; padding-right: 26px; }
+.yiri .y-amb-tuile-meta { font-size: 12.5px; opacity: 0.86; }
+.yiri .y-amb-pastille { position: absolute; top: 12px; left: 12px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.22); font-size: 11px; font-weight: 600; }
+.yiri .y-amb-tuile-vide { background-image: linear-gradient(205deg, color-mix(in srgb, var(--t1) 40%, var(--y-surface)), color-mix(in srgb, var(--t2) 30%, var(--y-surface))); color: var(--y-ink); }
+.yiri .y-amb-tuile-vide .y-amb-tuile-meta { color: var(--y-ink-muted); opacity: 1; }
+.yiri .y-amb-tuile-nouvelle { background: transparent; background-image: none; color: var(--y-ink); border: 1.5px dashed var(--y-line); }
+.yiri .y-amb-tuile-nouvelle .y-amb-tuile-meta { color: var(--y-ink-muted); opacity: 1; }
+.yiri .y-amb-plus { position: absolute; top: 6px; right: 6px; width: var(--y-touch-min); height: var(--y-touch-min); border: none; border-radius: 50%; background: transparent; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; color: #fff; }
+.yiri .y-amb-case:has(.y-amb-tuile-vide) .y-amb-plus { color: var(--y-ink); }
+.yiri .y-amb-ranger { font-weight: 600; }
+.yiri .y-amb-astuce { margin: -4px 0 0; text-align: center; }
+.yiri .y-amb-retour { align-self: flex-start; margin-left: 56px; padding: 6px 0; border: none; background: none; color: var(--y-accent); font: 600 14px var(--y-font-sans); cursor: pointer; }
+.yiri .y-amb-coller { display: flex; gap: 8px; align-items: center; }
+.yiri .y-amb-coller .y-champ { flex: 1; min-width: 0; }
+.yiri .y-amb-carte-son, .yiri .y-amb-son { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--y-surface); border: 1px solid var(--y-line); }
+.yiri .y-amb-note { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--y-accent); color: var(--y-on-accent); font-size: 20px; }
+.yiri .y-amb-carte-texte, .yiri .y-amb-son-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.yiri .y-amb-titre { width: 100%; border: none; border-bottom: 1px dashed var(--y-line); background: transparent; color: var(--y-ink); font: 600 16px var(--y-font-sans); padding: 2px 0; }
+.yiri .y-amb-titre:focus { outline: none; border-bottom-color: var(--y-accent); }
+.yiri .y-amb-carte-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; color: var(--y-ink-muted); }
+.yiri .y-amb-genre { padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--y-accent) 14%, transparent); color: var(--y-accent); font-weight: 600; }
+.yiri .y-amb-genre-seul { background: color-mix(in srgb, #C96F0E 16%, transparent); color: #B0620C; }
+.yiri[data-yiri-theme='noir'] .y-amb-genre-seul { color: #F2B061; }
+.yiri .y-amb-conseil { margin: 0; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, #C96F0E 10%, var(--y-bg)); border-left: 3px solid #C96F0E; font-size: 13.5px; line-height: 1.4; }
+.yiri .y-amb-choix { border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.yiri .y-amb-choix .y-puces { flex-wrap: wrap; }
+.yiri .y-amb-puce { display: inline-flex; align-items: center; gap: 8px; }
+.yiri .y-amb-point { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(205deg, var(--t1), var(--t2)); box-shadow: 0 0 0 2px rgba(255,255,255,0.6); }
+.yiri .y-amb-entete { display: flex; flex-direction: column; gap: 6px; margin: 0 calc(-1 * var(--y-space-6)); padding: 6px var(--y-space-6) 22px; cursor: default; }
+.yiri .y-amb-entete .y-amb-retour { color: #fff; margin-left: 48px; }
+.yiri .y-amb-entete-nom { width: 100%; border: none; background: transparent; color: #fff; font-family: var(--y-font-display); font-size: 32px; line-height: 1.1; padding: 8px 0 0; }
+.yiri .y-amb-entete-nom::placeholder { color: rgba(255,255,255,0.7); }
+.yiri .y-amb-entete-nom:focus { outline: none; }
+.yiri .y-amb-entete-meta { font-size: 13px; opacity: 0.9; }
+.yiri .y-amb-teintes { display: flex; gap: 12px; }
+.yiri .y-amb-teinte { width: 36px; height: 36px; border-radius: 50%; border: none; cursor: pointer; background: linear-gradient(205deg, var(--t1), var(--t2)); }
+.yiri .y-amb-teinte[aria-checked='true'] { box-shadow: 0 0 0 3px var(--y-bg), 0 0 0 5px var(--y-ink); }
+.yiri .y-amb-sons { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.yiri .y-amb-son-nom { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yiri .y-amb-son-jouer { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--y-line); background: var(--y-bg); color: var(--y-ink); cursor: pointer; }
+.yiri .y-amb-supprimer { align-self: center; color: var(--y-ink-muted); }
