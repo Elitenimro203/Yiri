@@ -182,8 +182,16 @@ jobs:
           path: captures
           retention-days: 14
 
-      # Copie des captures sur une branche à part (appli-android-captures),
-      # pour pouvoir les montrer sans télécharger d'archive.
+      # Copie des captures dans une version brouillon (jamais publiée), pour
+      # pouvoir les montrer sans télécharger d'archive.
+      - name: Captures dans un brouillon de version
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "captures-${{ github.run_number }}" captures/*.png \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" --draft \
+            --title "Captures ${{ github.run_number }}" --notes "Captures du téléphone virtuel (brouillon, non publié)."
 
   serveur:
     # Les tests du serveur (base SQLite jetable), pour vérifier les
