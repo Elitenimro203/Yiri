@@ -19,7 +19,7 @@ type Mode = 'connexion' | 'inscription';
 const MESSAGE_RESEAU = "Le serveur ne répond pas. S'il était en veille, il se réveille : réessaie dans une minute.";
 
 export default function LoginPage() {
-  const { connecter, connecterGoogle } = useAuth();
+  const { connecter, connecterGoogle, sessionExpiree } = useAuth();
   const navigate = useNavigate();
   const [apparence] = useApparence();
 
@@ -140,6 +140,11 @@ export default function LoginPage() {
             </label>
           )}
 
+          {sessionExpiree && !erreur && (
+            <p className="y-caption y-muted" role="status">
+              Ta session a expiré. Ce que tu as noté est gardé sur le téléphone et partira dès que tu te reconnectes.
+            </p>
+          )}
           {erreur && <p className="y-erreur" role="alert">{erreur}</p>}
 
           <button type="submit" className="y-btn y-btn-principal" disabled={enCours}>

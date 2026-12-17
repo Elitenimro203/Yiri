@@ -28,21 +28,34 @@ export function valableLe(r: { valable_du?: string | null; valable_au?: string |
   return (!du || du <= jour) && (!au || jour <= au);
 }
 
-/** Les blocs actifs du jour, dans l'ordre des heures. */
+/**
+ * Les blocs actifs du jour, dans l'ordre des heures. Un bloc sans fin posée
+ * s'arrête au début du bloc suivant, même si ce suivant est en pause : une
+ * pause libère son créneau, elle n'allonge pas le bloc d'avant (le 17 déc.,
+ * « Douche et petit déjeuner » s'étirait de 6 h 15 à midi à cause de ça).
+ */
 export function blocsDuJour(rappels: Rappel[], date: Date): Bloc[] {
   const jour = iso(date);
   const jourCivil = formatJourLocal(date);
-  return rappels
-    .filter((r) => r.actif && joursDe(r).includes(jour) && valableLe(r, jourCivil))
-    .map((r) => ({
-      id: r.id_notification,
-      heure: r.heure.slice(0, 5),
-      heureFin: r.heure_fin ? r.heure_fin.slice(0, 5) : null,
-      libelle: r.libelle,
-      idConstruction: r.id_axe,
-      notifier: r.notifier !== false,
-    }))
-    .sort((a, b) => a.heure.localeCompare(b.heure) || a.id - b.id);
+  const duJour = rappels
+    .filter((r) => joursDe(r).includes(jour) && valableLe(r, jourCivil))
+    .sort((a, b) => a.heure.localeCompare(b.heure) || a.id_notification - b.id_notification);
+  return duJour
+    .map((r, i) => ({ r, i }))
+    .filter(({ r }) => r.actif)
+    .map(({ r, i }) => {
+      const debut = r.heure.slice(0, 5);
+      const suivant = duJour.slice(i + 1).find((s) => s.heure.slice(0, 5) > debut);
+      const fin = r.heure_fin ? r.heure_fin.slice(0, 5) : suivant ? suivant.heure.slice(0, 5) : null;
+      return {
+        id: r.id_notification,
+        heure: debut,
+        heureFin: fin,
+        libelle: r.libelle,
+        idConstruction: r.id_axe,
+        notifier: r.notifier !== false,
+      };
+    });
 }
 
 type AvecHeures = { heure: string; heure_fin?: string | null; heureFin?: string | null; actif?: boolean };
@@ -53,13 +66,13 @@ const finPropre = (b: AvecHeures) => {
 
 /**
  * Heure de fin d'un bloc : sa propre fin si elle est posée, sinon le début
- * du bloc actif suivant ce jour-là (null pour le dernier).
+ * du bloc suivant ce jour-là, en pause ou non (null pour le dernier).
  */
 export function finDe<T extends AvecHeures>(blocs: T[], index: number): string | null {
   const propre = finPropre(blocs[index]);
   if (propre) return propre;
   const debut = blocs[index].heure.slice(0, 5);
-  const suivant = blocs.slice(index + 1).find((b) => b.actif !== false && b.heure.slice(0, 5) > debut);
+  const suivant = blocs.slice(index + 1).find((b) => b.heure.slice(0, 5) > debut);
   return suivant ? suivant.heure.slice(0, 5) : null;
 }
 

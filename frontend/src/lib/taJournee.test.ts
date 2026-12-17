@@ -37,10 +37,21 @@ describe('page Ta journée', () => {
     expect(blocsPourJour(rs, 1).map((b) => b.id_notification)).toEqual([2, 1, 3, 4]);
     expect(blocsPourJour(rs, 2).map((b) => b.id_notification)).toEqual([2]);
   });
-  it('la fin d’un bloc est le début du bloc actif suivant', () => {
+  it('la fin d’un bloc est le début du bloc suivant, même en pause', () => {
     const lun = blocsPourJour(rs, 1);
-    expect(finDe(lun, 1)).toBe('14:00'); // le bloc de 12:00 est en pause
+    expect(finDe(lun, 1)).toBe('12:00'); // le bloc de 12:00 est en pause : son créneau est libre
     expect(finDe(lun, 3)).toBeNull();
+  });
+  it('un bloc en pause n’allonge pas le bloc d’avant (douche 6 h 15 → 12 h, 17 déc.)', () => {
+    const jeudi = new Date(2026, 11, 17, 9, 0);
+    const matin = [
+      r(10, '06:15', '4'),
+      r(11, '07:00', '4', { actif: false }),
+      r(12, '12:00', '4'),
+    ];
+    const blocs = blocsDuJour(matin, jeudi);
+    expect(blocs.map((b) => [b.id, b.heureFin])).toEqual([[10, '07:00'], [12, null]]);
+    expect(situer(blocs, jeudi).courant).toBeNull(); // 9 h : temps libre, pas « douche »
   });
 });
 

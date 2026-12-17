@@ -61,6 +61,16 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
     return Token(access_token=access_token)
 
 
+@router.post("/renouveler", response_model=Token)
+def renouveler(current_user: Utilisateur = Depends(get_current_user)):
+    """Un jeton encore valide contre un jeton neuf (30 jours de plus).
+
+    L'appli l'appelle d'elle-même quand le jeton vieillit : tant que tu
+    ouvres Yiri au moins une fois par mois, tu restes connecté.
+    """
+    return Token(access_token=create_access_token(subject=str(current_user.id_utilisateur)))
+
+
 @router.get("/me", response_model=UtilisateurOut)
 def read_me(current_user: Utilisateur = Depends(get_current_user)):
     return current_user

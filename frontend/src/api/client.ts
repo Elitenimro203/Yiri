@@ -8,6 +8,17 @@
  * chaque composant qui fait un fetch — source classique de bugs incohérents.
  */
 
+import {
+  appliquerEnAttente,
+  estPassagere,
+  idRenvoye,
+  peutAttendre,
+  remplacerIdProvisoire,
+  reponseProvisoire,
+  type EnvoiEnAttente,
+  type Methode,
+} from '../lib/fileEnvoi';
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 const TOKEN_KEY = 'yiri_token';
@@ -20,9 +31,18 @@ export function setToken(token: string): void {
   localStorage.setItem(TOKEN_KEY, token);
 }
 
+/** Déconnexion volontaire : on oublie le jeton et les copies du téléphone. */
 export function clearToken(): void {
   localStorage.removeItem(TOKEN_KEY);
   oublierCopiesLocales();
+}
+
+/**
+ * Session expirée : on oublie seulement le jeton. Les copies du téléphone et
+ * les notes en attente d'envoi restent, elles repartiront après reconnexion.
+ */
+export function oublierJeton(): void {
+  localStorage.removeItem(TOKEN_KEY);
 }
 
 export class ApiError extends Error {
@@ -57,12 +77,15 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const { method = 'GET' } = options;
   if (method !== 'GET') {
     cacheLectures.clear();
+    if (!options.asForm && peutAttendre(path)) return ecritureEnFile<T>(path, options);
     return requeteReseau<T>(path, options);
   }
   const cle = `${getToken() ?? ''}|${path}`;
   const enCache = cacheLectures.get(cle);
   if (enCache && Date.now() - enCache.quand < DUREE_CACHE_MS) return enCache.promesse as Promise<T>;
-  const promesse = estAppli() ? lectureHorsLigneDabord<T>(path, options) : requeteReseau<T>(path, options);
+  const brute = estAppli() ? lectureHorsLigneDabord<T>(path, options) : requeteReseau<T>(path, options);
+  // Ce qui attend encore d'être envoyé apparaît déjà dans les listes.
+  const promesse = brute.then((d) => appliquerEnAttente(path, d, fileDuCompte()));
   cacheLectures.set(cle, { quand: Date.now(), promesse });
   promesse.catch(() => cacheLectures.delete(cle)); // une erreur n'est jamais gardée
   return promesse;
@@ -93,6 +116,12 @@ async function requeteReseau<T>(path: string, options: RequestOptions): Promise<
     headers,
     body: requestBody,
   });
+
+  // Jeton refusé (expiré) : on prévient une seule fois l'application, qui
+  // ramène à la connexion sans rien effacer de ce qui attend sur le téléphone.
+  if (response.status === 401 && token && !/^\/auth\/(login|google|register)/.test(path)) {
+    window.dispatchEvent(new CustomEvent('yiri:session-expiree'));
+  }
 
   // 204 No Content : rien à parser, sinon response.json() lèverait une erreur
   // sur un corps vide.
@@ -140,8 +169,15 @@ function oublierCopiesLocales(): void {
   } catch { /* rien */ }
 }
 
-function signalerHorsLigne(depuis: number | null): void {
-  window.dispatchEvent(new CustomEvent('yiri:hors-ligne', { detail: { depuis } }));
+export type RaisonHorsLigne = 'reseau' | 'lent' | 'serveur' | 'session';
+
+function signalerHorsLigne(depuis: number | null, raison: RaisonHorsLigne | null = null): void {
+  window.dispatchEvent(new CustomEvent('yiri:hors-ligne', { detail: { depuis, raison } }));
+}
+
+function raisonDe(e: unknown): RaisonHorsLigne {
+  if (e instanceof ApiError) return e.status === 401 ? 'session' : 'serveur';
+  return typeof navigator !== 'undefined' && navigator.onLine === false ? 'reseau' : 'serveur';
 }
 
 async function lectureHorsLigneDabord<T>(path: string, options: RequestOptions): Promise<T> {
@@ -152,18 +188,171 @@ async function lectureHorsLigneDabord<T>(path: string, options: RequestOptions):
   });
   const copie = lireCopie<T>(path);
   if (!copie) return reseau;
-  const repli = (): T => { signalerHorsLigne(copie.quand); return copie.donnees; };
+  const repli = (raison: RaisonHorsLigne): T => { signalerHorsLigne(copie.quand, raison); return copie.donnees; };
   return new Promise<T>((resolve, reject) => {
-    const minuteur = window.setTimeout(() => resolve(repli()), ATTENTE_MAX_MS);
+    const lent = typeof navigator !== 'undefined' && navigator.onLine === false ? 'reseau' : 'lent';
+    const minuteur = window.setTimeout(() => resolve(repli(lent)), ATTENTE_MAX_MS);
     reseau.then(
       (d) => { window.clearTimeout(minuteur); resolve(d); },
       (e) => {
         window.clearTimeout(minuteur);
-        // Le serveur a répondu « non » (session expirée…) : on ne masque pas ça.
-        if (e instanceof ApiError) reject(e); else resolve(repli());
+        // Session expirée ou serveur en panne : la copie du téléphone reste
+        // affichée. Seul un vrai « non » sur la demande elle-même (404…) remonte.
+        if (e instanceof ApiError && e.status !== 401 && e.status < 500) reject(e);
+        else resolve(repli(raisonDe(e)));
       },
     );
   });
+}
+
+/** Garde sur le téléphone les écrans principaux, pour qu'ils s'ouvrent sans réseau. */
+export function prechargerPourHorsLigne(): void {
+  if (!estAppli() || !getToken()) return;
+  ['/auth/me', '/notifications', '/constructions', '/observations', '/actions', '/bilans', '/seasons/active', '/revisites/a-revoir']
+    .forEach((p) => { void apiRequest(p).catch(() => {}); });
+}
+
+// ---------- File d'envoi : rien de ce que tu notes ne se perd ----------
+// Chaque note, avancée, point du soir ou changement de bloc est d'abord
+// écrit sur le téléphone, puis envoyé dans l'ordre. Si le serveur ne répond
+// pas en quelques secondes, l'écran avance quand même (réponse provisoire)
+// et l'envoi repart seul : retour du réseau, retour dans Yiri, reconnexion,
+// ou toutes les 30 secondes.
+
+const CLE_FILE = 'yiri_file_envoi';
+const ATTENTE_ENVOI_MS = 8_000;
+const NOUVEL_ESSAI_MS = 30_000;
+let utilisateurCourant: number | null = null;
+let envoiEnCours: Promise<void> | null = null;
+let nouvelEssai: number | null = null;
+const vraisIds = new Map<number, number>();
+const enAttenteDeReponse = new Map<string, { resolve: (v: unknown) => void; reject: (e: unknown) => void }>();
+
+interface EnvoiDuCompte extends EnvoiEnAttente { compte?: number | null }
+
+function lireFile(): EnvoiDuCompte[] {
+  try { return JSON.parse(localStorage.getItem(CLE_FILE) ?? '[]'); } catch { return []; }
+}
+
+function ecrireFile(file: EnvoiDuCompte[]): void {
+  try { localStorage.setItem(CLE_FILE, JSON.stringify(file)); } catch { /* rien */ }
+  window.dispatchEvent(new CustomEvent('yiri:file', { detail: { enAttente: file.length } }));
+}
+
+function fileDuCompte(): EnvoiDuCompte[] {
+  return lireFile().filter((e) => e.compte == null || e.compte === utilisateurCourant);
+}
+
+export function nombreEnAttente(): number {
+  return fileDuCompte().length;
+}
+
+/**
+ * Appelé par la session une fois la personne connue. Les envois d'un autre
+ * compte (téléphone prêté, changement de compte) sont écartés, jamais envoyés
+ * sous le mauvais nom.
+ */
+export function definirUtilisateurCourant(id: number | null): void {
+  utilisateurCourant = id;
+  if (id == null) return;
+  const file = lireFile();
+  const gardee = file.filter((e) => e.compte == null || e.compte === id).map((e) => ({ ...e, compte: id }));
+  if (gardee.length !== file.length || file.some((e) => e.compte == null)) ecrireFile(gardee);
+  void envoyerLaFile();
+}
+
+function nouvelId(): string {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function cheminAJour(path: string): string {
+  return path.replace(/\/(-\d+)(?=\/|$|\?)/g, (m, id) => {
+    const vrai = vraisIds.get(Number(id));
+    return vrai != null ? `/${vrai}` : m;
+  });
+}
+
+function ecritureEnFile<T>(path: string, options: RequestOptions): Promise<T> {
+  const method = (options.method ?? 'POST') as Methode;
+  const e: EnvoiDuCompte = {
+    id: nouvelId(),
+    path: cheminAJour(path),
+    method,
+    body: options.body,
+    quand: Date.now(),
+    compte: utilisateurCourant,
+    ...(method === 'POST' ? { idProvisoire: -Math.floor(Date.now() % 1e9) - Math.floor(Math.random() * 1000) } : {}),
+  };
+  ecrireFile([...lireFile(), e]);
+  const resultat = new Promise<T>((resolve, reject) => {
+    enAttenteDeReponse.set(e.id, { resolve: resolve as (v: unknown) => void, reject });
+  });
+  // Le serveur dort ou le réseau manque : l'écran avance quand même.
+  window.setTimeout(() => repondre(e.id, reponseProvisoire(e)), ATTENTE_ENVOI_MS);
+  void envoyerLaFile();
+  return resultat;
+}
+
+function repondre(id: string, valeur: unknown, erreur?: unknown): void {
+  const attente = enAttenteDeReponse.get(id);
+  if (!attente) return;
+  enAttenteDeReponse.delete(id);
+  if (erreur !== undefined) attente.reject(erreur); else attente.resolve(valeur);
+}
+
+function programmerNouvelEssai(): void {
+  if (nouvelEssai != null) return;
+  nouvelEssai = window.setTimeout(() => { nouvelEssai = null; void envoyerLaFile(); }, NOUVEL_ESSAI_MS);
+}
+
+/** Envoie, dans l'ordre, tout ce qui attend sur le téléphone. Ne lève jamais d'erreur. */
+export function envoyerLaFile(): Promise<void> {
+  if (envoiEnCours) return envoiEnCours;
+  if (!getToken() || utilisateurCourant == null) return Promise.resolve();
+  envoiEnCours = (async () => {
+    let bloque = false;
+    try {
+      for (;;) {
+        const e = fileDuCompte()[0];
+        if (!e) break;
+        try {
+          const reponse = await requeteReseau<unknown>(e.path, { method: e.method, body: e.body });
+          let reste = lireFile().filter((x) => x.id !== e.id);
+          if (e.method === 'POST' && e.idProvisoire != null) {
+            const vrai = idRenvoye(e.path, reponse);
+            if (vrai != null) {
+              vraisIds.set(e.idProvisoire, vrai);
+              reste = remplacerIdProvisoire(reste, e.idProvisoire, vrai);
+            }
+          }
+          ecrireFile(reste);
+          cacheLectures.clear();
+          repondre(e.id, reponse);
+        } catch (err) {
+          const statut = err instanceof ApiError ? err.status : null;
+          if (estPassagere(statut)) {
+            // Pas de réseau, serveur endormi, session expirée : on garde et on réessaie.
+            repondre(e.id, reponseProvisoire(e));
+            bloque = true;
+            programmerNouvelEssai();
+            break;
+          }
+          // Un vrai refus (données invalides…) : inutile de réessayer.
+          ecrireFile(lireFile().filter((x) => x.id !== e.id));
+          if (enAttenteDeReponse.has(e.id)) repondre(e.id, undefined, err);
+          else window.dispatchEvent(new CustomEvent('yiri:envoi-refuse', { detail: { path: e.path, detail: (err as Error).message } }));
+        }
+      }
+    } finally {
+      envoiEnCours = null;
+    }
+    if (!bloque && fileDuCompte().length > 0) void envoyerLaFile();
+  })();
+  return envoiEnCours;
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => { void envoyerLaFile(); });
 }
 
 /**

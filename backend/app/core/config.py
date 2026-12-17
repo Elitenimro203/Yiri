@@ -22,7 +22,10 @@ class Settings:
     # ID client OAuth Google (public) : sert à vérifier que le jeton Google a bien
     # été émis pour Yiri. Vide = connexion Google désactivée.
     GOOGLE_CLIENT_ID: str = os.environ.get("GOOGLE_CLIENT_ID", "")
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
+    # 30 jours : l'appli Android garde la session (et renouvelle le jeton via
+    # /auth/renouveler). Avec 60 minutes, les notes du soir partaient en
+    # « 401 » et ne s'enregistraient pas (observé le 16 déc. 2026).
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES", str(60 * 24 * 30)))
     # CSV d'origines autorisées, ex: "https://mon-app.vercel.app,http://localhost:5173"
     # Défaut "*" pour le dev local — à restreindre en prod via la variable d'env.
     ALLOWED_ORIGINS: list[str] = [
