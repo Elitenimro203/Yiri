@@ -818,6 +818,7 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .yiri .y-ambiances { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .yiri button.y-ambiance { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--y-line); background: var(--y-bg); color: var(--y-ink); font: inherit; text-align: left; cursor: pointer; }
 .yiri .y-ambiance-nom { font-size: 16px; font-weight: 600; }
+.yiri .y-ambiance-habituelle { font-weight: 500; color: var(--y-accent); }
 .yiri button.y-ambiance-vide { border-style: dashed; }
 .yiri .y-ambiance-edition { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--y-line); }
 .yiri button.y-lien-discret { align-self: flex-start; border: none; background: none; color: var(--y-ink-muted); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 0; }

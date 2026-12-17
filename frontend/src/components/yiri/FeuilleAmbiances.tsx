@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Ambiance, enregistrerAmbiances, listerAmbiances } from '../../api/ambiances';
 import { ouvrirMusique } from '../../natif/alarmes';
+import { compteCourant } from '../../api/client';
+import { favorite, lireChoix, momentDe, ordonner, retenirChoix, scores } from '../../lib/memoireAmbiances';
 
 // « ▶ Musique » : l'envie du moment, en un geste. Yiri ouvre la playlist
 // choisie dans Boomplay (ou YouTube…), qui s'enchaîne toute seule. Yiri ne
@@ -8,7 +10,12 @@ import { ouvrirMusique } from '../../natif/alarmes';
 
 const lienValide = (l: string) => /^https?:\/\//.test(l.trim());
 
-export default function FeuilleAmbiances({ onFermer, proposee }: { onFermer: () => void; proposee?: string | null }) {
+export interface ContexteBloc {
+  libelle: string;
+  heure: string; // "HH:MM"
+}
+
+export default function FeuilleAmbiances({ onFermer, proposee, bloc }: { onFermer: () => void; proposee?: string | null; bloc?: ContexteBloc | null }) {
   const [ambiances, setAmbiances] = useState<Ambiance[] | null>(null);
   const [edition, setEdition] = useState(false);
   const [brouillon, setBrouillon] = useState<Ambiance[]>([]);
@@ -52,7 +59,21 @@ export default function FeuilleAmbiances({ onFermer, proposee }: { onFermer: () 
     }
   }
 
-  const liste = ambiances ?? [];
+  // Ce que tu choisis d'habitude pour ce bloc, à ce moment de la journée.
+  const moment = momentDe(bloc?.heure ?? new Date().getHours());
+  const poids = bloc ? scores(lireChoix(compteCourant()), bloc.libelle, moment, Date.now()) : new Map<string, number>();
+  const liste = ordonner(ambiances ?? [], poids);
+  const habituelle = bloc ? favorite(poids) : null;
+
+  function lancer(a: Ambiance) {
+    if (bloc) retenirChoix(compteCourant(), { bloc: bloc.libelle, moment, ambiance: a.nom, quand: Date.now() });
+    void ouvrirMusique(a.lien);
+  }
+  function lancerPrevue(lien: string) {
+    const a = (ambiances ?? []).find((x) => x.lien.trim() === lien.trim());
+    if (a) lancer(a);
+    else void ouvrirMusique(lien);
+  }
   return (
     <div className="y-voile" onClick={onFermer}>
       <section className="y-feuille y-fiche" role="dialog" aria-modal="true" aria-label="Musique" onClick={(e) => e.stopPropagation()}>
@@ -63,15 +84,15 @@ export default function FeuilleAmbiances({ onFermer, proposee }: { onFermer: () 
         {!edition && (
           <>
             {proposee && lienValide(proposee) && (
-              <button type="button" className="y-btn y-btn-principal" onClick={() => void ouvrirMusique(proposee)}>▶ L’ambiance prévue pour ce bloc</button>
+              <button type="button" className="y-btn y-btn-principal" onClick={() => lancerPrevue(proposee)}>▶ L’ambiance prévue pour ce bloc</button>
             )}
             {ambiances == null && <p className="y-caption y-muted">Chargement…</p>}
             <ul className="y-ambiances" role="list">
               {liste.map((a, i) => (
                 <li key={i}>
                   {lienValide(a.lien) ? (
-                    <button type="button" className="y-ambiance" onClick={() => void ouvrirMusique(a.lien)}>
-                      <span className="y-ambiance-nom">▶ {a.nom}</span>
+                    <button type="button" className="y-ambiance" onClick={() => lancer(a)}>
+                      <span className="y-ambiance-nom">▶ {a.nom}{a.nom === habituelle && <span className="y-ambiance-habituelle"> · ton choix habituel ici</span>}</span>
                       {a.detail && <span className="y-caption y-muted">{a.detail}</span>}
                     </button>
                   ) : (

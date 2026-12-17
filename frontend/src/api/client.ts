@@ -252,6 +252,11 @@ export function nombreEnAttente(): number {
  * compte (téléphone prêté, changement de compte) sont écartés, jamais envoyés
  * sous le mauvais nom.
  */
+/** Le compte connecté, pour ranger ce qui reste sur le téléphone. */
+export function compteCourant(): number | null {
+  return utilisateurCourant;
+}
+
 export function definirUtilisateurCourant(id: number | null): void {
   utilisateurCourant = id;
   if (id == null) return;

@@ -99,7 +99,7 @@ export default function TaJournee({ rappels, constructions, variante = 'carte' }
           ▶ Musique
         </button>
       )}
-      {musique && <FeuilleAmbiances onFermer={fermerMusique} proposee={courant?.musique} />}
+      {musique && <FeuilleAmbiances onFermer={fermerMusique} proposee={courant?.musique} bloc={courant ? { libelle: courant.libelle, heure: courant.heure } : null} />}
       {courant && prog && <Link to="/concentration" className="y-maintenant-concentrer">Me concentrer sur ce bloc</Link>}
     </div>
   );
