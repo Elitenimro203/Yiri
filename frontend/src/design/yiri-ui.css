@@ -825,6 +825,9 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .yiri [data-teinte='lagune'] { --t1: #2BA896; --t2: #0C3A3B; }
 .yiri [data-teinte='sable'] { --t1: #D6AF84; --t2: #5E3F28; }
 .yiri .y-amb { gap: var(--y-space-4); }
+.yiri.y-amb-racine { position: fixed; inset: 0; z-index: 200; min-height: 0; background: transparent; }
+.yiri .y-amb .y-fiche-fermer { z-index: 3; }
+.yiri .y-amb-son-retirer { flex: none; width: 32px; height: 32px; border: none; border-radius: 50%; background: transparent; color: var(--y-ink-muted); font-size: 20px; cursor: pointer; }
 .yiri .y-amb-tete { display: flex; flex-direction: column; gap: 4px; }
 .yiri .y-amb-contexte { margin: 0 0 0 56px; font-size: 14px; color: var(--y-ink-muted); }
 .yiri .y-amb-contexte strong { color: var(--y-ink); font-weight: 600; }

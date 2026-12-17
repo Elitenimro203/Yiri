@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Ambiance, Son, TEINTES, Teinte, enregistrerAmbiances, listerAmbiances, sonsDe, teinteDe } from '../../api/ambiances';
 import { ouvrirMusique } from '../../natif/alarmes';
 import { compteCourant } from '../../api/client';
@@ -45,23 +46,30 @@ export default function FeuilleAmbiances({ onFermer, proposee, bloc, ranger }: {
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   // Ranger un son
-  const [texte, setTexte] = useState(ranger ?? '');
+  const [texte, setTexte] = useState(ranger ? lienDans(ranger) ?? ranger : '');
   const [titre, setTitre] = useState(ranger ? titreDans(ranger) : '');
   const [cible, setCible] = useState<number | 'nouvelle' | null>(null);
   const [nouveauNom, setNouveauNom] = useState('');
   // Fiche d'une ambiance
   const [brouillon, setBrouillon] = useState<Ambiance | null>(null);
   const fermer = useRef<HTMLButtonElement>(null);
+  // La feuille s'affiche au-dessus de tout (barre du bas comprise) : elle est
+  // posée à la racine du document, avec le thème de l'écran qui l'ouvre.
+  const ancre = useRef<HTMLSpanElement>(null);
+  const [theme, setTheme] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    setTheme(ancre.current?.closest('[data-yiri-theme]')?.getAttribute('data-yiri-theme') ?? 'blanc');
+  }, []);
 
   useEffect(() => {
     listerAmbiances().then(setAmbiances).catch(() => setAmbiances([]));
-    fermer.current?.focus();
     const echap = (e: KeyboardEvent) => e.key === 'Escape' && onFermer();
     window.addEventListener('keydown', echap);
     const ancien = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', echap); document.body.style.overflow = ancien; };
   }, [onFermer]);
+  useEffect(() => { if (theme) fermer.current?.focus(); }, [theme]);
 
   const liste0 = ambiances ?? [];
   // Ce que tu choisis d'habitude pour ce bloc, à ce moment de la journée.
@@ -123,8 +131,10 @@ export default function FeuilleAmbiances({ onFermer, proposee, bloc, ranger }: {
     }
   }
   function changerTexte(t: string) {
-    setTexte(t);
-    if (!titre.trim()) setTitre(titreDans(t));
+    // On garde le lien seul dans le champ, et le titre que le partage donne.
+    const l = lienDans(t);
+    setTexte(l ?? t);
+    if (l && !titre.trim()) setTitre(titreDans(t));
   }
   const lien = lienDans(texte) ?? '';
   const reconnu = lien ? reconnaitre(lien) : null;
@@ -157,7 +167,9 @@ export default function FeuilleAmbiances({ onFermer, proposee, bloc, ranger }: {
     <button type="button" className="y-amb-retour" onClick={() => setVue({ nom: 'envie' })}>← Ambiances</button>
   );
 
-  return (
+  if (!theme) return <span ref={ancre} hidden />;
+  return createPortal(
+    <div className="yiri y-amb-racine" data-yiri-theme={theme}>
     <div className="y-voile" onClick={onFermer}>
       <section className="y-feuille y-fiche y-amb" role="dialog" aria-modal="true" aria-label="Musique" onClick={(e) => e.stopPropagation()}>
         <div className="y-feuille-poignee" aria-hidden="true" />
@@ -284,7 +296,7 @@ export default function FeuilleAmbiances({ onFermer, proposee, bloc, ranger }: {
                       {r && <span className="y-amb-carte-meta"><span className={`y-amb-genre${r.enchaine ? '' : ' y-amb-genre-seul'}`}>{NOM_GENRE[r.genre]}</span>{r.service}</span>}
                     </span>
                     <button type="button" className="y-amb-son-jouer" aria-label={`Écouter ${nomDuSon(s)}`} onClick={() => void ouvrirMusique(s.lien)}>▶</button>
-                    <button type="button" className="y-lien-discret" onClick={() => setBrouillon({ ...brouillon, sons: (brouillon.sons ?? []).filter((_, k) => k !== j) })}>Retirer</button>
+                    <button type="button" className="y-amb-son-retirer" aria-label={`Retirer ${nomDuSon(s)}`} onClick={() => setBrouillon({ ...brouillon, sons: (brouillon.sons ?? []).filter((_, k) => k !== j) })}>×</button>
                   </li>
                 );
               })}
@@ -299,5 +311,7 @@ export default function FeuilleAmbiances({ onFermer, proposee, bloc, ranger }: {
         )}
       </section>
     </div>
+    </div>,
+    document.body,
   );
 }
