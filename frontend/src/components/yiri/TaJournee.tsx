@@ -101,7 +101,7 @@ export default function TaJournee({ rappels, constructions, variante = 'carte' }
         <div className="y-maintenant-actions">
           {prog ? (
             <Link to="/concentration" className="y-maintenant-entrer">
-              <span className="y-maintenant-entrer-disque" aria-hidden="true" />Entrer dans le bloc
+              <span className="y-maintenant-entrer-onde" aria-hidden="true"><i /><i /><i /><i /><i /></span>Entrer dans le bloc
             </Link>
           ) : null}
           <button type="button" className={prog ? 'y-maintenant-son' : 'y-maintenant-concentrer y-maintenant-musique'} aria-label="Musique d’ambiance" onClick={() => setMusique(true)}>

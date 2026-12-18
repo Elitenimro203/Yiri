@@ -1146,3 +1146,10 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 @media (prefers-reduced-motion: reduce) {
   .yiri .y-poch-vivant .y-poch-soleil, .yiri .y-poch-vivant .y-poch-trame, .yiri .y-poch-vivant .y-poch-barre { animation: none; }
 }
+
+/* Sur Aujourd'hui : la petite onde du bouton « Entrer dans le bloc ». */
+.yiri .y-maintenant-entrer-onde { display: inline-flex; align-items: center; gap: 2px; height: 20px; }
+.yiri .y-maintenant-entrer-onde i { display: block; width: 3px; border-radius: 2px; background: var(--y-accent); }
+.yiri .y-maintenant-entrer-onde i:nth-child(1), .yiri .y-maintenant-entrer-onde i:nth-child(5) { height: 7px; }
+.yiri .y-maintenant-entrer-onde i:nth-child(2), .yiri .y-maintenant-entrer-onde i:nth-child(4) { height: 13px; }
+.yiri .y-maintenant-entrer-onde i:nth-child(3) { height: 19px; }

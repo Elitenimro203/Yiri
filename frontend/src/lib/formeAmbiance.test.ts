@@ -12,8 +12,8 @@ describe('forme des ambiances', () => {
     };
   });
 
-  it('garde le disque par défaut', () => {
-    expect(lireForme('')).toBe('disque');
+  it('dessine les ambiances en onde par défaut', () => {
+    expect(lireForme('')).toBe('onde');
   });
 
   it('retient la forme demandée dans l’adresse', () => {
@@ -22,7 +22,7 @@ describe('forme des ambiances', () => {
   });
 
   it('ignore une forme inconnue', () => {
-    expect(lireForme('?forme=carre')).toBe('disque');
+    expect(lireForme('?forme=carre')).toBe('onde');
   });
 
   it('donne à chaque ambiance une onde et un motif stables', () => {

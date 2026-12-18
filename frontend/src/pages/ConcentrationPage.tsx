@@ -46,7 +46,7 @@ export default function ConcentrationPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const forme = useMemo(() => lireForme(location.search), [location.search]);
-  const large = forme === 'disque' ? 76 : 92;
+  const large = forme === 'disque' ? 76 : 92; // une onde se tient en carte, un disque en rond
   const compte = compteCourant();
   const jour = aujourdhuiLocal();
   const [rappels, setRappels] = useState<Rappel[]>([]);

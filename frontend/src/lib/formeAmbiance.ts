@@ -1,4 +1,5 @@
-// Comment Yiri dessine une ambiance : en disque, en lumière, en tissage ou en onde.
+// Comment Yiri dessine une ambiance : en onde (le choix de Peniel, 18 déc.),
+// en disque, en lumière ou en tissage.
 // Le choix reste sur le téléphone. « ?forme=… » dans l'adresse permet de
 // comparer les formes (maquettes) et retient celle qu'on regarde.
 
@@ -22,7 +23,7 @@ export function lireForme(recherche?: string): Forme {
   } catch {
     /* stockage indisponible : forme par défaut */
   }
-  return 'disque';
+  return 'onde';
 }
 
 /** Un nombre stable tiré du nom, pour que chaque ambiance garde son motif. */
