@@ -92,7 +92,7 @@ export default function LoginPage() {
   const inscription = mode === 'inscription';
 
   return (
-    <main className="yiri y-auth" data-yiri-theme={apparence.theme}>
+    <main className="yiri y-auth" data-zone="programme" data-yiri-theme={apparence.theme}>
       <div className="y-auth-colonne">
         <p className="y-rail-marque" style={{ padding: 0 }}>Yiri</p>
 

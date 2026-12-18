@@ -98,7 +98,7 @@ export default function VeilleePage() {
   const phraseFinale = compte.trim() || garde.trim() || surprise.trim();
 
   return (
-    <main className="yiri y-veillee" data-yiri-theme="noir" data-yiri-pret={pret ? '1' : '0'}>
+    <main className="yiri y-veillee" data-zone="soir" data-yiri-theme="noir" data-yiri-pret={pret ? '1' : '0'}>
       <div className="y-veillee-halo" aria-hidden="true" />
       <div className="y-veillee-page">
         <header className="y-veillee-haut">

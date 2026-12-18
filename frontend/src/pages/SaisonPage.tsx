@@ -90,7 +90,7 @@ export default function SaisonPage() {
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
       <Sidebar />
-      <main className="page-main yiri" data-yiri-theme={apparence.theme} data-yiri-pret={pret ? '1' : '0'} style={{ flex: 1, width: '100%', padding: 0 }}>
+      <main className="page-main yiri" data-zone="construire" data-yiri-theme={apparence.theme} data-yiri-pret={pret ? '1' : '0'} style={{ flex: 1, width: '100%', padding: 0 }}>
         <div className="y-page">
           {!pret && <p className="y-muted">Chargement…</p>}
           {erreur && <p className="y-erreur" role="alert">{erreur}</p>}

@@ -72,7 +72,7 @@ export default function ReflexionPage() {
   const champTexte = etape === 1 ? [remarque, setRemarque] as const : etape === 2 ? [comprehension, setComprehension] as const : etape === 4 ? [changement, setChangement] as const : null;
 
   return (
-    <main className="yiri y-veillee" data-yiri-theme="noir">
+    <main className="yiri y-veillee" data-zone="soir" data-yiri-theme="noir">
       <div className="y-veillee-halo" aria-hidden="true" />
       <div className="y-veillee-page">
         <header className="y-veillee-haut">

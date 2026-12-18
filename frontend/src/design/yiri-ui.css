@@ -1213,3 +1213,111 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .yiri .y-flow-dedans .y-flow-geant { margin-top: auto; }
 .yiri .y-flow-flow::after { background: radial-gradient(55% 60% at 50% 70%, color-mix(in srgb, var(--t1) 48%, transparent), transparent 72%); }
 .yiri .y-flow-ensuite-heure { font-family: var(--y-font-sans); font-weight: 700; font-size: 28px; letter-spacing: -0.045em; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   LA LIGNE DE YIRI (18 déc.) : un socle commun, une ambiance par zone.
+   Socle : Fraunces pour tout ce qui est grand (titres, heures, chiffres),
+   Inter pour tout ce qui sert ; l'italique est réservé à ta voix (tes
+   intentions, tes remarques, ce que tu as appris). Bleu profond pour la
+   base, une seule lumière en plus : la teinte du bloc. Un bouton principal
+   couleur d'encre, une seule forme de carte, un mouvement lent.
+   Zones (data-zone) : programme (net), bloc (immersif), construire
+   (le temps long), soir (calme).
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Socle : couleurs. Clair un peu bleuté, Nuit en bleu-noir (plus de noir neutre). */
+.yiri, .yiri[data-yiri-theme="blanc"] {
+  --y-bg: #F5F6FA; --y-surface: #FFFFFF; --y-ink: #0B1230; --y-ink-muted: #5A6380; --y-line: #E2E5EE;
+  --y-accent: #2346B8; --y-link: #2346B8;
+  --y-carte-bord: 1px solid #E2E5EE; --y-carte-ombre: 0 1px 2px rgba(11, 18, 48, 0.04), 0 10px 28px rgba(11, 18, 48, 0.05);
+  --y-glass: rgba(245, 246, 250, 0.78);
+}
+.yiri[data-yiri-theme="noir"] {
+  --y-bg: #060A17; --y-surface: #0E1427; --y-ink: #EEF1FA; --y-ink-muted: #8D96B2; --y-line: #1C2442;
+  --y-accent: #3D63E6; --y-link: #8EA6FF; --y-on-accent-muted: #D3DCFA;
+  --y-carte-bord: 1px solid rgba(238, 241, 250, 0.08); --y-carte-ombre: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --y-glass: rgba(10, 15, 32, 0.74); --y-glass-border: rgba(238, 241, 250, 0.1);
+}
+.yiri { --y-rayon-carte: 24px; --y-titre-poids: 500; --y-chiffre-poids: 600; --y-doux: cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Socle : typographie. Les grands titres en Fraunces 500, plus nets que le 300. */
+.yiri .y-entete-titre, .yiri .y-journee-h1, .yiri .y-journee-titre, .yiri .y-maintenant-titre, .yiri .y-maintenant-bandeau-titre,
+.yiri .y-frise-courant-titre, .yiri .y-saison-titre, .yiri .y-portrait-nom, .yiri .y-chemin-titre, .yiri .y-chemin-bande-titre,
+.yiri .y-fiche-titre, .yiri .y-tuile-texte, .yiri .y-title-card, .yiri .y-accueil-titre, .yiri .y-signes-titre, .yiri .y-telephone-titre,
+.yiri .y-refl-entree-titre, .yiri .y-premier-question, .yiri .y-premier-consigne, .yiri .y-concentration-bloc, .yiri .y-amb-vedette-nom, .yiri .y-amb-entete-nom {
+  font-weight: var(--y-titre-poids); font-variation-settings: 'opsz' 144; letter-spacing: -0.035em;
+}
+/* Une question posée par Yiri n'est pas ta voix : droite, pas en italique. */
+.yiri .y-question { font-style: normal; font-weight: var(--y-titre-poids); letter-spacing: -0.035em; font-variation-settings: 'opsz' 144; }
+/* Les chiffres et les heures : Fraunces 600, chiffres alignés. */
+.yiri .y-numeral-day, .yiri .y-anneau-chiffre, .yiri .y-anneau-valeur, .yiri .y-saison-chiffre, .yiri .y-tuile-heure, .yiri .y-rappel-heure,
+.yiri .y-chemin-date-num, .yiri .y-journee-pastille-date, .yiri .y-signes-heure, .yiri .y-concentration-reste, .yiri .y-frise-progres > span:last-child,
+.yiri .y-flow-reste, .yiri .y-flow-ensuite-heure, .yiri .y-flow-tuile-val {
+  font-family: var(--y-font-display); font-weight: var(--y-chiffre-poids); font-variation-settings: 'opsz' 144;
+  font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.04em;
+}
+.yiri .y-overline { letter-spacing: 0.16em; }
+
+/* Socle : boutons. Le bouton principal prend la couleur de l'encre ; le bleu
+   reste pour l'état (ce qui est en cours, ce qui est choisi). */
+.yiri .y-btn-principal, .yiri .y-fab { background: var(--y-ink); color: var(--y-bg); box-shadow: 0 12px 28px rgba(11, 18, 48, 0.18); }
+.yiri.y-auth .y-auth-form .y-btn { box-shadow: 0 12px 28px rgba(11, 18, 48, 0.18); }
+
+/* Socle : une seule forme de carte. */
+.yiri .y-tuile, .yiri .y-saison-fil, .yiri .y-saison-appris, .yiri .y-chemin-traces, .yiri .y-portrait-semaine,
+.yiri .y-carte, .yiri .y-carte-construction {
+  border-radius: var(--y-rayon-carte);
+}
+.yiri .y-tuile, .yiri .y-saison-fil, .yiri .y-saison-appris, .yiri .y-chemin-traces, .yiri .y-portrait-semaine {
+  background: var(--y-surface); border: var(--y-carte-bord); box-shadow: var(--y-carte-ombre);
+}
+
+/* Socle : mouvement. Tout arrive doucement, rien ne rebondit. */
+@keyframes y-arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.yiri[data-zone] .y-page > * { animation: y-arrive 0.5s var(--y-doux) both; }
+.yiri[data-zone] .y-page > *:nth-child(2) { animation-delay: 0.05s; }
+.yiri[data-zone] .y-page > *:nth-child(3) { animation-delay: 0.1s; }
+.yiri[data-zone] .y-page > *:nth-child(n+4) { animation-delay: 0.15s; }
+@media (prefers-reduced-motion: reduce) { .yiri[data-zone] .y-page > * { animation: none; } }
+
+/* ── Zone « programme » (Aujourd'hui, Ta journée) : net et précis ───────────
+   Fond clair, cartes blanches à filet fin, heures en grand. Le bloc en cours
+   est la seule carte pleine, en bleu profond, sans halo qui flotte. */
+.yiri[data-zone='programme'] .y-maintenant, .yiri[data-zone='programme'] .y-frise-courant {
+  border-radius: 28px;
+  background: radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, #FFFFFF 16%, var(--y-accent)) 0%, transparent 70%), color-mix(in srgb, #0B1230 22%, var(--y-accent));
+  box-shadow: 0 22px 44px color-mix(in srgb, var(--y-accent) 24%, transparent);
+}
+.yiri[data-zone='programme'] .y-maintenant::before, .yiri[data-zone='programme'] .y-frise-courant::before { opacity: 0.45; }
+.yiri[data-zone='programme'] .y-journee-h1, .yiri[data-zone='programme'] .y-entete-titre { font-size: clamp(38px, 11vw, 46px); line-height: 1; }
+.yiri[data-zone='programme'] .y-journee-pastille { border-radius: 18px; }
+
+/* ── Zone « construire » (Constructions, Saison, Ton chemin) : le temps long ─
+   Grands chiffres en bleu, tuiles en grille, le fil de la Saison bien lisible. */
+.yiri[data-zone='construire'] .y-saison-chiffre, .yiri[data-zone='construire'] .y-tuile-heure { font-size: 64px; line-height: 0.95; color: var(--y-accent); }
+.yiri[data-zone='construire'] .y-saison-titre, .yiri[data-zone='construire'] .y-portrait-nom { font-size: clamp(40px, 12vw, 52px); line-height: 0.98; }
+.yiri[data-zone='construire'] .y-tuile-sombre { border-radius: 28px; }
+
+/* ── Zone « soir » (Veillée, Réflexion, Ça te revient) : calme ──────────────
+   Toujours en Nuit, des titres plus légers (400), une seule lumière basse. */
+.yiri[data-zone='soir'] { --y-titre-poids: 400; }
+.yiri[data-zone='soir'].y-veillee, .yiri[data-zone='soir'] { background: radial-gradient(120% 60% at 50% 110%, color-mix(in srgb, var(--y-accent) 22%, transparent), transparent 70%), var(--y-bg); }
+.yiri[data-zone='soir'] .y-veillee-titre { font-weight: 400; letter-spacing: -0.03em; font-variation-settings: 'opsz' 144; }
+.yiri[data-zone='soir'] .y-btn-principal { background: var(--y-ink); color: var(--y-bg); }
+
+/* ── Zone « bloc » (seuil, dans le bloc, sortie, musique) : immersif ────────
+   Même nuit bleue que le reste, la teinte de l'ambiance comme seule lumière,
+   le nom du bloc en très grand, en Fraunces comme tout titre de Yiri. */
+.yiri.y-flow[data-zone='bloc'] { background: #060A17; }
+.yiri[data-zone='bloc'] .y-flow-titre {
+  font-family: var(--y-font-display); font-weight: 500; font-variation-settings: 'opsz' 144;
+  font-size: clamp(50px, 15vw, 64px); line-height: 0.92; letter-spacing: -0.045em;
+}
+.yiri[data-zone='bloc'] .y-flow-geant {
+  font-family: var(--y-font-display); font-weight: 500; font-variation-settings: 'opsz' 144;
+  font-size: clamp(64px, 21vw, 96px); line-height: 0.86; letter-spacing: -0.05em;
+}
+.yiri[data-zone='bloc'] .y-flow-titre-suite, .yiri[data-zone='bloc'] .y-flow-geant-suite { font-weight: 300; }
+.yiri[data-zone='bloc'] .y-flow-tuile-val { font-size: 38px; letter-spacing: -0.04em; }
+.yiri[data-zone='bloc'] .y-flow-ensuite-heure { font-size: 32px; }
+.yiri[data-zone='bloc'] .y-flow-tuile, .yiri[data-zone='bloc'] .y-flow-carte-verre, .yiri[data-zone='bloc'] .y-flow-dedans .y-flow-lecteur { border-radius: var(--y-rayon-carte); }

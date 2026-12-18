@@ -59,7 +59,7 @@ export default function RevientPage() {
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
       <Sidebar />
-      <main className="page-main yiri" data-yiri-theme={apparence.theme} data-yiri-pret={pret ? '1' : '0'} style={{ flex: 1, width: '100%', padding: 0 }}>
+      <main className="page-main yiri" data-zone="soir" data-yiri-theme={apparence.theme} data-yiri-pret={pret ? '1' : '0'} style={{ flex: 1, width: '100%', padding: 0 }}>
         <div className="y-page y-revient">
           <header className="y-revient-haut">
             <Link to="/today" className="y-lien">‹ Aujourd'hui</Link>

@@ -225,6 +225,7 @@ export default function ConcentrationPage() {
     <main
       className={`yiri y-flow y-flow-${etape}${calme ? ' y-flow-calme' : ''}`}
       data-yiri-theme="noir"
+      data-zone="bloc"
       data-teinte={teinte}
       onPointerDown={etape === 'flow' ? reveiller : undefined}
     >

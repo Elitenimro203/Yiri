@@ -155,6 +155,7 @@ export default function TodayPage() {
 
       <main
         className="page-main yiri"
+        data-zone="programme"
         data-yiri-theme={humeur === 'soir' ? 'noir' : apparence.theme}
         data-humeur={humeur}
         data-yiri-pret={pret ? '1' : '0'}
