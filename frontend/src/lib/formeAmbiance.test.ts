@@ -2,7 +2,15 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import { hauteursOnde, lireForme, motifTissage } from './formeAmbiance';
 
 describe('forme des ambiances', () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    const m = new Map<string, string>();
+    (globalThis as { localStorage?: unknown }).localStorage = {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+      removeItem: (k: string) => void m.delete(k),
+      clear: () => m.clear(),
+    };
+  });
 
   it('garde le disque par défaut', () => {
     expect(lireForme('')).toBe('disque');
