@@ -1,3 +1,4 @@
+import { avecPremier } from '../lib/premier';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
@@ -52,7 +53,7 @@ export default function RevientPage() {
   }
 
   const jourObs = donnee?.observation.date_creation.slice(0, 10) ?? aujourdhui;
-  const dateLongue = new Date(`${jourObs}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  const dateLongue = avecPremier(new Date(`${jourObs}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }));
   // « Tient depuis » : depuis le jour où tu l'as remarquée.
   const tientDepuis = duree(ecartEnJours(jourObs, aujourdhui));
 

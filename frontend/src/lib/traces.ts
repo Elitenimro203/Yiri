@@ -49,7 +49,7 @@ export function construireFil(
   for (const d of decisions) {
     const jour = jourCalendaire(d.dateCreation);
     if (!jour) continue;
-    const texte = d.remarque ? `Décidé : ${d.libelle.toLowerCase()} — ${d.remarque}` : `Décidé : ${d.libelle.toLowerCase()}`;
+    const texte = d.remarque ? `Décidé : ${d.libelle.toLowerCase()} · ${d.remarque}` : `Décidé : ${d.libelle.toLowerCase()}`;
     traces.push({ cle: `d-${d.id}`, type: 'decision', jour, texte, idConstruction: d.idConstruction });
   }
   // Tri stable par jour décroissant ; à jour égal, l'ordre d'arrivée est conservé.

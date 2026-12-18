@@ -1348,3 +1348,22 @@ body:has(.yiri[data-yiri-theme='noir']) .y-hors-ligne[data-etat='hors'] .y-hors-
 @media (prefers-reduced-motion: reduce) { .y-hors-ligne, .y-hors-ligne[data-etat='attente'] .y-hors-ligne-point { animation: none; } }
 /* La pastille ne recouvre rien : la page descend d'une ligne tant qu'elle est là. */
 body:has(.y-hors-ligne) #root { padding-top: 38px; transition: padding-top 300ms ease; }
+
+/* ──────────────────────────────────────────────────────────────
+   AUDIT DES ÉCRANS (18 déc.) : ce qui s'écartait de la ligne.
+   ────────────────────────────────────────────────────────────── */
+/* L'italique est réservé à sa voix : les titres de feuille parlent pour Yiri. */
+.yiri .y-title-sheet { font-style: normal; font-weight: var(--y-titre-poids, 500); letter-spacing: -0.012em; }
+/* Retirer, abandonner : des décisions justes, pas des alarmes. Plus de rouge. */
+.yiri .y-fiche-actions button.y-danger { color: var(--y-ink-muted); }
+.yiri .y-choix-grave > span:first-child { color: var(--y-ink); }
+/* Les jours d'un bloc : la teinte d'encre légère, le bleu plein reste pour « maintenant ». */
+.yiri .y-fiche-jours li { background: transparent; border: 1px solid var(--y-line); color: var(--y-ink-muted); }
+.yiri .y-fiche-jours li.y-on { background: color-mix(in srgb, var(--y-accent) 12%, transparent); border-color: transparent; color: var(--y-accent); }
+/* Une phrase trop longue pour sa tuile finit proprement. */
+.yiri .y-tuile .y-tuile-texte, .yiri .y-tuile .y-quote { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+/* La musique du bloc : sa pochette, son nom, comme dans « Entrer dans le bloc ». */
+.yiri button.y-fiche-son { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 16px 10px 10px; border: 1px solid var(--y-line); border-radius: 20px; background: var(--y-surface); color: var(--y-ink); font: inherit; text-align: left; cursor: pointer; }
+.yiri .y-fiche-son .y-poch { border-radius: 12px; flex: none; }
+.y-fiche-son-texte { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.y-fiche-son-nom { font-family: var(--y-font-display); font-size: 18px; line-height: 1.2; }

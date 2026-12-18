@@ -1,3 +1,4 @@
+import { avecPremier } from './premier';
 import type { TrajectoryEvent } from '../api/trajectory';
 import { couleurFil } from './fils';
 import { ecartEnJours } from './dates';
@@ -60,7 +61,7 @@ export function enseignement(evenements: TrajectoryEvent[], idConstruction: numb
 }
 
 const jourLong = (jour: string) =>
-  new Date(`${jour.slice(0, 10)}T00:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  avecPremier(new Date(`${jour.slice(0, 10)}T00:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }));
 
 /** « Depuis le 16 décembre 2026 », ou « Du 16 décembre 2026 au 14 mars 2027 » quand une fin est posée. */
 export function periodeSaison(debut: string, fin: string | null): string {

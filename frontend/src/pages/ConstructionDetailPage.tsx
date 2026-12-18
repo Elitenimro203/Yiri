@@ -1,3 +1,4 @@
+import { avecPremier } from '../lib/premier';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
@@ -226,7 +227,7 @@ export default function ConstructionDetailPage() {
                 </span>
                 <h1 className="y-portrait-nom">{construction.nom}</h1>
                 <p className="y-body y-muted">
-                  {construction.date_creation ? `Depuis le ${new Date(construction.date_creation).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : 'Ta Construction'}
+                  {construction.date_creation ? `Depuis le ${avecPremier(new Date(construction.date_creation).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }))}` : 'Ta Construction'}
                   {derniereDate && ` · dernière trace ${libelleJourRelatif(derniereDate, aujourdhui).toLowerCase()}`}
                 </p>
                 {construction.intention && <p className="y-body">{construction.intention}</p>}

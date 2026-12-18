@@ -90,7 +90,9 @@ export default function ReflectionsPage() {
                       <div className="y-chemin-date" aria-hidden="true"><span className="y-caption y-muted">{JOURS_COURTS[d.getDay()]}</span><span className="y-chemin-date-num">{d.getDate()}</span></div>
                       <div className="y-refl-ligne">
                         {r.remarque && <span className="y-quote">« {r.remarque} »</span>}
-                        <span className="y-caption y-muted">{nom ? `${nom} · ` : ''}tu as décidé : {libelleDecision(r).toLowerCase()}</span>
+                        {r.remarque
+                          ? <span className="y-caption y-muted">{nom ? `${nom} · ` : ''}tu as décidé : {libelleDecision(r).toLowerCase()}</span>
+                          : <><span className="y-body">Tu as décidé : {libelleDecision(r).toLowerCase()}</span>{nom && <span className="y-caption y-muted">{nom}</span>}</>}
                         {r.ajustement_semaine_suivante && <span className="y-caption y-muted">Ce que tu changes : {r.ajustement_semaine_suivante}</span>}
                       </div>
                     </li>

@@ -13,6 +13,7 @@ import { JOURS, libelleJours, libellePeriode } from '../lib/rappels';
 import { formatJourLocal } from '../lib/dates';
 import { ElementFrise, blocsDuJour, friseDuJour, heureDe, horsPeriode, jourIsoDe, libelleDuree, minutes, semaineDe, valableLe } from '../lib/taJournee';
 import Icone from '../components/yiri/Icone';
+import Pochette from '../components/yiri/Pochette';
 import SignesTelephone from '../components/yiri/SignesTelephone';
 import { estAppliAndroid } from '../natif/alarmes';
 import { useApparence } from '../design/apparence';
@@ -311,7 +312,7 @@ export default function RappelsPage() {
             )}
             {nbPasses > 0 && (
               <button type="button" className="y-frise-repli" aria-expanded={passesOuverts} onClick={() => setPassesOuverts((v) => !v)}>
-                <span>{passesOuverts ? 'Masquer ce qui est passé' : `Plus tôt · ${frise.slice(0, nbPasses).filter((e) => e.type === 'bloc').length} blocs passés`}</span>
+                <span>{passesOuverts ? 'Masquer ce qui est passé' : (() => { const n = frise.slice(0, nbPasses).filter((e) => e.type === 'bloc').length; return `Plus tôt · ${n} bloc${n > 1 ? 's' : ''} passé${n > 1 ? 's' : ''}`; })()}</span>
                 <span className={`y-frise-chevron${passesOuverts ? ' y-ouvert' : ''}`}><Icone nom="chevron" taille={16} /></span>
               </button>
             )}
@@ -380,7 +381,7 @@ export default function RappelsPage() {
             )}
           </section>
 
-          <section className="y-section y-journee-appareil" aria-labelledby="rap-appareil">
+          {!estAppliAndroid() && <section className="y-section y-journee-appareil" aria-labelledby="rap-appareil">
             <h2 id="rap-appareil" className="y-overline y-muted">Sur cet appareil</h2>
             <p className="y-body y-muted">
               {permission === 'granted' ? 'Les notifications sont activées ici.' : "Pour que les blocs à cloche te fassent signe, active les notifications une fois par appareil. Sur iPhone, ajoute d'abord Yiri à l'écran d'accueil."}
@@ -391,7 +392,7 @@ export default function RappelsPage() {
               </button>
             )}
             {statutActivation && <p className={`y-caption${statutActivation === 'active' ? '' : ' y-muted'}`} role="status">{MESSAGES_ACTIVATION[statutActivation]}</p>}
-          </section>
+          </section>}
         </div>
 
         {rappelFiche && (
@@ -432,7 +433,17 @@ export default function RappelsPage() {
               />
             )}
             {rappelFiche.musique && (
-              <button type="button" className="y-btn y-btn-secondaire" onClick={() => void ouvrirMusique(rappelFiche.musique!)}>▶ {ambiances.find((a) => sonsDe(a).some((x) => x.lien === rappelFiche.musique))?.nom ?? 'Lancer l’ambiance du bloc'}</button>
+              (() => {
+                const i = ambiances.findIndex((a) => sonsDe(a).some((x) => x.lien === rappelFiche.musique));
+                const a = i >= 0 ? ambiances[i] : null;
+                return (
+                  <button type="button" className="y-fiche-son" onClick={() => void ouvrirMusique(rappelFiche.musique!)}>
+                    <Pochette forme="onde" nom={a?.nom ?? ''} teinte={a ? teinteDe(a, i) : undefined} taille={44} hauteur={44} />
+                    <span className="y-fiche-son-texte"><span className="y-caption y-muted">L’ambiance du bloc</span><span className="y-fiche-son-nom">{a?.nom ?? 'Lancer la musique'}</span></span>
+                    <Icone nom="reprendre" taille={18} />
+                  </button>
+                );
+              })()
             )}
             {estAujourdhui && blocsVus.some((e) => e.rappel.id_notification === rappelFiche.id_notification && enCours(e)) && (
               <Link to="/concentration" className="y-btn y-btn-principal y-fiche-concentrer">Me concentrer sur ce bloc</Link>

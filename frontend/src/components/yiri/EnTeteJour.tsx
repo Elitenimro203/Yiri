@@ -1,3 +1,4 @@
+import { avecPremier } from '../../lib/premier';
 import { Link } from 'react-router-dom';
 import type { Intensite } from '../../design/apparence';
 import Icone from './Icone';
@@ -17,7 +18,7 @@ interface Props {
 // la Saison et les réglages, la date, puis un salut le matin et l'après-midi,
 // la question du soir à la nuit tombée.
 export default function EnTeteJour({ date, intensite, saison, reglagesOuverts, onReglages, humeur, nom }: Props) {
-  const laDate = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const laDate = avecPremier(date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }));
 
   return (
     <header className="y-entete y-entete-humeur" data-intensite={intensite} data-humeur={humeur}>
