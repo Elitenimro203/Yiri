@@ -1353,7 +1353,7 @@ body:has(.y-hors-ligne) #root { padding-top: 38px; transition: padding-top 300ms
    AUDIT DES ÉCRANS (18 déc.) : ce qui s'écartait de la ligne.
    ────────────────────────────────────────────────────────────── */
 /* L'italique est réservé à sa voix : les titres de feuille parlent pour Yiri. */
-.yiri .y-title-sheet { font-style: normal; font-weight: var(--y-titre-poids, 500); letter-spacing: -0.012em; }
+.yiri .y-title-sheet { font-style: normal; font-weight: var(--y-titre-poids, 500); font-size: 27px; letter-spacing: -0.012em; }
 /* Retirer, abandonner : des décisions justes, pas des alarmes. Plus de rouge. */
 .yiri .y-fiche-actions button.y-danger { color: var(--y-ink-muted); }
 .yiri .y-choix-grave > span:first-child { color: var(--y-ink); }

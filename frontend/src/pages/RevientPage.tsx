@@ -82,7 +82,7 @@ export default function RevientPage() {
                 <span className="y-glyphe y-glyphe-observation" aria-hidden="true" />
                 {donnee.nom_construction ? `${donnee.nom_construction} · ` : ''}tu l'as remarqué le {dateLongue} · {ilYA(jourObs, aujourdhui).toLowerCase()}
               </p>
-              <p className="y-revient-citation">« {donnee.observation.contenu} »</p>
+              <p className="y-revient-citation">«&nbsp;{donnee.observation.contenu}&nbsp;»</p>
 
               {etat === 'choix' && (
                 <>
@@ -117,7 +117,7 @@ export default function RevientPage() {
               )}
               {etat === 'change' && (
                 <div className="y-carte-note" role="status">
-                  <p className="y-revient-citation y-revient-nouvelle">« {nouveau.trim()} »</p>
+                  <p className="y-revient-citation y-revient-nouvelle">«&nbsp;{nouveau.trim()}&nbsp;»</p>
                   <p className="y-body">C'est noté. Les deux phrases restent, l'une après l'autre, dans ta Trajectoire.</p>
                 </div>
               )}

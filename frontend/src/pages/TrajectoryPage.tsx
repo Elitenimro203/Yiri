@@ -76,7 +76,7 @@ function construireLignes(evenements: TrajectoryEvent[]): Ligne[] {
 function contenuAffiche(e: TrajectoryEvent): string | null {
   if (!e.content) return null;
   if (e.type === 'decision') return DECISION_LABELS[e.content] ?? e.content;
-  if (e.type === 'observation' || e.type === 'reflection' || e.type === 'revisit') return `« ${e.content.trim().replace(/\n\s*\n/g, "\n")} »`;
+  if (e.type === 'observation' || e.type === 'reflection' || e.type === 'revisit') return `« ${e.content.trim().replace(/\n\s*\n/g, "\n")}&nbsp;»`;
   return e.content;
 }
 

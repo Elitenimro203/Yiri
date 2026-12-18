@@ -223,7 +223,7 @@ export default function RappelsPage() {
   }
 
   async function retirer(r: Rappel) {
-    if (!window.confirm(`Retirer « ${r.libelle} » de tes journées ?`)) return;
+    if (!window.confirm(`Retirer « ${r.libelle}&nbsp;» de tes journées ?`)) return;
     setFiche(null);
     await supprimerRappel(r.id_notification).catch(() => setErreur('Impossible de retirer le bloc.'));
     await charger();

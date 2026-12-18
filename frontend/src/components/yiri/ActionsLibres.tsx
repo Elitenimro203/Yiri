@@ -81,7 +81,7 @@ export default function ActionsLibres({
                 {jour && <span className="y-caption y-muted">{libelleJourRelatif(jour, aujourdhui)}</span>}
               </span>
               <label>
-                <span className="y-sr">Rattacher « {a.contenu || 'cette action'} » à une Construction</span>
+                <span className="y-sr">Rattacher «&nbsp;{a.contenu || 'cette action'}&nbsp;» à une Construction</span>
                 <select
                   className="y-champ y-champ-petit"
                   value=""

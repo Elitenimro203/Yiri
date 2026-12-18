@@ -90,7 +90,7 @@ export default function ArbreSaison({ seed, phrase, source }: { seed: number; ph
       {phrase && (
         <figcaption className="y-arbre-phrase">
           {source && <span className="y-caption y-muted">{source}</span>}
-          <span className="y-arbre-phrase-texte">« {phrase} »</span>
+          <span className="y-arbre-phrase-texte">«&nbsp;{phrase}&nbsp;»</span>
         </figcaption>
       )}
     </figure>

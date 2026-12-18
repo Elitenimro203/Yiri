@@ -168,7 +168,7 @@ export default function VeilleePage() {
         ) : (
           <section className="y-veillee-question" role="status">
             <h1 className="y-veillee-titre">Semaine relue.</h1>
-            {phraseFinale && <p className="y-veillee-citation">« {phraseFinale} »</p>}
+            {phraseFinale && <p className="y-veillee-citation">«&nbsp;{phraseFinale}&nbsp;»</p>}
             <p className="y-body y-muted">Ta réflexion rejoint ta Trajectoire. Elle t'attendra en fin de Saison.</p>
             <CaTaAide rituel="veillee" question={"Relire ta semaine t'a aidé\u202f?"} />
             <div className="y-veillee-actions">

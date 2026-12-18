@@ -235,7 +235,7 @@ export default function TodayPage() {
               {humeur !== 'soir' && semaine && (
                 <section className="y-carte-note y-carte-semaine" aria-label="Ce que tu gardes cette semaine">
                   <span className="y-caption y-muted">Cette semaine, tu gardes</span>
-                  <span className="y-quote">« {semaine} »</span>
+                  <span className="y-quote">«&nbsp;{semaine}&nbsp;»</span>
                 </section>
               )}
 
@@ -272,7 +272,7 @@ export default function TodayPage() {
               {humeur === 'matin' && aRevoir && (
                 <Link to="/revient" className="y-lien-carte y-carte-revient">
                   <span className="y-caption y-muted">Ça te revient · {ilYA(aRevoir.observation.date_creation.slice(0, 10), aujourdhui)}</span>
-                  <span className="y-quote">« {aRevoir.observation.contenu} »</span>
+                  <span className="y-quote">«&nbsp;{aRevoir.observation.contenu}&nbsp;»</span>
                   <span className="y-lien">Est-ce toujours vrai&#8239;?</span>
                 </Link>
               )}

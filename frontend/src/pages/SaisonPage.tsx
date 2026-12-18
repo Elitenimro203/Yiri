@@ -137,13 +137,13 @@ export default function SaisonPage() {
               {terminee && retenu && (
                 <section className="y-carte-note" aria-label="Ce que tu retiens de cette Saison">
                   <p className="y-caption y-muted">Ce que tu retiens de cette Saison</p>
-                  <p className="y-saison-retenu">« {retenu.remarque} »</p>
+                  <p className="y-saison-retenu">«&nbsp;{retenu.remarque}&nbsp;»</p>
                 </section>
               )}
               {terminee && !retenu && (
                 <section className="y-carte-note" aria-labelledby="titre-retenir">
                   <h2 id="titre-retenir" className="y-title-card">Qu'est-ce que tu retiens de cette Saison&#8239;?</h2>
-                  {saison.intention && <p className="y-caption y-muted">Ta phrase de départ : « {saison.intention} »</p>}
+                  {saison.intention && <p className="y-caption y-muted">Ta phrase de départ : «&nbsp;{saison.intention}&nbsp;»</p>}
                   <label>
                     <span className="y-sr">Ce que tu retiens</span>
                     <textarea className="y-champ y-champ-zone" rows={2} value={phrase} onChange={(e) => setPhrase(e.target.value)} placeholder="Une phrase suffit." />
@@ -167,7 +167,7 @@ export default function SaisonPage() {
                         <span className="y-saison-appris-fil" style={{ background: f.couleur }} aria-hidden="true" />
                         <div className="y-traj-corps">
                           <p className="y-title-card">{f.nom}</p>
-                          {e.phrase ? <p className="y-quote">« {e.phrase} »</p> : <p className="y-label y-muted">Pas d'observation notée pendant cette Saison.</p>}
+                          {e.phrase ? <p className="y-quote">«&nbsp;{e.phrase}&nbsp;»</p> : <p className="y-label y-muted">Pas d'observation notée pendant cette Saison.</p>}
                           <p className="y-caption y-muted">
                             {[e.confirmee ? 'Toujours vrai' : null, e.suite].filter(Boolean).join(' · ')}
                           </p>

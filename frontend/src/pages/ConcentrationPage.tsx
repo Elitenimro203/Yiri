@@ -305,7 +305,7 @@ export default function ConcentrationPage() {
               <span className="y-flow-souffle-compte">{souffle.compte}</span>
             </span>
           </div>
-          {intention.trim() && <p className="y-flow-citation">« {intention.trim()} »</p>}
+          {intention.trim() && <p className="y-flow-citation">«&nbsp;{intention.trim()}&nbsp;»</p>}
           <p className="y-flow-souffle-rang">
             {Array.from({ length: RESPIRATIONS }, (_, k) => <span key={k} className={`y-flow-perle${k < souffle.respiration ? ' y-flow-perle-pleine' : ''}`} aria-hidden="true" />)}
             <span>Respiration {souffle.respiration} sur {RESPIRATIONS}</span>

@@ -246,7 +246,7 @@ export default function ConstructionDetailPage() {
                 <div className="y-tuile y-tuile-accent">
                   <span className="y-caption y-muted">Ta dernière remarque</span>
                   {derniereRemarque
-                    ? <><span className="y-quote">« {derniereRemarque.contenu} »</span><span className="y-caption y-muted">{libelleJourRelatif(derniereRemarque.date_creation.slice(0, 10), aujourdhui)}</span></>
+                    ? <><span className="y-quote">«&nbsp;{derniereRemarque.contenu}&nbsp;»</span><span className="y-caption y-muted">{libelleJourRelatif(derniereRemarque.date_creation.slice(0, 10), aujourdhui)}</span></>
                     : <span className="y-label y-muted">Pas encore de remarque. Note ce que tu observes en la pratiquant.</span>}
                 </div>
                 <Link to="/reminders" className="y-tuile">
@@ -260,7 +260,7 @@ export default function ConstructionDetailPage() {
               {apprises.length > 0 && (
                 <section className="y-tuile y-tuile-appris" aria-labelledby="titre-appris">
                   <h2 id="titre-appris" className="y-caption y-muted">Ce qu'elle t'a appris</h2>
-                  {apprises.map((o) => <p key={o.id_observation} className="y-quote">« {o.contenu} »</p>)}
+                  {apprises.map((o) => <p key={o.id_observation} className="y-quote">«&nbsp;{o.contenu}&nbsp;»</p>)}
                   <span className="y-caption y-muted">Des remarques que tu as confirmées avec le temps.</span>
                 </section>
               )}

@@ -99,7 +99,7 @@ export default function ReflexionPage() {
               <div className="y-refl-recentes">
                 <p className="y-caption y-muted">Partir d'une remarque récente :</p>
                 {recentes.map((o) => (
-                  <button key={o.id_observation} type="button" className="y-refl-recente" onClick={() => setRemarque(o.contenu)}>« {o.contenu} »</button>
+                  <button key={o.id_observation} type="button" className="y-refl-recente" onClick={() => setRemarque(o.contenu)}>«&nbsp;{o.contenu}&nbsp;»</button>
                 ))}
               </div>
             )}
@@ -137,7 +137,7 @@ export default function ReflexionPage() {
         ) : (
           <section className="y-veillee-question" role="status">
             <h1 className="y-veillee-titre">C'est noté.</h1>
-            {remarque.trim() && <p className="y-veillee-citation">« {remarque.trim()} »</p>}
+            {remarque.trim() && <p className="y-veillee-citation">«&nbsp;{remarque.trim()}&nbsp;»</p>}
             <p className="y-body y-muted">Tu as décidé : {DECISIONS.find((d) => d.valeur === decision)?.libelle.toLowerCase()}. Ta réflexion rejoint ton chemin.</p>
             <div className="y-veillee-actions">
               <button type="button" className="y-btn y-veillee-suivant" onClick={() => navigate('/reflections')}>Terminer</button>
