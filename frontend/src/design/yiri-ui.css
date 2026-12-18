@@ -1210,3 +1210,6 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 @media (prefers-reduced-motion: reduce) {
   .yiri .y-flow-vague i { animation: none; }
 }
+.yiri .y-flow-dedans .y-flow-geant { margin-top: auto; }
+.yiri .y-flow-flow::after { background: radial-gradient(55% 60% at 50% 70%, color-mix(in srgb, var(--t1) 48%, transparent), transparent 72%); }
+.yiri .y-flow-ensuite-heure { font-family: var(--y-font-sans); font-weight: 700; font-size: 28px; letter-spacing: -0.045em; }
