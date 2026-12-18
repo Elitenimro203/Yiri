@@ -112,7 +112,7 @@ export default function ConstructionsPage() {
 
   async function terminerLaSaison() {
     if (!saisonActive) return;
-    if (!window.confirm(`Terminer la Saison « ${saisonActive.nom}&nbsp;» ? Ses Constructions restent là, elles ne sont simplement plus rattachées à une Saison en cours.`)) return;
+    if (!window.confirm(`Terminer la Saison «\u00a0${saisonActive.nom}\u00a0» ? Ses Constructions restent là, elles ne sont simplement plus rattachées à une Saison en cours.`)) return;
     setEnvoiSaison(true);
     try {
       await terminerSaison(saisonActive.id_saison);

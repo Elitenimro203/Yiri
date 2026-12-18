@@ -27,7 +27,7 @@ export default function FilTraces({ traces, aujourdhui }: { traces: Trace[]; auj
           <span className="y-caption">{libelleJourRelatif(t.jour, aujourdhui)}</span>
           <span className={t.type === 'observation' ? 'y-quote' : 'y-body'}>
             <span className="y-sr">{NOM_TYPE[t.type]} : </span>
-            {t.type === 'observation' ? `« ${t.texte}&nbsp;»` : t.texte}
+            {t.type === 'observation' ? `«\u00a0${t.texte}\u00a0»` : t.texte}
           </span>
         </li>
       ))}
