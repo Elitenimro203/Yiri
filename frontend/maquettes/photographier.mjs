@@ -41,6 +41,26 @@ const JEUX = {
     ['serveur-endormi', '/today', [{ enAttente: 1 }, { evenement: ['yiri:hors-ligne', { depuis: 'moins12', raison: 'lent' }] }]],
     ['revenu', '/today', [{ horsLigne: true }, { enAttente: 2 }, { enLigne: true }, { evenement: ['yiri:file', { enAttente: 0 }] }]],
   ],
+  // Audit : chaque écran, en entier (pleinePage), en clair et en nuit.
+  audit: [
+    ['aujourdhui', '/today', [{ pleinePage: true }]],
+    ['noter', '/today', ['.y-fab']],
+    ['musique', '/today', ['.y-maintenant-son']],
+    ['ta-journee', '/reminders', [{ pleinePage: true }]],
+    ['fiche-bloc', '/reminders', ['.y-frise-courant']],
+    ['constructions', '/constructions', [{ pleinePage: true }]],
+    ['construction', '/constructions/1', [{ pleinePage: true }]],
+    ['construction-menu', '/constructions/1', ['.y-portrait-menu']],
+    ['chemin', '/trajectory', [{ pleinePage: true }]],
+    ['saison', '/saison/1', [{ pleinePage: true }]],
+    ['reflexions', '/reflections', [{ pleinePage: true }]],
+    ['reflechir', '/reflechir', [{ pleinePage: true }]],
+    ['veillee', '/veillee', []],
+    ['revient', '/revient', [{ pleinePage: true }]],
+    ['seuil', '/concentration', []],
+    ['dedans', '/concentration', [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-direct']],
+    ['sortie', '/concentration', [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-direct', { texte: 'Sortir' }]],
+  ],
   flow: [
     ['aujourdhui', '/today', []],
     ['seuil', '/concentration', []],
@@ -96,6 +116,7 @@ for (const theme of themes) {
     await page.goto(`http://127.0.0.1:4173${url}`, { waitUntil: 'networkidle0' });
     await new Promise((r) => setTimeout(r, 1500));
     const etapes = clic == null ? [] : Array.isArray(clic) ? clic : [clic];
+    let pleinePage = false;
     for (const e of etapes) {
       try {
         if (typeof e === 'string') await page.click(e);
@@ -105,6 +126,7 @@ for (const theme of themes) {
         else if (e.saisir) await page.type(e.saisir[0], e.saisir[1]);
         else if (e.attendre) await new Promise((r) => setTimeout(r, e.attendre));
         else if (e.fenetreBas) await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        else if (e.pleinePage) pleinePage = true;
         else if (e.horsLigne) await page.setOfflineMode(true);
         else if (e.enLigne) await page.setOfflineMode(false);
         else if (e.aller) await page.evaluate((u) => { history.pushState({}, '', u); dispatchEvent(new PopStateEvent('popstate')); }, e.aller);
@@ -121,7 +143,8 @@ for (const theme of themes) {
         await new Promise((r) => setTimeout(r, 900));
       } catch (err) { console.log('étape impossible', nom, JSON.stringify(e), err.message); }
     }
-    await page.screenshot({ path: `${sortie}/${theme}-${nom}.png` });
+    if (pleinePage) await page.addStyleTag({ content: '.y-barre{display:none!important}' });
+    await page.screenshot({ path: `${sortie}/${theme}-${nom}.png`, fullPage: pleinePage });
     if (!clic && !process.env.JEU) {
       await page.addStyleTag({ content: '.y-barre{display:none!important}' });
       await page.screenshot({ path: `${sortie}/${theme}-${nom}-long.png`, fullPage: true });
