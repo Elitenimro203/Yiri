@@ -924,7 +924,7 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .yiri .y-flow-point { width: 8px; height: 8px; border-radius: 50%; background: var(--t1); box-shadow: 0 0 12px var(--t1); }
 /* Le tissage : une bande courte, comme un fil de pagne, aux couleurs de l'ambiance. */
 .yiri .y-flow-tissage {
-  display: block; width: 84px; height: 8px; margin: 24px 0 26px; border-radius: 2px;
+  display: block; width: 102px; height: 8px; margin: 24px 0 26px; border-radius: 2px;
   background:
     repeating-linear-gradient(90deg, var(--t1) 0 10px, transparent 10px 14px, var(--t3) 14px 18px, transparent 18px 22px, var(--t2) 22px 30px, transparent 30px 34px);
   opacity: 0.9;
@@ -938,9 +938,9 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .yiri .y-flow-intention::placeholder { color: rgba(244, 241, 234, 0.32); }
 .yiri .y-flow-intention:focus { outline: none; border-bottom-color: var(--t1); }
 .yiri .y-flow-reprendre { align-self: flex-start; border: 1px solid var(--f-trait); background: var(--f-surface); color: var(--f-doux); border-radius: 999px; padding: 9px 14px; font: 500 13px/1.3 var(--y-font-sans); text-align: left; cursor: pointer; margin-bottom: 4px; max-width: 100%; }
-.yiri .y-flow-page > .y-flow-question:not(:first-of-type) { margin-top: 22px; }
+.yiri .y-flow-question.y-flow-espace { margin-top: 28px; }
 
-.yiri .y-flow-disques { display: flex; gap: 14px; overflow-x: auto; margin: 0 -24px; padding: 4px 24px 8px; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.yiri .y-flow-disques { display: flex; gap: 14px; overflow-x: auto; margin: 0 -24px; padding: 8px 24px 8px; scroll-padding-inline: 24px; scrollbar-width: none; scroll-snap-type: x mandatory; }
 .yiri .y-flow-disques::-webkit-scrollbar { display: none; }
 .yiri .y-flow-choix { flex: 0 0 auto; width: 86px; display: flex; flex-direction: column; align-items: center; gap: 8px; border: none; background: none; color: inherit; padding: 0; cursor: pointer; scroll-snap-align: start; font-family: var(--y-font-sans); }
 .yiri .y-flow-choix-nom { font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; color: var(--f-doux); }
@@ -993,7 +993,7 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 
 /* Dans le bloc */
 .yiri .y-flow-dedans { align-items: stretch; }
-.yiri .y-flow-temps { position: relative; align-self: center; width: min(78vw, 300px); aspect-ratio: 1; margin-top: 8px; }
+.yiri .y-flow-temps { position: relative; align-self: center; width: min(78vw, 300px); aspect-ratio: 1; margin-top: auto; }
 .yiri .y-flow-anneau { width: 100%; height: 100%; }
 .yiri .y-flow-graduation { stroke: rgba(244, 241, 234, 0.24); stroke-width: 1.3; }
 .yiri .y-flow-anneau-fond { fill: none; stroke: rgba(244, 241, 234, 0.08); stroke-width: 7; }
@@ -1011,7 +1011,7 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .yiri .y-flow-lecteur-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .yiri .y-flow-lecteur-nom { font-size: 15px; font-weight: 600; }
 .yiri .y-flow-lecteur-son { font-size: 13px; color: var(--f-doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.yiri .y-flow-rond { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--f-trait); background: rgba(244, 241, 234, 0.08); color: #FFFFFF; font-size: 17px; cursor: pointer; }
+.yiri .y-flow-rond { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--f-trait); background: rgba(244, 241, 234, 0.08); color: #FFFFFF; cursor: pointer; padding: 0; }
 .yiri .y-flow-envies { display: flex; flex-wrap: wrap; gap: 8px; }
 .yiri .y-flow-envie { border: none; border-radius: 999px; padding: 11px 16px; cursor: pointer; font: 600 14px/1 var(--y-font-sans); color: #FFFFFF; background: linear-gradient(135deg, var(--t1), var(--t2)); opacity: 0.82; }
 .yiri .y-flow-envie-active { opacity: 1; box-shadow: 0 0 0 2px #080B14, 0 0 0 3.5px #FFFFFF; }
@@ -1040,6 +1040,7 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .yiri .y-flow-avis-choix { display: flex; gap: 8px; width: 100%; padding-left: 52px; }
 .yiri .y-flow-puce { border: 1px solid rgba(244, 241, 234, 0.3); background: none; color: #FFFFFF; border-radius: 999px; padding: 10px 16px; font: 600 14px/1 var(--y-font-sans); cursor: pointer; }
 .yiri .y-flow-ensuite { display: flex; align-items: center; gap: 16px; margin-top: 14px; padding: 14px 16px; border-radius: 22px; background: var(--f-surface); }
+.yiri .y-flow-ensuite .y-flow-lecteur-son { white-space: normal; }
 .yiri .y-flow-ensuite-heure { font-family: var(--y-font-display); font-size: 30px; font-weight: 300; line-height: 1; }
 
 @media (prefers-reduced-motion: reduce) {

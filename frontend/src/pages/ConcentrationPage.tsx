@@ -270,7 +270,7 @@ export default function ConcentrationPage() {
             </button>
           )}
 
-          <p className="y-flow-question">L’ambiance</p>
+          <p className="y-flow-question y-flow-espace">L’ambiance</p>
           <div className="y-flow-disques" role="radiogroup" aria-label="Ambiance pour ce bloc">
             {ordre.map((a) => (
               <button key={a.nom} type="button" role="radio" aria-checked={a.nom === nomChoisi} className="y-flow-choix" onClick={() => setChoisie(a.nom)}>
@@ -366,9 +366,13 @@ export default function ConcentrationPage() {
                   <span className="y-flow-lecteur-son">{sonEnCours != null ? nomDuSon(ambiance, sonEnCours) : `${sonsDe(ambiance).length} sons, en alternance`}</span>
                 </span>
                 {sonsDe(ambiance).length > 1 && (
-                  <button type="button" className="y-flow-rond" aria-label="Son suivant" onClick={() => lancer(ambiance)}>⏭</button>
+                  <button type="button" className="y-flow-rond" aria-label="Son suivant" onClick={() => lancer(ambiance)}>
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 6.5v11l7.5-5.5L5 6.5Zm7.5 0v11l7-5.5-7-5.5Z" fill="currentColor" /><rect x="19" y="6" width="2" height="12" rx="1" fill="currentColor" /></svg>
+                  </button>
                 )}
-                <button type="button" className="y-flow-rond" aria-label="Changer d’envie" aria-expanded={changer} onClick={() => setChanger((c) => !c)}>♪</button>
+                <button type="button" className="y-flow-rond" aria-label="Changer d’envie" aria-expanded={changer} onClick={() => setChanger((c) => !c)}>
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 17.5a2.5 2.5 0 1 1-2.5-2.5H9V5l10-2v11.5a2.5 2.5 0 1 1-2.5-2.5H19V6.6L11 8.2v9.3Z" fill="currentColor" /></svg>
+                </button>
               </div>
             ) : (
               <button type="button" className="y-flow-lecteur y-flow-lecteur-vide" onClick={() => setChanger((c) => !c)}>
@@ -391,7 +395,7 @@ export default function ConcentrationPage() {
               </form>
             ) : (
               <button type="button" className="y-flow-idee-ouvrir" onClick={() => setIdeeOuverte(true)}>
-                ＋ Une idée qui passe{idees.length > 0 ? ` · ${idees.length} posée${idees.length > 1 ? 's' : ''}` : ''}
+                + Une idée qui passe{idees.length > 0 ? ` · ${idees.length} posée${idees.length > 1 ? 's' : ''}` : ''}
               </button>
             )}
           </div>
@@ -420,7 +424,7 @@ export default function ConcentrationPage() {
 
           {idees.length > 0 && (
             <>
-              <p className="y-flow-question">{idees.length > 1 ? `${idees.length} idées posées en chemin` : 'Une idée posée en chemin'}</p>
+              <p className="y-flow-question y-flow-espace">{idees.length > 1 ? `${idees.length} idées posées en chemin` : 'Une idée posée en chemin'}</p>
               <ul className="y-flow-idees">
                 {idees.map((i, k) => (
                   <li key={i.quand + i.texte} className="y-flow-idee-ligne">

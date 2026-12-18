@@ -142,6 +142,14 @@ final class Notifs {
         b.addAction(new Notification.Action.Builder(null, "▶ Ambiance du bloc", ouvrirMusique(c, e.musique)).build());
     }
 
+    /** « Entrer dans le bloc » : ouvre Yiri directement sur le seuil du bloc. */
+    private static PendingIntent entrerDansLeBloc(Context c) {
+        Intent i = new Intent(c, MainActivity.class)
+            .putExtra(MainActivity.EXTRA_OUVRIR, MainActivity.ECRAN_BLOC)
+            .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(c, 11, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     private static PendingIntent ouvrirYiri(Context c) {
         Intent i = new Intent(c, MainActivity.class)
             .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -188,6 +196,7 @@ final class Notifs {
             .setCustomBigContentView(grand);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) b.setTimeoutAfter(reste + 60_000L);
         if (son == Son.AUCUN && Build.VERSION.SDK_INT < Build.VERSION_CODES.O) b.setSound(null);
+        b.addAction(new Notification.Action.Builder(null, "Entrer dans le bloc", entrerDansLeBloc(c)).build());
         ajouterMusique(c, b, e);
 
         NotificationManager nm = c.getSystemService(NotificationManager.class);
@@ -245,6 +254,7 @@ final class Notifs {
             .setContentText("C'est l'heure. Rien d'autre.")
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_REMINDER);
+        b.addAction(new Notification.Action.Builder(null, "Entrer dans le bloc", entrerDansLeBloc(c)).build());
         ajouterMusique(c, b, e);
         c.getSystemService(NotificationManager.class).notify(ID_SIGNE, b.build());
     }
