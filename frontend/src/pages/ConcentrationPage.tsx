@@ -317,11 +317,10 @@ export default function ConcentrationPage() {
       {actif && prog && etape === 'flow' && (
         <section className="y-flow-page y-flow-dedans">
           <header className="y-flow-haut y-flow-efface">
-            <span className="y-flow-heures">{actif.libelle}</span>
+            <span className="y-flow-heures">Dans le bloc · {actif.heure} → {prog.fin}</span>
             <button type="button" className="y-flow-retour" onClick={() => { setSortieAnticipee(true); setEtape('sortie'); }}>Sortir</button>
           </header>
 
-          <p className="y-flow-sur y-flow-efface">En ce moment</p>
           {titreGeant('y-flow-geant')}
 
           <div className={`y-flow-vague${ambiance ? '' : ' y-flow-vague-silence'}`} aria-hidden="true">
