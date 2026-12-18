@@ -1245,16 +1245,16 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .yiri .y-frise-courant-titre, .yiri .y-saison-titre, .yiri .y-portrait-nom, .yiri .y-chemin-titre, .yiri .y-chemin-bande-titre,
 .yiri .y-fiche-titre, .yiri .y-tuile-texte, .yiri .y-title-card, .yiri .y-accueil-titre, .yiri .y-signes-titre, .yiri .y-telephone-titre,
 .yiri .y-refl-entree-titre, .yiri .y-premier-question, .yiri .y-premier-consigne, .yiri .y-concentration-bloc, .yiri .y-amb-vedette-nom, .yiri .y-amb-entete-nom {
-  font-weight: var(--y-titre-poids); font-variation-settings: 'opsz' 144; letter-spacing: -0.035em;
+  font-weight: var(--y-titre-poids); font-optical-sizing: auto; letter-spacing: -0.012em;
 }
 /* Une question posée par Yiri n'est pas ta voix : droite, pas en italique. */
-.yiri .y-question { font-style: normal; font-weight: var(--y-titre-poids); letter-spacing: -0.035em; font-variation-settings: 'opsz' 144; }
+.yiri .y-question { font-style: normal; font-weight: var(--y-titre-poids); letter-spacing: -0.012em; }
 /* Les chiffres et les heures : Fraunces 600, chiffres alignés. */
 .yiri .y-numeral-day, .yiri .y-anneau-chiffre, .yiri .y-anneau-valeur, .yiri .y-saison-chiffre, .yiri .y-tuile-heure, .yiri .y-rappel-heure,
 .yiri .y-chemin-date-num, .yiri .y-journee-pastille-date, .yiri .y-signes-heure, .yiri .y-concentration-reste, .yiri .y-frise-progres > span:last-child,
 .yiri .y-flow-reste, .yiri .y-flow-ensuite-heure, .yiri .y-flow-tuile-val {
-  font-family: var(--y-font-display); font-weight: var(--y-chiffre-poids); font-variation-settings: 'opsz' 144;
-  font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.04em;
+  font-family: var(--y-font-display); font-weight: var(--y-chiffre-poids); font-optical-sizing: auto;
+  font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em;
 }
 .yiri .y-overline { letter-spacing: 0.16em; }
 
@@ -1268,7 +1268,7 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .yiri .y-carte, .yiri .y-carte-construction {
   border-radius: var(--y-rayon-carte);
 }
-.yiri .y-tuile, .yiri .y-saison-fil, .yiri .y-saison-appris, .yiri .y-chemin-traces, .yiri .y-portrait-semaine {
+.yiri .y-tuile:not(.y-tuile-sombre), .yiri .y-saison-fil, .yiri .y-saison-appris, .yiri .y-chemin-traces, .yiri .y-portrait-semaine {
   background: var(--y-surface); border: var(--y-carte-bord); box-shadow: var(--y-carte-ombre);
 }
 
@@ -1302,7 +1302,7 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
    Toujours en Nuit, des titres plus légers (400), une seule lumière basse. */
 .yiri[data-zone='soir'] { --y-titre-poids: 400; }
 .yiri[data-zone='soir'].y-veillee, .yiri[data-zone='soir'] { background: radial-gradient(120% 60% at 50% 110%, color-mix(in srgb, var(--y-accent) 22%, transparent), transparent 70%), var(--y-bg); }
-.yiri[data-zone='soir'] .y-veillee-titre { font-weight: 400; letter-spacing: -0.03em; font-variation-settings: 'opsz' 144; }
+.yiri[data-zone='soir'] .y-veillee-titre { font-weight: 400; letter-spacing: -0.015em; }
 .yiri[data-zone='soir'] .y-btn-principal { background: var(--y-ink); color: var(--y-bg); }
 
 /* ── Zone « bloc » (seuil, dans le bloc, sortie, musique) : immersif ────────
@@ -1310,14 +1310,14 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
    le nom du bloc en très grand, en Fraunces comme tout titre de Yiri. */
 .yiri.y-flow[data-zone='bloc'] { background: #060A17; }
 .yiri[data-zone='bloc'] .y-flow-titre {
-  font-family: var(--y-font-display); font-weight: 500; font-variation-settings: 'opsz' 144;
-  font-size: clamp(50px, 15vw, 64px); line-height: 0.92; letter-spacing: -0.045em;
+  font-family: var(--y-font-display); font-weight: 500;
+  font-size: clamp(50px, 15vw, 64px); line-height: 0.94; letter-spacing: -0.025em;
 }
 .yiri[data-zone='bloc'] .y-flow-geant {
-  font-family: var(--y-font-display); font-weight: 500; font-variation-settings: 'opsz' 144;
-  font-size: clamp(64px, 21vw, 96px); line-height: 0.86; letter-spacing: -0.05em;
+  font-family: var(--y-font-display); font-weight: 500;
+  font-size: clamp(64px, 21vw, 96px); line-height: 0.88; letter-spacing: -0.03em;
 }
 .yiri[data-zone='bloc'] .y-flow-titre-suite, .yiri[data-zone='bloc'] .y-flow-geant-suite { font-weight: 300; }
-.yiri[data-zone='bloc'] .y-flow-tuile-val { font-size: 38px; letter-spacing: -0.04em; }
+.yiri[data-zone='bloc'] .y-flow-tuile-val { font-size: 38px; letter-spacing: -0.02em; }
 .yiri[data-zone='bloc'] .y-flow-ensuite-heure { font-size: 32px; }
 .yiri[data-zone='bloc'] .y-flow-tuile, .yiri[data-zone='bloc'] .y-flow-carte-verre, .yiri[data-zone='bloc'] .y-flow-dedans .y-flow-lecteur { border-radius: var(--y-rayon-carte); }
