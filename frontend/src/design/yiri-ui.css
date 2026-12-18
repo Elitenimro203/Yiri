@@ -1367,3 +1367,18 @@ body:has(.y-hors-ligne) #root { padding-top: 38px; transition: padding-top 300ms
 .yiri .y-fiche-son .y-poch { border-radius: 12px; flex: none; }
 .y-fiche-son-texte { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .y-fiche-son-nom { font-family: var(--y-font-display); font-size: 18px; line-height: 1.2; }
+
+/* ──────────────────────────────────────────────────────────────
+   UNE SEULE SEMAINE (18 déc.) : un point, une pastille, partout.
+   ────────────────────────────────────────────────────────────── */
+/* Le point d'un jour : 14 px partout ; « ce jour » cerclé de bleu partout. */
+.yiri .y-semaine-point-rond, .yiri .y-portrait-semaine .y-semaine-point-rond { width: 14px; height: 14px; }
+.yiri .y-semaine-point.y-point-ce-jour .y-semaine-point-rond { box-shadow: 0 0 0 3px var(--y-surface), 0 0 0 4.5px var(--y-accent); }
+.yiri .y-semaine-point-jour { font-size: 11px; }
+/* La pastille d'une date : celle de Ta journée, aussi dans Ton chemin et Tes réflexions. */
+.yiri .y-chemin-jour { grid-template-columns: 48px minmax(0, 1fr); }
+.yiri .y-chemin-date { align-self: start; justify-content: center; gap: 2px; min-height: 64px; padding: 0; border: 1px solid var(--y-line); border-radius: 18px; background: var(--y-bg); }
+.yiri .y-chemin-date .y-caption { font-size: 11px; }
+.yiri .y-chemin-date-num { font-size: 22px; }
+/* Ajouter un bloc : dit en mots, pour ne plus se confondre avec le « + » de Noter. */
+.yiri .y-journee-ajouter { width: auto; height: 40px; gap: 6px; padding: 0 16px 0 12px; border: 1px solid var(--y-line); background: transparent; color: var(--y-ink); font: inherit; font-size: 14px; font-weight: 600; }

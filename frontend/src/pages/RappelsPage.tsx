@@ -256,7 +256,7 @@ export default function RappelsPage() {
           <header className="y-journee-entete">
             <div className="y-journee-barre">
               <Link to="/" className="y-journee-retour">‹ Aujourd'hui</Link>
-              <button type="button" className="y-journee-ajouter" aria-label="Ajouter un bloc" onClick={ouvrirNouveau}><Icone nom="plus" taille={20} /></button>
+              <button type="button" className="y-journee-ajouter" onClick={ouvrirNouveau}><Icone nom="plus" taille={16} />Un bloc</button>
             </div>
             <h1 className="y-journee-h1">Ta journée</h1>
             <p className="y-body y-muted">
