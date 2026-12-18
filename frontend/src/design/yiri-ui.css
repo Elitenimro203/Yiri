@@ -1346,3 +1346,5 @@ body:has(.yiri[data-yiri-theme='noir']) .y-hors-ligne[data-etat='hors'] .y-hors-
 @keyframes y-pastille-arrive { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes y-pastille-souffle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { .y-hors-ligne, .y-hors-ligne[data-etat='attente'] .y-hors-ligne-point { animation: none; } }
+/* La pastille ne recouvre rien : la page descend d'une ligne tant qu'elle est là. */
+body:has(.y-hors-ligne) #root { padding-top: 38px; transition: padding-top 300ms ease; }

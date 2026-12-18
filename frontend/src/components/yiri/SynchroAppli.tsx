@@ -13,12 +13,15 @@ import { estAppliAndroid } from '../../natif/alarmes';
 // calme où en sont les choses : hors connexion, envois en attente, tout est
 // parti. Jamais d'alerte, jamais de rouge.
 
-function depuisQuand(t: number): string {
-  const min = Math.round((Date.now() - t) / 60_000);
-  if (min < 1) return 'à l’instant';
-  if (min < 60) return `il y a ${min} min`;
-  const h = Math.round(min / 60);
-  return h < 24 ? `il y a ${h} h` : `il y a ${Math.round(h / 24)} j`;
+/** « de 14:18 », « d’hier », « du 16 déc. » : l'âge de la copie, en mots courts. */
+function deQuand(t: number): string {
+  const d = new Date(t);
+  const auj = new Date();
+  const jour = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const ecart = Math.round((jour(auj) - jour(d)) / 86_400_000);
+  if (ecart <= 0) return `de ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  if (ecart === 1) return 'd’hier';
+  return `du ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`;
 }
 
 type Etat = 'hors' | 'attente' | 'envoye';
@@ -103,7 +106,7 @@ export default function SynchroAppli() {
   if (horsLigne == null && enAttente === 0 && !toutEnvoye) return null;
   if (pathname === '/login' && horsLigne?.raison !== 'reseau') return null;
 
-  const envois = enAttente > 0 ? `${enAttente} ${enAttente > 1 ? 'envois partiront' : 'envoi partira'}` : null;
+  const envois = enAttente > 0 ? `${enAttente} ${enAttente > 1 ? 'envois' : 'envoi'} en attente` : null;
   let etat: Etat;
   let titre: string;
   let suite: string;
@@ -118,7 +121,7 @@ export default function SynchroAppli() {
   } else if (horsLigne.raison === 'reseau') {
     etat = 'hors';
     titre = 'Hors connexion';
-    suite = envois ? `${envois} au retour du réseau` : `tout est sur ${appareil}`;
+    suite = envois ?? `tout est sur ${appareil}`;
   } else if (horsLigne.raison === 'session') {
     etat = 'hors';
     titre = 'Session à renouveler';
@@ -126,8 +129,7 @@ export default function SynchroAppli() {
   } else {
     etat = 'attente';
     titre = 'Le serveur se réveille';
-    suite = horsLigne.depuis != null ? `ta journée gardée ${depuisQuand(horsLigne.depuis)}` : `tout est sur ${appareil}`;
-    if (envois) suite += ` · ${envois}`;
+    suite = envois ?? (horsLigne.depuis != null ? `ta journée ${deQuand(horsLigne.depuis)}` : `tout est sur ${appareil}`);
   }
   return (
     <div className="y-hors-ligne" role="status" data-etat={etat}>
