@@ -1294,7 +1294,8 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 
 /* ── Zone « construire » (Constructions, Saison, Ton chemin) : le temps long ─
    Grands chiffres en bleu, tuiles en grille, le fil de la Saison bien lisible. */
-.yiri[data-zone='construire'] .y-saison-chiffre, .yiri[data-zone='construire'] .y-tuile-heure { font-size: 64px; line-height: 0.95; color: var(--y-accent); }
+.yiri[data-zone='construire'] .y-saison-chiffre { font-size: 64px; line-height: 0.95; color: var(--y-accent); }
+.yiri[data-zone='construire'] .y-tuile-heure { font-size: 46px; line-height: 1; color: var(--y-accent); white-space: nowrap; }
 .yiri[data-zone='construire'] .y-saison-titre, .yiri[data-zone='construire'] .y-portrait-nom { font-size: clamp(40px, 12vw, 52px); line-height: 0.98; }
 .yiri[data-zone='construire'] .y-tuile-sombre { border-radius: 28px; }
 
