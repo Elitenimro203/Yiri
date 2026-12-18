@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import '../design/yiri-tokens.css';
 import '../design/yiri-ui.css';
 import { Rappel, listRappels } from '../api/notifications';
@@ -15,6 +15,8 @@ import { favorite, lireChoix, momentDe, ordonner, retenirChoix, scores } from '.
 import { prochainSon } from '../lib/tourDesSons';
 import { NOM_GENRE, reconnaitre } from '../lib/sons';
 import { signalerTraceAjoutee } from '../lib/evenements';
+import { lireForme } from '../lib/formeAmbiance';
+import Pochette from '../components/yiri/Pochette';
 import {
   DUREE_SOUFFLE_S, Idee, RESPIRATIONS, enregistrerIdee, enregistrerIntention, intentionDuJour, intentionPrecedente,
   lireIdees, lireIntentions, oublierIdees, souffleA,
@@ -32,19 +34,6 @@ import {
 type Etape = 'seuil' | 'souffle' | 'flow' | 'sortie';
 const CALME_APRES_MS = 15_000;
 
-function Disque({ teinte, taille = 72, tourne = false, silence = false }: { teinte?: Teinte; taille?: number; tourne?: boolean; silence?: boolean }) {
-  return (
-    <span
-      className={`y-flow-disque${tourne ? ' y-flow-disque-tourne' : ''}${silence ? ' y-flow-disque-silence' : ''}`}
-      data-teinte={silence ? undefined : teinte}
-      style={{ width: taille, height: taille }}
-      aria-hidden="true"
-    >
-      <span className="y-flow-disque-trou" />
-    </span>
-  );
-}
-
 function nomDuSon(a: Ambiance, i: number): string {
   const s = sonsDe(a)[i];
   if (!s) return '';
@@ -55,6 +44,9 @@ function nomDuSon(a: Ambiance, i: number): string {
 
 export default function ConcentrationPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const forme = useMemo(() => lireForme(location.search), [location.search]);
+  const large = forme === 'disque' ? 76 : 92;
   const compte = compteCourant();
   const jour = aujourdhuiLocal();
   const [rappels, setRappels] = useState<Rappel[]>([]);
@@ -271,16 +263,16 @@ export default function ConcentrationPage() {
           )}
 
           <p className="y-flow-question y-flow-espace">L’ambiance</p>
-          <div className="y-flow-disques" role="radiogroup" aria-label="Ambiance pour ce bloc">
+          <div className={`y-flow-disques y-flow-formes-${forme}`} role="radiogroup" aria-label="Ambiance pour ce bloc">
             {ordre.map((a) => (
               <button key={a.nom} type="button" role="radio" aria-checked={a.nom === nomChoisi} className="y-flow-choix" onClick={() => setChoisie(a.nom)}>
-                <Disque teinte={teinteDe(a, ambiances.indexOf(a))} taille={76} />
+                <Pochette forme={forme} nom={a.nom} teinte={teinteDe(a, ambiances.indexOf(a))} taille={large} hauteur={116} />
                 <span className="y-flow-choix-nom">{a.nom}</span>
                 {a === proposee && <span className="y-flow-choix-tag">{prevue ? 'prévue ici' : 'ton choix ici'}</span>}
               </button>
             ))}
             <button type="button" role="radio" aria-checked={nomChoisi === null} className="y-flow-choix" onClick={() => setChoisie(null)}>
-              <Disque silence taille={76} />
+              <Pochette forme={forme} silence taille={large} hauteur={116} />
               <span className="y-flow-choix-nom">Silence</span>
             </button>
           </div>
@@ -360,7 +352,7 @@ export default function ConcentrationPage() {
             )}
             {ambiance ? (
               <div className="y-flow-lecteur">
-                <Disque teinte={teinte} taille={52} tourne />
+                <Pochette forme={forme} nom={ambiance.nom} teinte={teinte} taille={52} vivant />
                 <span className="y-flow-lecteur-texte">
                   <span className="y-flow-lecteur-nom">{ambiance.nom}</span>
                   <span className="y-flow-lecteur-son">{sonEnCours != null ? nomDuSon(ambiance, sonEnCours) : `${sonsDe(ambiance).length} sons, en alternance`}</span>
@@ -376,7 +368,7 @@ export default function ConcentrationPage() {
               </div>
             ) : (
               <button type="button" className="y-flow-lecteur y-flow-lecteur-vide" onClick={() => setChanger((c) => !c)}>
-                <Disque silence taille={52} />
+                <Pochette forme={forme} silence taille={52} />
                 <span className="y-flow-lecteur-texte"><span className="y-flow-lecteur-nom">Silence</span><span className="y-flow-lecteur-son">Une envie de musique ? Choisis-la ici.</span></span>
               </button>
             )}
@@ -440,7 +432,7 @@ export default function ConcentrationPage() {
 
           {ambiance && (
             <div className="y-flow-avis">
-              <Disque teinte={teinte} taille={40} />
+              <Pochette forme={forme} nom={ambiance.nom} teinte={teinte} taille={40} />
               <span className="y-flow-avis-texte">{avis == null ? `${ambiance.nom} t’a aidé à entrer ?` : avis === 'oui' ? `Noté : ${ambiance.nom} passera en premier pour ce bloc.` : 'D’accord, rien ne change.'}</span>
               {avis == null && (
                 <span className="y-flow-avis-choix">

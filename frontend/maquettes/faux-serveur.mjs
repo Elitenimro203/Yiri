@@ -14,7 +14,7 @@ function blocs() {
   const b = (id, libelle, h, hf, axe, musique = null) => ({ id_notification: id, libelle, heure: hm(h), heure_fin: hf ? hm(hf) : null, jours_actifs: tous, actif: true, notifier: true, id_axe: axe, valable_du: null, valable_au: null, musique, reveil: false });
   return [
     b(1, 'Révision SQL', avant, new Date(avant.getTime() + 60 * 60000), 1),
-    process.env.JEU === 'flow'
+    ['flow', 'formes'].includes(process.env.JEU)
       ? b(2, 'Projet data · pipeline', debut, fin, 1, 'https://www.boomplay.com/albums/900001')
       : b(2, 'Sport · course', debut, fin, 2, 'https://www.boomplay.com/playlists/700002'),
     b(3, 'Lecture', ensuite, new Date(ensuite.getTime() + 40 * 60000), null),

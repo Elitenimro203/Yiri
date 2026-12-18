@@ -14,6 +14,10 @@ const JEUX = {
     ['fiche-ambiance', '/today', ['.y-maintenant-son', '.y-amb-case .y-amb-plus']],
     ['formulaire-bloc', '/reminders', ['.y-frise-courant', { texte: 'Modifier' }, { voir: '.y-amb-choix' }]],
   ],
+  formes: ['lumiere', 'tissage', 'onde'].flatMap((f) => [
+    [`seuil-${f}`, `/concentration?forme=${f}`, []],
+    [`dedans-${f}`, `/concentration?forme=${f}`, [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-direct']],
+  ]),
   flow: [
     ['aujourdhui', '/today', []],
     ['seuil', '/concentration', []],
