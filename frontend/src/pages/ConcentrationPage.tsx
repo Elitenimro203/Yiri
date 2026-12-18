@@ -15,10 +15,10 @@ import { favorite, lireChoix, momentDe, ordonner, retenirChoix, scores } from '.
 import { prochainSon } from '../lib/tourDesSons';
 import { NOM_GENRE, reconnaitre } from '../lib/sons';
 import { signalerTraceAjoutee } from '../lib/evenements';
-import { lireForme } from '../lib/formeAmbiance';
+import { hauteursOnde, lireForme } from '../lib/formeAmbiance';
 import Pochette from '../components/yiri/Pochette';
 import {
-  DUREE_SOUFFLE_S, Idee, RESPIRATIONS, enregistrerIdee, enregistrerIntention, intentionDuJour, intentionPrecedente,
+  DUREE_SOUFFLE_S, Idee, RESPIRATIONS, decouperLibelle, enregistrerIdee, enregistrerIntention, intentionDuJour, intentionPrecedente,
   lireIdees, lireIntentions, oublierIdees, souffleA,
 } from '../lib/flow';
 
@@ -211,9 +211,15 @@ export default function ConcentrationPage() {
     navigate('/today');
   }
 
-  const R = 116;
-  const C = 2 * Math.PI * R;
-  const part = prog && prog.total > 0 ? prog.ecoule / prog.total : 0;
+  // Le nom du bloc en très grand, et l'onde de l'ambiance sur toute la largeur.
+  const nomBloc = decouperLibelle(libelle);
+  const vague = useMemo(() => (ambiance ? hauteursOnde(ambiance.nom, 30) : Array.from({ length: 30 }, () => 14)), [ambiance]);
+  const titreGeant = (classe: string) => (
+    <h1 className={classe}>
+      {nomBloc.tete}
+      {nomBloc.suite && <span className={`${classe}-suite`}>{nomBloc.suite}</span>}
+    </h1>
+  );
 
   return (
     <main
@@ -242,7 +248,7 @@ export default function ConcentrationPage() {
             <span className="y-flow-heures">{actif.heure} → {prog.fin}</span>
           </header>
           <p className="y-flow-sur">Entrer dans le bloc · encore {libelleDuree(prog.reste)}</p>
-          <h1 className="y-flow-titre">{actif.libelle}</h1>
+          {titreGeant('y-flow-titre')}
           {construction && <p className="y-flow-construction"><span className="y-flow-point" aria-hidden="true" />{construction.nom}</p>}
           <span className="y-flow-tissage" aria-hidden="true" />
 
@@ -315,29 +321,31 @@ export default function ConcentrationPage() {
             <button type="button" className="y-flow-retour" onClick={() => { setSortieAnticipee(true); setEtape('sortie'); }}>Sortir</button>
           </header>
 
-          <div className="y-flow-temps" aria-live="polite">
-            <svg className="y-flow-anneau" viewBox="0 0 260 260" aria-hidden="true">
-              <defs>
-                <linearGradient id="y-flow-degrade" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" className="y-flow-stop-1" />
-                  <stop offset="100%" className="y-flow-stop-2" />
-                </linearGradient>
-              </defs>
-              {Array.from({ length: 60 }, (_, k) => (
-                <line key={k} x1="130" y1="1" x2="130" y2={k % 5 === 0 ? 8 : 5} className="y-flow-graduation" transform={`rotate(${k * 6} 130 130)`} />
-              ))}
-              <circle cx="130" cy="130" r={R} className="y-flow-anneau-fond" />
-              <circle cx="130" cy="130" r={R} className="y-flow-anneau-temps" stroke="url(#y-flow-degrade)" strokeDasharray={`${C * part} ${C}`} transform="rotate(-90 130 130)" />
-            </svg>
-            <div className="y-flow-temps-texte">
-              <span className="y-flow-reste">{prog.reste >= 60 ? libelleDuree(prog.reste) : prog.reste}</span>
-              <span className="y-flow-reste-legende">{prog.reste >= 60 ? 'restantes' : prog.reste > 1 ? 'minutes' : 'minute'}</span>
+          <p className="y-flow-sur y-flow-efface">En ce moment</p>
+          {titreGeant('y-flow-geant')}
+
+          <div className={`y-flow-vague${ambiance ? '' : ' y-flow-vague-silence'}`} aria-hidden="true">
+            {vague.map((h, k) => <i key={k} style={{ height: `${Math.min(100, h * 1.15)}%`, animationDelay: `${-((k * 0.37) % 1.6).toFixed(2)}s` }} />)}
+          </div>
+
+          <div className="y-flow-tuiles" aria-live="polite">
+            <div className="y-flow-tuile y-flow-tuile-accent">
+              <span className="y-flow-tuile-val">{libelleDuree(prog.reste)}</span>
+              <span className="y-flow-tuile-leg">encore</span>
+            </div>
+            <div className="y-flow-tuile y-flow-efface">
+              <span className="y-flow-tuile-val">{prog.fin}</span>
+              <span className="y-flow-tuile-leg">fin du bloc</span>
             </div>
           </div>
-          <p className="y-flow-jusqua y-flow-efface">jusqu’à {prog.fin}</p>
           {intention.trim()
-            ? <p className="y-flow-citation y-flow-efface">« {intention.trim()} »</p>
-            : <p className="y-flow-doux y-flow-efface">Juste toi et ce bloc.</p>}
+            ? (
+              <div className="y-flow-carte-verre y-flow-efface">
+                <span className="y-flow-tuile-leg">Une seule chose</span>
+                <p className="y-flow-carte-texte">{intention.trim()}</p>
+              </div>
+            )
+            : <p className="y-flow-doux y-flow-efface y-flow-seul">Juste toi et ce bloc.</p>}
 
           <div className="y-flow-bas y-flow-efface">
             {changer && (

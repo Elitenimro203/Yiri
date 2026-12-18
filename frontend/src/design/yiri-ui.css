@@ -1153,3 +1153,60 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .yiri .y-maintenant-entrer-onde i:nth-child(1), .yiri .y-maintenant-entrer-onde i:nth-child(5) { height: 7px; }
 .yiri .y-maintenant-entrer-onde i:nth-child(2), .yiri .y-maintenant-entrer-onde i:nth-child(4) { height: 13px; }
 .yiri .y-maintenant-entrer-onde i:nth-child(3) { height: 19px; }
+
+/* ── L'écran du bloc, inspiré du tableau Uxui de Peniel (18 déc.) ─────────
+   Typo géante qui porte l'écran, noir profond et un accent vif (la teinte de
+   l'ambiance), cartes en verre posées sur la lumière. */
+.yiri .y-flow-titre { font-family: var(--y-font-sans); font-weight: 800; font-size: clamp(44px, 13.5vw, 58px); line-height: 0.92; letter-spacing: -0.05em; }
+.yiri .y-flow-titre-suite, .yiri .y-flow-geant-suite {
+  display: block; margin-top: 10px; font-family: var(--y-font-display); font-style: italic; font-weight: 300;
+  font-size: 26px; line-height: 1.1; letter-spacing: -0.01em; color: var(--t3);
+}
+
+.yiri .y-flow-flow .y-flow-aura { inset: -15% -40% -10% -40%; height: auto; }
+.yiri .y-flow-flow::after {
+  content: ''; position: absolute; z-index: -1; left: -20%; right: -20%; bottom: -12%; height: 55%; pointer-events: none;
+  background: radial-gradient(55% 60% at 50% 70%, color-mix(in srgb, var(--t1) 38%, transparent), transparent 72%);
+}
+.yiri .y-flow-dedans .y-flow-haut { margin-bottom: 0; }
+.yiri .y-flow-dedans .y-flow-sur { margin: auto 0 12px; }
+.yiri .y-flow-geant {
+  margin: 0; font-family: var(--y-font-sans); font-weight: 800; font-size: clamp(56px, 18vw, 84px);
+  line-height: 0.88; letter-spacing: -0.06em; overflow-wrap: anywhere; text-wrap: balance;
+}
+.yiri .y-flow-geant-suite { margin-top: 14px; font-size: 30px; }
+
+.yiri .y-flow-vague { display: flex; align-items: center; justify-content: space-between; gap: 4px; height: 120px; margin: 30px 0 26px; }
+.yiri .y-flow-vague i {
+  display: block; flex: 1; max-width: 6px; min-height: 6%; border-radius: 999px;
+  background: linear-gradient(180deg, #FFFFFF, var(--t3) 35%, var(--t1));
+  box-shadow: 0 0 16px color-mix(in srgb, var(--t1) 75%, transparent);
+  animation: y-poch-pulse 1.6s ease-in-out infinite alternate; transform-origin: center;
+}
+.yiri .y-flow-vague-silence i { background: rgba(244, 241, 234, 0.22); box-shadow: none; animation: none; }
+.yiri.y-flow-calme .y-flow-vague i { animation-duration: 3.4s; }
+
+.yiri .y-flow-tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.yiri .y-flow-tuile, .yiri .y-flow-carte-verre, .yiri .y-flow-dedans .y-flow-lecteur {
+  border-radius: 26px; border: 1px solid rgba(255, 255, 255, 0.13);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025));
+  backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 20px 44px rgba(0, 0, 0, 0.28);
+}
+.yiri .y-flow-tuile { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 15px; }
+.yiri .y-flow-tuile-val { font: 700 32px/1 var(--y-font-sans); letter-spacing: -0.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.yiri .y-flow-tuile-leg { font: 600 11px/1.2 var(--y-font-sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--f-doux); }
+.yiri .y-flow-tuile-accent .y-flow-tuile-val { color: var(--t3); text-shadow: 0 0 24px color-mix(in srgb, var(--t1) 60%, transparent); }
+.yiri .y-flow-carte-verre { margin-top: 10px; padding: 15px 18px 16px; display: flex; flex-direction: column; gap: 8px; }
+.yiri .y-flow-carte-texte { margin: 0; font-family: var(--y-font-display); font-style: italic; font-weight: 300; font-size: 20px; line-height: 1.3; color: rgba(244, 241, 234, 0.94); }
+.yiri .y-flow-seul { margin-top: 14px; text-align: left; }
+.yiri .y-flow-dedans .y-flow-bas { margin-top: 0; padding-top: 10px; }
+.yiri .y-flow-dedans .y-flow-lecteur { padding: 12px; }
+.yiri .y-flow-dedans .y-flow-idee-ouvrir { margin-top: 2px; }
+
+/* Quand tu ne touches plus l'écran : le nom, l'onde et le temps qui reste. */
+.yiri.y-flow-calme .y-flow-tuile-accent { background: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; transition: all 1.6s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .yiri .y-flow-vague i { animation: none; }
+}

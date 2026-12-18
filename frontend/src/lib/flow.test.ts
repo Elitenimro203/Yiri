@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DUREE_SOUFFLE_S, intentionDuJour, intentionPrecedente, poserIdee, poserIntention, souffleA } from './flow';
+import { DUREE_SOUFFLE_S, decouperLibelle, intentionDuJour, intentionPrecedente, poserIdee, poserIntention, souffleA } from './flow';
 
 describe('souffleA', () => {
   it('commence par inspirer, cercle vide', () => {
@@ -49,5 +49,18 @@ describe('idées', () => {
     for (let k = 0; k < 35; k++) l = poserIdee(l, `idée ${k}`, k);
     expect(l).toHaveLength(30);
     expect(l[0].texte).toBe('idée 5');
+  });
+});
+
+describe('decouperLibelle', () => {
+  it('sépare la tête et la suite autour du point médian', () => {
+    expect(decouperLibelle('Projet data · pipeline')).toEqual({ tete: 'Projet data', suite: 'pipeline' });
+  });
+  it('accepte un tiret entouré d’espaces', () => {
+    expect(decouperLibelle('Sport - footing')).toEqual({ tete: 'Sport', suite: 'footing' });
+  });
+  it('garde un nom simple entier, sans couper les mots composés', () => {
+    expect(decouperLibelle('Petit-déjeuner')).toEqual({ tete: 'Petit-déjeuner', suite: null });
+    expect(decouperLibelle('  Méditation ')).toEqual({ tete: 'Méditation', suite: null });
   });
 });

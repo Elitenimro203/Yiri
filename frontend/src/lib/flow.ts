@@ -112,3 +112,14 @@ export const oublierIdees = (compte: number | null, jour: string, bloc: string) 
     /* rien */
   }
 };
+
+/**
+ * Le nom du bloc en deux temps, pour l'écrire en très grand :
+ * « Projet data · pipeline » → tête « Projet data », suite « pipeline ».
+ */
+export function decouperLibelle(libelle: string): { tete: string; suite: string | null } {
+  const propre = libelle.trim();
+  const m = propre.match(/^(.+?)\s+[·•:|—–-]\s+(.+)$/);
+  if (!m) return { tete: propre, suite: null };
+  return { tete: m[1].trim(), suite: m[2].trim() };
+}
