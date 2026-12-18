@@ -7,12 +7,24 @@ fs.mkdirSync(sortie, { recursive: true });
 // [nom, adresse, clic facultatif après chargement]
 const JEUX = {
   ambiances: [
-    ['musique', '/today', ['.y-maintenant-musique']],
-    ['musique-bas', '/today', ['.y-maintenant-musique', { bas: '.y-feuille' }]],
+    ['musique', '/today', ['.y-maintenant-son']],
+    ['musique-bas', '/today', ['.y-maintenant-son', { bas: '.y-feuille' }]],
     ['ranger-playlist', '/today?ranger=' + encodeURIComponent('Écoute Louange du soir sur Boomplay https://www.boomplay.com/playlists/700009?srModel=COPYLINK'), ['.y-amb-puce']],
     ['ranger-morceau', '/today?ranger=' + encodeURIComponent('Écoute Ma nature de Mink’s sur Boomplay https://www.boomplay.com/songs/800001'), []],
-    ['fiche-ambiance', '/today', ['.y-maintenant-musique', '.y-amb-case .y-amb-plus']],
+    ['fiche-ambiance', '/today', ['.y-maintenant-son', '.y-amb-case .y-amb-plus']],
     ['formulaire-bloc', '/reminders', ['.y-frise-courant', { texte: 'Modifier' }, { voir: '.y-amb-choix' }]],
+  ],
+  flow: [
+    ['aujourdhui', '/today', []],
+    ['seuil', '/concentration', []],
+    ['seuil-rempli', '/concentration', [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }]],
+    ['souffle', '/concentration', [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-entrer', { attendre: 3200 }]],
+    ['dedans', '/concentration', [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-direct']],
+    ['dedans-envies', '/concentration', [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-direct', '.y-flow-lecteur [aria-expanded]']],
+    ['idee', '/concentration', [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-direct', '.y-flow-idee-ouvrir', { saisir: ['.y-flow-idee-champ', 'Demander les données de janvier à Moussa'] }]],
+    ['calme', '/concentration', [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-direct', { attendre: 16500 }]],
+    ['sortie', '/concentration', [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-direct', '.y-flow-idee-ouvrir', { saisir: ['.y-flow-idee-champ', 'Demander les données de janvier à Moussa'] }, '.y-flow-idee-poser', '.y-flow-idee-ouvrir', { saisir: ['.y-flow-idee-champ', 'Idée de vidéo TikTok : le SQL en 60 secondes'] }, '.y-flow-idee-poser', { texte: 'Sortir' }]],
+    ['sortie-bas', '/concentration', [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-direct', '.y-flow-idee-ouvrir', { saisir: ['.y-flow-idee-champ', 'Demander les données de janvier à Moussa'] }, '.y-flow-idee-poser', { texte: 'Sortir' }, { texte: 'Oui' }, { fenetreBas: true }]],
   ],
 };
 const ecrans = JEUX[process.env.JEU] ?? [
@@ -35,6 +47,14 @@ for (const theme of themes) {
     class Faux extends D { constructor(...a) { if (a.length === 0) super(D.now() + decalage); else super(...a); } static now() { return D.now() + decalage; } }
     globalThis.Date = Faux;
   });
+  await page.evaluateOnNewDocument(() => {
+    window.open = () => null;
+    const hier = new Date(Date.now() - 86400000);
+    const j = `${hier.getFullYear()}-${String(hier.getMonth() + 1).padStart(2, '0')}-${String(hier.getDate()).padStart(2, '0')}`;
+    const v = JSON.stringify([{ bloc: 'projet data · pipeline', texte: 'Nettoyer le jeu de données des ventes', jour: j }]);
+    for (const c of ['1', 'anonyme']) localStorage.setItem(`yiri.flow.intentions.${c}`, v);
+    for (const k of Object.keys(localStorage)) if (k.startsWith('yiri.flow.idees.')) localStorage.removeItem(k);
+  });
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme === 'sombre' ? 'dark' : 'light' }]);
   await page.goto('http://127.0.0.1:4173/login', { waitUntil: 'networkidle0' });
   await page.evaluate(() => localStorage.setItem('yiri.accueilVu', '1'));
@@ -53,6 +73,9 @@ for (const theme of themes) {
         else if (e.texte) await page.evaluate((t) => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === t)?.click(), e.texte);
         else if (e.bas) await page.evaluate((s) => { const el = document.querySelector(s); if (el) el.scrollTop = el.scrollHeight; }, e.bas);
         else if (e.voir) await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: 'center' }), e.voir);
+        else if (e.saisir) await page.type(e.saisir[0], e.saisir[1]);
+        else if (e.attendre) await new Promise((r) => setTimeout(r, e.attendre));
+        else if (e.fenetreBas) await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         await new Promise((r) => setTimeout(r, 900));
       } catch (err) { console.log('étape impossible', nom, JSON.stringify(e), err.message); }
     }

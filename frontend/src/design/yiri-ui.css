@@ -887,3 +887,168 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .yiri .y-amb-son-nom { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .yiri .y-amb-son-jouer { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--y-line); background: var(--y-bg); color: var(--y-ink); cursor: pointer; }
 .yiri .y-amb-supprimer { align-self: center; color: var(--y-ink-muted); }
+
+/* ───────────── Entrer dans le bloc : le seuil, le souffle, le bloc, la sortie ───────────── */
+.yiri.y-flow[data-teinte='ambre'] { --t1: #F4B04A; --t2: #B4461A; --t3: #FFE3B0; }
+.yiri.y-flow[data-teinte='braise'] { --t1: #EE6A3C; --t2: #7E1730; --t3: #FFC7AE; }
+.yiri.y-flow[data-teinte='nuit'] { --t1: #4C6FE0; --t2: #0E1A4A; --t3: #C9D5FF; }
+.yiri.y-flow[data-teinte='violet'] { --t1: #9A6BEA; --t2: #2C1760; --t3: #E2D2FF; }
+.yiri.y-flow[data-teinte='lagune'] { --t1: #2BA896; --t2: #0C3A3B; --t3: #BDF0E6; }
+.yiri.y-flow[data-teinte='sable'] { --t1: #D6AF84; --t2: #5E3F28; --t3: #F6E2C8; }
+.yiri.y-flow {
+  position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden;
+  background: #080B14; color: #F4F1EA; isolation: isolate;
+  --f-doux: rgba(244, 241, 234, 0.64); --f-trait: rgba(244, 241, 234, 0.12); --f-surface: rgba(244, 241, 234, 0.06);
+}
+.yiri .y-flow-aura {
+  position: absolute; inset: -20% -30% auto -30%; height: 78%; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 70% 30%, color-mix(in srgb, var(--t1) 55%, transparent), transparent 70%),
+    radial-gradient(70% 60% at 20% 10%, color-mix(in srgb, var(--t2) 85%, transparent), transparent 75%);
+  filter: blur(8px); transition: background 1.2s ease; animation: y-flow-houle 14s ease-in-out infinite alternate;
+}
+.yiri .y-flow-arcs {
+  position: absolute; z-index: -1; pointer-events: none; width: 620px; height: 620px; right: -300px; top: -260px; border-radius: 50%;
+  background: repeating-radial-gradient(circle at center, transparent 0 22px, rgba(255, 255, 255, 0.055) 22px 23px);
+  -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 70%); mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+}
+@keyframes y-flow-houle { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-4%, 3%, 0) scale(1.08); } }
+
+.yiri .y-flow-page { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: calc(16px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom)); }
+.yiri .y-flow-haut { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; margin-bottom: 26px; }
+.yiri .y-flow-retour { border: none; background: none; color: var(--f-doux); font: 500 15px/1 var(--y-font-sans); padding: 10px 0; cursor: pointer; min-height: 44px; }
+.yiri .y-flow-heures { font: 500 12px/1 var(--y-font-sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--f-doux); }
+.yiri .y-flow-sur { margin: 0 0 10px; font: 600 12px/1 var(--y-font-sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--t3); }
+.yiri .y-flow-titre { margin: 0; font-family: var(--y-font-display); font-weight: 300; font-size: 44px; line-height: 1.02; letter-spacing: -0.025em; }
+.yiri .y-flow-construction { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 15px; color: var(--f-doux); }
+.yiri .y-flow-point { width: 8px; height: 8px; border-radius: 50%; background: var(--t1); box-shadow: 0 0 12px var(--t1); }
+/* Le tissage : une bande courte, comme un fil de pagne, aux couleurs de l'ambiance. */
+.yiri .y-flow-tissage {
+  display: block; width: 84px; height: 8px; margin: 24px 0 26px; border-radius: 2px;
+  background:
+    repeating-linear-gradient(90deg, var(--t1) 0 10px, transparent 10px 14px, var(--t3) 14px 18px, transparent 18px 22px, var(--t2) 22px 30px, transparent 30px 34px);
+  opacity: 0.9;
+}
+.yiri .y-flow-question { display: block; margin: 0 0 10px; font: 600 13px/1.2 var(--y-font-sans); letter-spacing: 0.02em; color: var(--f-doux); }
+.yiri .y-flow-intention {
+  width: 100%; box-sizing: border-box; resize: none; border: none; border-bottom: 1px solid var(--f-trait); border-radius: 0;
+  background: transparent; color: #FFFFFF; padding: 4px 0 12px; margin-bottom: 8px;
+  font-family: var(--y-font-display); font-style: italic; font-weight: 300; font-size: 24px; line-height: 1.25;
+}
+.yiri .y-flow-intention::placeholder { color: rgba(244, 241, 234, 0.32); }
+.yiri .y-flow-intention:focus { outline: none; border-bottom-color: var(--t1); }
+.yiri .y-flow-reprendre { align-self: flex-start; border: 1px solid var(--f-trait); background: var(--f-surface); color: var(--f-doux); border-radius: 999px; padding: 9px 14px; font: 500 13px/1.3 var(--y-font-sans); text-align: left; cursor: pointer; margin-bottom: 4px; max-width: 100%; }
+.yiri .y-flow-page > .y-flow-question:not(:first-of-type) { margin-top: 22px; }
+
+.yiri .y-flow-disques { display: flex; gap: 14px; overflow-x: auto; margin: 0 -24px; padding: 4px 24px 8px; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.yiri .y-flow-disques::-webkit-scrollbar { display: none; }
+.yiri .y-flow-choix { flex: 0 0 auto; width: 86px; display: flex; flex-direction: column; align-items: center; gap: 8px; border: none; background: none; color: inherit; padding: 0; cursor: pointer; scroll-snap-align: start; font-family: var(--y-font-sans); }
+.yiri .y-flow-choix-nom { font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; color: var(--f-doux); }
+.yiri .y-flow-choix[aria-checked='true'] .y-flow-choix-nom { color: #FFFFFF; }
+.yiri .y-flow-choix-tag { margin-top: -4px; font-size: 11px; color: var(--t3); }
+.yiri .y-flow-choix .y-flow-disque { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.yiri .y-flow-choix[aria-checked='true'] .y-flow-disque { transform: scale(1.06); box-shadow: 0 0 0 2px #080B14, 0 0 0 4px #FFFFFF, 0 10px 30px color-mix(in srgb, var(--t1) 55%, transparent); }
+
+/* Le disque : un vinyle aux couleurs de l'humeur, sillons et reflet. */
+.yiri .y-flow-disque {
+  position: relative; flex: none; display: inline-block; border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.35), transparent 34%),
+    repeating-radial-gradient(circle at center, rgba(0, 0, 0, 0) 0 3px, rgba(0, 0, 0, 0.16) 3px 4px),
+    conic-gradient(from 210deg, var(--t1), var(--t2), var(--t1), var(--t3), var(--t1));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.yiri .y-flow-disque-trou { position: absolute; inset: 38%; border-radius: 50%; background: #080B14; box-shadow: 0 0 0 3px color-mix(in srgb, var(--t3) 70%, transparent); }
+.yiri .y-flow-disque-silence { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(244, 241, 234, 0.35); }
+.yiri .y-flow-disque-silence .y-flow-disque-trou { box-shadow: 0 0 0 1.5px rgba(244, 241, 234, 0.35); background: transparent; inset: 44%; }
+.yiri .y-flow-disque-tourne { animation: y-flow-tourne 7s linear infinite; }
+@keyframes y-flow-tourne { to { transform: rotate(360deg); } }
+
+.yiri .y-flow-pied { margin-top: auto; padding-top: 28px; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.yiri .y-flow-entrer {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 64px; border: none; border-radius: 999px; cursor: pointer;
+  background: #F4F1EA; color: #0B0F1C; font: 700 18px/1.1 var(--y-font-sans); letter-spacing: 0.01em;
+  box-shadow: 0 14px 40px color-mix(in srgb, var(--t1) 45%, transparent);
+}
+.yiri .y-flow-entrer-sous { font-size: 12px; font-weight: 500; color: rgba(11, 15, 28, 0.6); }
+.yiri .y-flow-direct { align-self: center; border: none; background: none; color: var(--f-doux); font: 500 14px/1 var(--y-font-sans); padding: 14px; cursor: pointer; }
+
+/* Le souffle */
+.yiri .y-flow-centre { align-items: center; justify-content: center; text-align: center; gap: 18px; }
+.yiri .y-flow-souffle-scene { position: relative; width: 300px; height: 300px; display: grid; place-items: center; margin-bottom: 8px; }
+.yiri .y-flow-souffle-halo { position: absolute; inset: -40px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--t1) 60%, transparent), transparent 65%); transition: transform 0.1s linear, opacity 0.1s linear; }
+.yiri .y-flow-souffle-cercle {
+  position: absolute; inset: 0; border-radius: 50%; transition: transform 0.1s linear;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--t3) 70%, transparent), transparent 45%), radial-gradient(circle, var(--t1), var(--t2) 78%);
+  box-shadow: 0 0 80px color-mix(in srgb, var(--t1) 50%, transparent);
+}
+.yiri .y-flow-souffle-anneau { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed rgba(244, 241, 234, 0.28); }
+.yiri .y-flow-souffle-mot { position: relative; display: flex; flex-direction: column; align-items: center; font-family: var(--y-font-display); font-style: italic; font-weight: 300; font-size: 36px; line-height: 1; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35); }
+.yiri .y-flow-souffle-compte { margin-top: 10px; font-style: normal; font-size: 18px; font-family: var(--y-font-sans); font-weight: 500; opacity: 0.8; }
+.yiri .y-flow-souffle-rang { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font-size: 13px; color: var(--f-doux); }
+.yiri .y-flow-perle { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--f-doux); }
+.yiri .y-flow-perle-pleine { background: var(--t3); border-color: var(--t3); }
+.yiri .y-flow-perle:last-of-type { margin-right: 6px; }
+.yiri .y-flow-citation { margin: 0; max-width: 30ch; font-family: var(--y-font-display); font-style: italic; font-weight: 300; font-size: 20px; line-height: 1.35; color: rgba(244, 241, 234, 0.88); text-align: center; align-self: center; }
+
+/* Dans le bloc */
+.yiri .y-flow-dedans { align-items: stretch; }
+.yiri .y-flow-temps { position: relative; align-self: center; width: min(78vw, 300px); aspect-ratio: 1; margin-top: 8px; }
+.yiri .y-flow-anneau { width: 100%; height: 100%; }
+.yiri .y-flow-graduation { stroke: rgba(244, 241, 234, 0.24); stroke-width: 1.3; }
+.yiri .y-flow-anneau-fond { fill: none; stroke: rgba(244, 241, 234, 0.08); stroke-width: 7; }
+.yiri .y-flow-anneau-temps { fill: none; stroke-width: 7; stroke-linecap: round; transition: stroke-dasharray 1s ease; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--t1) 70%, transparent)); }
+.yiri .y-flow-stop-1 { stop-color: var(--t1); }
+.yiri .y-flow-stop-2 { stop-color: var(--t3); }
+.yiri .y-flow-temps-texte { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.yiri .y-flow-reste { font-family: var(--y-font-display); font-weight: 300; font-size: 104px; line-height: 0.9; letter-spacing: -0.045em; }
+.yiri .y-flow-reste-legende { margin-top: 8px; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--f-doux); }
+.yiri .y-flow-jusqua { margin: 10px 0 18px; text-align: center; font-size: 13px; color: var(--f-doux); }
+.yiri .y-flow-doux { margin: 0; color: var(--f-doux); font-size: 15px; text-align: center; }
+.yiri .y-flow-bas { margin-top: auto; padding-top: 22px; display: flex; flex-direction: column; gap: 10px; }
+.yiri .y-flow-lecteur { display: flex; align-items: center; gap: 14px; padding: 12px 12px 12px 12px; border-radius: 26px; background: rgba(244, 241, 234, 0.07); border: 1px solid var(--f-trait); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); color: inherit; text-align: left; font-family: var(--y-font-sans); }
+.yiri button.y-flow-lecteur { cursor: pointer; width: 100%; }
+.yiri .y-flow-lecteur-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.yiri .y-flow-lecteur-nom { font-size: 15px; font-weight: 600; }
+.yiri .y-flow-lecteur-son { font-size: 13px; color: var(--f-doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yiri .y-flow-rond { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--f-trait); background: rgba(244, 241, 234, 0.08); color: #FFFFFF; font-size: 17px; cursor: pointer; }
+.yiri .y-flow-envies { display: flex; flex-wrap: wrap; gap: 8px; }
+.yiri .y-flow-envie { border: none; border-radius: 999px; padding: 11px 16px; cursor: pointer; font: 600 14px/1 var(--y-font-sans); color: #FFFFFF; background: linear-gradient(135deg, var(--t1), var(--t2)); opacity: 0.82; }
+.yiri .y-flow-envie-active { opacity: 1; box-shadow: 0 0 0 2px #080B14, 0 0 0 3.5px #FFFFFF; }
+.yiri .y-flow-idee-ouvrir { align-self: center; border: 1px dashed rgba(244, 241, 234, 0.28); background: none; color: var(--f-doux); border-radius: 999px; padding: 11px 18px; font: 500 14px/1 var(--y-font-sans); cursor: pointer; }
+.yiri .y-flow-idee { display: flex; gap: 8px; }
+.yiri .y-flow-idee-champ { flex: 1; min-width: 0; border: 1px solid var(--f-trait); background: rgba(244, 241, 234, 0.07); color: #FFFFFF; border-radius: 999px; padding: 12px 16px; font: 400 15px/1.2 var(--y-font-sans); }
+.yiri .y-flow-idee-champ:focus { outline: none; border-color: var(--t1); }
+.yiri .y-flow-idee-poser { border: none; border-radius: 999px; padding: 0 18px; background: #F4F1EA; color: #0B0F1C; font: 700 14px/1 var(--y-font-sans); cursor: pointer; }
+/* Quand tu ne touches plus l'écran : tout s'efface, il ne reste que le temps. */
+.yiri .y-flow-efface { transition: opacity 1.6s ease; }
+.yiri.y-flow-calme .y-flow-efface { opacity: 0; pointer-events: none; }
+.yiri.y-flow-calme .y-flow-aura { opacity: 0.45; transition: opacity 2s ease; }
+.yiri.y-flow-calme .y-flow-reste { color: rgba(244, 241, 234, 0.82); }
+
+/* La sortie */
+.yiri .y-flow-trace { font-size: 21px; }
+.yiri .y-flow-secondaire { align-self: flex-start; border: 1px solid rgba(244, 241, 234, 0.3); background: none; color: #FFFFFF; border-radius: 999px; padding: 12px 18px; font: 600 14px/1 var(--y-font-sans); cursor: pointer; }
+.yiri .y-flow-secondaire:disabled { opacity: 0.45; }
+.yiri .y-flow-pose { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--t3); }
+.yiri .y-flow-idees { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.yiri .y-flow-idee-ligne { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--f-surface); font-size: 15px; line-height: 1.35; }
+.yiri .y-flow-idee-ligne > span:first-child { flex: 1; }
+.yiri .y-flow-garder { border: none; background: none; color: var(--t3); font: 600 14px/1 var(--y-font-sans); cursor: pointer; padding: 6px 0; }
+.yiri .y-flow-avis { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; padding: 14px; border-radius: 22px; background: var(--f-surface); border: 1px solid var(--f-trait); }
+.yiri .y-flow-avis-texte { flex: 1; min-width: 150px; font-size: 15px; font-weight: 500; }
+.yiri .y-flow-avis-choix { display: flex; gap: 8px; width: 100%; padding-left: 52px; }
+.yiri .y-flow-puce { border: 1px solid rgba(244, 241, 234, 0.3); background: none; color: #FFFFFF; border-radius: 999px; padding: 10px 16px; font: 600 14px/1 var(--y-font-sans); cursor: pointer; }
+.yiri .y-flow-ensuite { display: flex; align-items: center; gap: 16px; margin-top: 14px; padding: 14px 16px; border-radius: 22px; background: var(--f-surface); }
+.yiri .y-flow-ensuite-heure { font-family: var(--y-font-display); font-size: 30px; font-weight: 300; line-height: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .yiri .y-flow-aura, .yiri .y-flow-disque-tourne { animation: none; }
+  .yiri .y-flow-souffle-cercle, .yiri .y-flow-souffle-halo { transition: none; }
+}
+
+/* Sur Aujourd'hui : entrer dans le bloc, avec la musique à côté. */
+.yiri .y-maintenant-actions { display: flex; gap: 8px; align-items: stretch; }
+.yiri a.y-maintenant-entrer { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border-radius: 999px; background: var(--y-on-accent); color: var(--y-accent); font-size: 16px; font-weight: 700; text-decoration: none; }
+.yiri .y-maintenant-entrer-disque { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, var(--y-on-accent) 0 26%, transparent 27%), conic-gradient(from 210deg, var(--t1, #4C6FE0), var(--t2, #0E1A4A), var(--t1, #4C6FE0)); }
+.yiri button.y-maintenant-son { flex: none; width: 52px; min-height: 52px; border: none; border-radius: 50%; background: color-mix(in srgb, var(--y-on-accent) 16%, transparent); color: var(--y-on-accent); font-size: 18px; cursor: pointer; }

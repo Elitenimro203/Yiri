@@ -98,12 +98,18 @@ export default function TaJournee({ rappels, constructions, variante = 'carte' }
       </span>
       </Link>
       {courant && (
-        <button type="button" className="y-maintenant-concentrer y-maintenant-musique" onClick={() => setMusique(true)}>
-          ▶ Musique
-        </button>
+        <div className="y-maintenant-actions">
+          {prog ? (
+            <Link to="/concentration" className="y-maintenant-entrer">
+              <span className="y-maintenant-entrer-disque" aria-hidden="true" />Entrer dans le bloc
+            </Link>
+          ) : null}
+          <button type="button" className={prog ? 'y-maintenant-son' : 'y-maintenant-concentrer y-maintenant-musique'} aria-label="Musique d’ambiance" onClick={() => setMusique(true)}>
+            {prog ? '♪' : '▶ Musique'}
+          </button>
+        </div>
       )}
       {musique && <FeuilleAmbiances onFermer={fermerMusique} proposee={courant?.musique} ranger={partage} bloc={courant ? { libelle: courant.libelle, heure: courant.heure, fin: courant.heureFin } : null} />}
-      {courant && prog && <Link to="/concentration" className="y-maintenant-concentrer">Me concentrer sur ce bloc</Link>}
     </div>
   );
 }
