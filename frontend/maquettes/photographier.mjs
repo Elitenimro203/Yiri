@@ -18,6 +18,17 @@ const JEUX = {
     [`seuil-${f}`, `/concentration?forme=${f}`, []],
     [`dedans-${f}`, `/concentration?forme=${f}`, [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-direct']],
   ]),
+  ligne: [
+    ['aujourdhui', '/today', []],
+    ['ta-journee', '/reminders', []],
+    ['constructions', '/constructions', []],
+    ['construction', '/constructions/1', []],
+    ['saison', '/saison/1', []],
+    ['veillee', '/veillee', []],
+    ['seuil', '/concentration', []],
+    ['dedans', '/concentration', [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-direct']],
+    ['sortie', '/concentration', [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-direct', { texte: 'Sortir' }]],
+  ],
   flow: [
     ['aujourdhui', '/today', []],
     ['seuil', '/concentration', []],
