@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { App as AppliNative } from '@capacitor/app';
 import { useAuth } from '../../context/AuthContext';
 import { listRappels } from '../../api/notifications';
-import { viderCacheLectures, envoyerLaFile, nombreEnAttente, prechargerPourHorsLigne, type RaisonHorsLigne } from '../../api/client';
+import { viderCacheLectures, envoyerLaFile, nombreEnAttente, prechargerPourHorsLigne, derniereCopie, type RaisonHorsLigne } from '../../api/client';
 import { renouvelerSiBesoin } from '../../api/auth';
 import { estAppliAndroid } from '../../natif/alarmes';
 
-// Appli Android seulement : garde les signes du téléphone à jour (à
-// l'ouverture et à chaque retour dans Yiri), fait marcher le bouton retour
-// d'Android, et dit discrètement quand on lit la copie du téléphone.
+// Yiri sans connexion, dans l'appli comme sur le site : garde l'essentiel à
+// jour sur l'appareil (à l'ouverture, au retour dans Yiri, au retour du
+// réseau), fait marcher le bouton retour d'Android, et dit en une ligne
+// calme où en sont les choses : hors connexion, envois en attente, tout est
+// parti. Jamais d'alerte, jamais de rouge.
 
 function depuisQuand(t: number): string {
   const min = Math.round((Date.now() - t) / 60_000);
@@ -19,25 +21,38 @@ function depuisQuand(t: number): string {
   return h < 24 ? `il y a ${h} h` : `il y a ${Math.round(h / 24)} j`;
 }
 
+type Etat = 'hors' | 'attente' | 'envoye';
+
 export default function SynchroAppli() {
   const { utilisateur } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const [horsLigne, setHorsLigne] = useState<{ depuis: number; raison: RaisonHorsLigne | null } | null>(null);
+  const [horsLigne, setHorsLigne] = useState<{ depuis: number | null; raison: RaisonHorsLigne | null } | null>(
+    () => (typeof navigator !== 'undefined' && navigator.onLine === false ? { depuis: derniereCopie(), raison: 'reseau' } : null),
+  );
   const [enAttente, setEnAttente] = useState(() => nombreEnAttente());
+  const [toutEnvoye, setToutEnvoye] = useState(false);
+  const precedent = useRef(enAttente);
   const natif = estAppliAndroid();
+  const appareil = natif ? 'ton téléphone' : 'cet appareil';
 
+  // Retour dans Yiri (appli) ou dans l'onglet (site) : on remet tout à jour.
   useEffect(() => {
-    if (!natif || !utilisateur) return;
-    void listRappels().catch(() => {});
-    const reprise = AppliNative.addListener('resume', () => {
+    if (!utilisateur) return;
+    const reprendre = () => {
       viderCacheLectures();
       void renouvelerSiBesoin();
       void envoyerLaFile();
-      void listRappels().catch(() => {});
       prechargerPourHorsLigne();
-    });
-    return () => { void reprise.then((h) => h.remove()); };
+    };
+    if (natif) {
+      void listRappels().catch(() => {});
+      const reprise = AppliNative.addListener('resume', () => { reprendre(); void listRappels().catch(() => {}); });
+      return () => { void reprise.then((h) => h.remove()); };
+    }
+    const visible = () => { if (document.visibilityState === 'visible') reprendre(); };
+    document.addEventListener('visibilitychange', visible);
+    return () => document.removeEventListener('visibilitychange', visible);
   }, [natif, utilisateur]);
 
   useEffect(() => {
@@ -50,32 +65,75 @@ export default function SynchroAppli() {
   }, [natif, navigate, pathname]);
 
   useEffect(() => {
-    if (!natif) return;
     const ecoute = (e: Event) => {
       const { depuis, raison } = (e as CustomEvent<{ depuis: number | null; raison: RaisonHorsLigne | null }>).detail;
       setHorsLigne(depuis == null ? null : { depuis, raison });
     };
     const file = (e: Event) => setEnAttente((e as CustomEvent<{ enAttente: number }>).detail.enAttente);
+    const coupe = () => setHorsLigne({ depuis: derniereCopie(), raison: 'reseau' });
+    const revenu = () => {
+      setHorsLigne(null);
+      viderCacheLectures();
+      void envoyerLaFile();
+      prechargerPourHorsLigne();
+    };
     window.addEventListener('yiri:hors-ligne', ecoute);
     window.addEventListener('yiri:file', file);
+    window.addEventListener('offline', coupe);
+    window.addEventListener('online', revenu);
     return () => {
       window.removeEventListener('yiri:hors-ligne', ecoute);
       window.removeEventListener('yiri:file', file);
+      window.removeEventListener('offline', coupe);
+      window.removeEventListener('online', revenu);
     };
-  }, [natif]);
+  }, []);
 
-  if (!natif || (horsLigne == null && enAttente === 0)) return null;
-  const notes = enAttente > 0 ? `${enAttente} ${enAttente > 1 ? 'envois' : 'envoi'} en attente` : null;
-  let texte: string;
-  if (horsLigne == null) texte = `${notes} · ils partent dès que le serveur répond`;
-  else {
-    const debut = horsLigne.raison === 'reseau' ? 'Pas de connexion' : 'Le serveur se réveille';
-    texte = `${debut} · ta journée telle qu’enregistrée ${depuisQuand(horsLigne.depuis)}${notes ? ` · ${notes}` : ''}`;
+  // Les envois en attente viennent de partir : on le dit, trois secondes.
+  useEffect(() => {
+    const avant = precedent.current;
+    precedent.current = enAttente;
+    if (avant > 0 && enAttente === 0 && horsLigne == null) {
+      setToutEnvoye(true);
+      const t = window.setTimeout(() => setToutEnvoye(false), 3_000);
+      return () => window.clearTimeout(t);
+    }
+  }, [enAttente, horsLigne]);
+
+  if (horsLigne == null && enAttente === 0 && !toutEnvoye) return null;
+  if (pathname === '/login' && horsLigne?.raison !== 'reseau') return null;
+
+  const envois = enAttente > 0 ? `${enAttente} ${enAttente > 1 ? 'envois partiront' : 'envoi partira'}` : null;
+  let etat: Etat;
+  let titre: string;
+  let suite: string;
+  if (horsLigne == null && enAttente === 0) {
+    etat = 'envoye';
+    titre = 'Tout est envoyé';
+    suite = 'ta journée est à jour';
+  } else if (horsLigne == null) {
+    etat = 'attente';
+    titre = `${enAttente} ${enAttente > 1 ? 'envois' : 'envoi'} en attente`;
+    suite = 'ils partent dès que le serveur répond';
+  } else if (horsLigne.raison === 'reseau') {
+    etat = 'hors';
+    titre = 'Hors connexion';
+    suite = envois ? `${envois} au retour du réseau` : `tout est sur ${appareil}`;
+  } else if (horsLigne.raison === 'session') {
+    etat = 'hors';
+    titre = 'Session à renouveler';
+    suite = 'rien de ce que tu notes n’est perdu';
+  } else {
+    etat = 'attente';
+    titre = 'Le serveur se réveille';
+    suite = horsLigne.depuis != null ? `ta journée gardée ${depuisQuand(horsLigne.depuis)}` : `tout est sur ${appareil}`;
+    if (envois) suite += ` · ${envois}`;
   }
   return (
-    <div className="y-hors-ligne" role="status">
+    <div className="y-hors-ligne" role="status" data-etat={etat}>
       <span className="y-hors-ligne-point" aria-hidden="true" />
-      {texte}
+      <strong>{titre}</strong>
+      <span className="y-hors-ligne-suite">{suite}</span>
     </div>
   );
 }

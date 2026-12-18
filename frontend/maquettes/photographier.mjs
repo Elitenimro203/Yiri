@@ -29,6 +29,18 @@ const JEUX = {
     ['dedans', '/concentration', [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-direct']],
     ['sortie', '/concentration', [{ saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-direct', { texte: 'Sortir' }]],
   ],
+  // Yiri sans connexion : on ouvre en ligne (l'appareil garde sa copie), puis
+  // on coupe le réseau et on se déplace dans l'appli sans recharger.
+  'sans-connexion': [
+    ['hors-aujourdhui', '/today', [{ horsLigne: true }]],
+    ['hors-ta-journee', '/today', [{ horsLigne: true }, { aller: '/reminders' }]],
+    ['hors-constructions', '/today', [{ horsLigne: true }, { aller: '/constructions' }]],
+    ['hors-construction', '/today', [{ horsLigne: true }, { aller: '/constructions/1' }]],
+    ['hors-envois', '/today', [{ horsLigne: true }, { enAttente: 2 }, { aller: '/veillee' }]],
+    ['hors-bloc', '/concentration', [{ horsLigne: true }, { saisir: ['#y-flow-intention', 'Écrire la requête des ventes par mois'] }, '.y-flow-direct']],
+    ['serveur-endormi', '/today', [{ enAttente: 1 }, { evenement: ['yiri:hors-ligne', { depuis: 'moins12', raison: 'lent' }] }]],
+    ['revenu', '/today', [{ horsLigne: true }, { enAttente: 2 }, { enLigne: true }, { evenement: ['yiri:file', { enAttente: 0 }] }]],
+  ],
   flow: [
     ['aujourdhui', '/today', []],
     ['seuil', '/concentration', []],
@@ -79,6 +91,8 @@ for (const theme of themes) {
   await page.evaluate(() => { localStorage.setItem('yiri_token', 'demo'); localStorage.setItem('yiri.accueilVu', '1'); localStorage.setItem('yiri.signes.plusTard', String(Date.now())); });
   if (theme === 'sombre') await page.evaluate(() => localStorage.setItem('yiri.apparence', JSON.stringify({ theme: 'noir', intensite: 'calme' })));
   for (const [nom, url, clic] of ecrans) {
+    await page.setOfflineMode(false);
+    await page.evaluate(() => localStorage.removeItem('yiri_file_envoi')).catch(() => {});
     await page.goto(`http://127.0.0.1:4173${url}`, { waitUntil: 'networkidle0' });
     await new Promise((r) => setTimeout(r, 1500));
     const etapes = clic == null ? [] : Array.isArray(clic) ? clic : [clic];
@@ -91,6 +105,19 @@ for (const theme of themes) {
         else if (e.saisir) await page.type(e.saisir[0], e.saisir[1]);
         else if (e.attendre) await new Promise((r) => setTimeout(r, e.attendre));
         else if (e.fenetreBas) await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        else if (e.horsLigne) await page.setOfflineMode(true);
+        else if (e.enLigne) await page.setOfflineMode(false);
+        else if (e.aller) await page.evaluate((u) => { history.pushState({}, '', u); dispatchEvent(new PopStateEvent('popstate')); }, e.aller);
+        else if (e.enAttente) await page.evaluate((n) => {
+          const file = Array.from({ length: n }, (_, i) => ({ id: `m${i}`, path: '/observations', method: 'POST', quand: Date.now(), idProvisoire: -100 - i, body: { contenu: i ? 'Point du soir' : 'Remarque du bloc', id_axe: 1 } }));
+          localStorage.setItem('yiri_file_envoi', JSON.stringify(file));
+          dispatchEvent(new CustomEvent('yiri:file', { detail: { enAttente: n } }));
+        }, e.enAttente);
+        else if (e.evenement) await page.evaluate(([nomEv, detail]) => {
+          const d = { ...detail };
+          if (d.depuis === 'moins12') d.depuis = Date.now() - 12 * 60_000;
+          dispatchEvent(new CustomEvent(nomEv, { detail: d }));
+        }, e.evenement);
         await new Promise((r) => setTimeout(r, 900));
       } catch (err) { console.log('étape impossible', nom, JSON.stringify(e), err.message); }
     }

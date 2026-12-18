@@ -83,7 +83,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const cle = `${getToken() ?? ''}|${path}`;
   const enCache = cacheLectures.get(cle);
   if (enCache && Date.now() - enCache.quand < DUREE_CACHE_MS) return enCache.promesse as Promise<T>;
-  const brute = estAppli() ? lectureHorsLigneDabord<T>(path, options) : requeteReseau<T>(path, options);
+  // Partout (appli et site) : la copie gardée sur l'appareil répond quand le réseau manque.
+  const brute = lectureHorsLigneDabord<T>(path, options);
   // Ce qui attend encore d'être envoyé apparaît déjà dans les listes.
   const promesse = brute.then((d) => appliquerEnAttente(path, d, fileDuCompte()));
   cacheLectures.set(cle, { quand: Date.now(), promesse });
@@ -144,15 +145,14 @@ async function requeteReseau<T>(path: string, options: RequestOptions): Promise<
   return data as T;
 }
 
-// ---------- Appli Android : hors ligne d'abord ----------
-// Dans l'appli, chaque lecture réussie est gardée sur le téléphone. Sans
-// réseau, ou quand le serveur met trop de temps à se réveiller, Yiri montre
-// la dernière copie tout de suite et met la copie à jour dès que le serveur
-// répond. Les écritures, elles, passent toujours par le serveur (sauvegarde).
+// ---------- Hors ligne d'abord (appli et site) ----------
+// Chaque lecture réussie est gardée sur l'appareil. Sans réseau, Yiri montre
+// la dernière copie tout de suite ; quand le serveur met trop de temps à se
+// réveiller, au bout de quelques secondes. La copie est mise à jour dès que
+// le serveur répond. Les écritures passent par la file d'envoi plus bas.
 
 const PREFIXE_COPIE = 'yiri_copie:';
 const ATTENTE_MAX_MS = 6_000;
-const estAppli = () => typeof window !== 'undefined' && Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
 
 function lireCopie<T>(path: string): { quand: number; donnees: T } | null {
   try {
@@ -189,6 +189,11 @@ async function lectureHorsLigneDabord<T>(path: string, options: RequestOptions):
   const copie = lireCopie<T>(path);
   if (!copie) return reseau;
   const repli = (raison: RaisonHorsLigne): T => { signalerHorsLigne(copie.quand, raison); return copie.donnees; };
+  // Pas de réseau du tout : inutile d'attendre, la copie répond tout de suite.
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    reseau.catch(() => {});
+    return Promise.resolve(repli('reseau'));
+  }
   return new Promise<T>((resolve, reject) => {
     const lent = typeof navigator !== 'undefined' && navigator.onLine === false ? 'reseau' : 'lent';
     const minuteur = window.setTimeout(() => resolve(repli(lent)), ATTENTE_MAX_MS);
@@ -205,11 +210,66 @@ async function lectureHorsLigneDabord<T>(path: string, options: RequestOptions):
   });
 }
 
-/** Garde sur le téléphone les écrans principaux, pour qu'ils s'ouvrent sans réseau. */
+/** Ce que Yiri garde toujours, pour que l'essentiel s'ouvre sans réseau. */
+const ESSENTIELS = [
+  '/auth/me', '/notifications', '/constructions', '/observations', '/actions', '/bilans',
+  '/seasons', '/seasons/active', '/revisites/a-revoir', '/revisites', '/ambiances', '/programmes',
+];
+const COPIES_MAX = 60;
+const COPIE_TROP_VIEILLE_MS = 30 * 24 * 3600_000;
+const ESPACE_PRECHARGEMENT_MS = 10 * 60_000;
+let prechargement: Promise<void> | null = null;
+let dernierPrechargementComplet = 0;
+
+/** Les lectures déjà gardées sur l'appareil, les plus récentes d'abord. */
+function copiesGardees(): string[] {
+  try {
+    return Object.keys(localStorage)
+      .filter((k) => k.startsWith(PREFIXE_COPIE))
+      .map((k) => ({ path: k.slice(PREFIXE_COPIE.length), quand: lireCopie(k.slice(PREFIXE_COPIE.length))?.quand ?? 0 }))
+      .filter((c) => Date.now() - c.quand < COPIE_TROP_VIEILLE_MS)
+      .sort((a, b) => b.quand - a.quand)
+      .map((c) => c.path);
+  } catch {
+    return [];
+  }
+}
+
+/** Le moment de la copie la plus récente, pour dire « à jour d'il y a… ». */
+export function derniereCopie(): number | null {
+  const p = copiesGardees()[0];
+  return p ? lireCopie(p)?.quand ?? null : null;
+}
+
+/**
+ * Garde sur l'appareil tout ce qu'il faut pour vivre une journée sans réseau :
+ * l'essentiel, chaque Construction avec ce que tu acceptes d'y faire, et ce
+ * que tu as déjà ouvert une fois. Quelques lectures à la fois, pour ne pas
+ * réveiller le serveur d'un coup ; la mise à jour complète au plus toutes les
+ * dix minutes. Ne lève jamais d'erreur.
+ */
 export function prechargerPourHorsLigne(): void {
-  if (!estAppli() || !getToken()) return;
-  ['/auth/me', '/notifications', '/constructions', '/observations', '/actions', '/bilans', '/seasons/active', '/revisites/a-revoir']
-    .forEach((p) => { void apiRequest(p).catch(() => {}); });
+  if (!getToken() || prechargement) return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  prechargement = (async () => {
+    const lire = (p: string) => apiRequest<unknown>(p).catch(() => null);
+    const lectures = await Promise.all(ESSENTIELS.map(lire));
+    if (Date.now() - dernierPrechargementComplet < ESPACE_PRECHARGEMENT_MS) return;
+    dernierPrechargementComplet = Date.now();
+    const suite = new Set<string>();
+    const constructions = lectures[ESSENTIELS.indexOf('/constructions')];
+    if (Array.isArray(constructions)) {
+      for (const c of constructions as { id_construction?: unknown }[]) {
+        if (typeof c.id_construction !== 'number') continue;
+        suite.add(`/constructions/${c.id_construction}`);
+        suite.add(`/axes/${c.id_construction}/engagements`);
+      }
+    }
+    copiesGardees().forEach((p) => suite.add(p));
+    ESSENTIELS.forEach((p) => suite.delete(p));
+    const liste = [...suite].slice(0, COPIES_MAX);
+    for (let i = 0; i < liste.length; i += 4) await Promise.all(liste.slice(i, i + 4).map(lire));
+  })().finally(() => { prechargement = null; });
 }
 
 // ---------- File d'envoi : rien de ce que tu notes ne se perd ----------

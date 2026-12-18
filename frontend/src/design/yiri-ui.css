@@ -1322,3 +1322,27 @@ main.yiri[data-humeur='soir'] { background: radial-gradient(circle at 100% 0%, c
 .yiri[data-zone='bloc'] .y-flow-tuile-val { font-size: 38px; letter-spacing: -0.02em; }
 .yiri[data-zone='bloc'] .y-flow-ensuite-heure { font-size: 32px; }
 .yiri[data-zone='bloc'] .y-flow-tuile, .yiri[data-zone='bloc'] .y-flow-carte-verre, .yiri[data-zone='bloc'] .y-flow-dedans .y-flow-lecteur { border-radius: var(--y-rayon-carte); }
+
+/* ---------- Yiri sans connexion (18 déc.) : une ligne calme, dans la ligne de Yiri ----------
+   Une pastille en haut, jamais une alerte. Inter pour la fonction, le bleu
+   profond pour ce qui est en cours, un anneau creux pour « hors connexion ».
+   Elle suit le thème de la page (clair, nuit, bloc). */
+.y-hors-ligne {
+  font-family: var(--y-font-sans, 'Inter', system-ui, sans-serif); font-size: 12.5px; letter-spacing: 0; gap: 7px; padding: 8px 15px 8px 12px;
+  background: rgba(255, 255, 255, 0.92); border: 1px solid #E2E5EE; color: #0B1230;
+  box-shadow: 0 6px 24px rgba(11, 18, 48, 0.10); backdrop-filter: blur(14px) saturate(1.2);
+  animation: y-pastille-arrive 420ms cubic-bezier(.2, .7, .2, 1) both;
+}
+.y-hors-ligne strong { font-weight: 600; }
+.y-hors-ligne-suite { color: #5A6380; overflow: hidden; text-overflow: ellipsis; }
+.y-hors-ligne-suite::before { content: '·'; margin-right: 7px; color: #A3AAC0; }
+.y-hors-ligne-point { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #2346B8; }
+.y-hors-ligne[data-etat='hors'] .y-hors-ligne-point { background: transparent; box-shadow: inset 0 0 0 1.6px #5A6380; }
+.y-hors-ligne[data-etat='attente'] .y-hors-ligne-point { animation: y-pastille-souffle 1.8s ease-in-out infinite; }
+body:has(.yiri[data-yiri-theme='noir']) .y-hors-ligne { background: rgba(14, 20, 39, 0.88); border-color: #1C2442; color: #EEF1FA; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
+body:has(.yiri[data-yiri-theme='noir']) .y-hors-ligne-suite { color: #8D96B2; }
+body:has(.yiri[data-yiri-theme='noir']) .y-hors-ligne-point { background: #3D63E6; }
+body:has(.yiri[data-yiri-theme='noir']) .y-hors-ligne[data-etat='hors'] .y-hors-ligne-point { background: transparent; box-shadow: inset 0 0 0 1.6px #8D96B2; }
+@keyframes y-pastille-arrive { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes y-pastille-souffle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .y-hors-ligne, .y-hors-ligne[data-etat='attente'] .y-hors-ligne-point { animation: none; } }

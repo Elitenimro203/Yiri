@@ -58,4 +58,19 @@ describe('file d’envoi', () => {
     expect(estPassagere(503)).toBe(true);
     expect(estPassagere(422)).toBe(false);
   });
+
+  it('ce que tu acceptes de faire peut attendre, et se voit dans la liste de sa Construction', () => {
+    expect(peutAttendre('/axes/3/engagements')).toBe(true);
+    expect(peutAttendre('/engagements/5')).toBe(true);
+    const ajout: EnvoiEnAttente = {
+      id: 'e', path: '/axes/3/engagements', method: 'POST', quand, idProvisoire: -9,
+      body: { description: 'Lire 10 pages', date_debut: '2026-12-18' },
+    };
+    expect(reponseProvisoire(ajout)).toMatchObject({ id_engagement: -9, id_axe: 3, provisoire: true });
+    const pause: EnvoiEnAttente = { id: 'p', path: '/engagements/1', method: 'PATCH', quand, body: { actif: false } };
+    const liste = [{ id_engagement: 1, id_axe: 3, description: 'Courir', actif: true }];
+    const vue = appliquerEnAttente('/axes/3/engagements', liste, [ajout, pause]) as { id_engagement: number; actif?: boolean }[];
+    expect(vue.map((x) => x.id_engagement)).toEqual([1, -9]);
+    expect(vue[0].actif).toBe(false);
+  });
 });

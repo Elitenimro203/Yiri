@@ -27,6 +27,7 @@ const CHAMP_ID: Record<string, string> = {
   retours: 'id_retour',
   revisites: 'id_revisite',
   sessions: 'id_session',
+  engagements: 'id_engagement',
 };
 
 /**
@@ -41,6 +42,8 @@ export function peutAttendre(path: string): boolean {
   if (p === '/ambiances') return true;
   if (/^\/programmes\/\d+\/bilans(\/|$)/.test(p)) return true;
   if (/^\/axes\/\d+\/suivi\//.test(p)) return true;
+  // Ce que tu acceptes de faire : l'ajouter ou le mettre en pause sans réseau.
+  if (/^\/axes\/\d+\/engagements$/.test(p) || /^\/engagements\/\d+$/.test(p)) return true;
   return false;
 }
 
@@ -49,6 +52,7 @@ const segments = (p: string) => p.split('?')[0].split('/').filter(Boolean);
 function champIdPour(path: string): string | null {
   const s = segments(path);
   if (s[0] === 'programmes' && s[2] === 'bilans') return 'id_bilan';
+  if (s[0] === 'axes' && s[2] === 'engagements') return 'id_engagement';
   return CHAMP_ID[s[0]] ?? null;
 }
 
@@ -63,6 +67,8 @@ export function reponseProvisoire(e: EnvoiEnAttente): unknown {
     const iso = new Date(e.quand).toISOString();
     base.date_creation ??= iso;
     base.date_action ??= iso.slice(0, 10);
+    const s = segments(e.path);
+    if (s[0] === 'axes' && Number.isFinite(Number(s[1]))) base.id_axe ??= Number(s[1]);
   }
   if (e.method === 'PATCH' && champ) {
     const id = Number(segments(e.path)[1]);
@@ -94,14 +100,18 @@ export function appliquerEnAttente<T>(lecture: string, donnees: T, file: EnvoiEn
   const champ = champIdPour(base);
   if (!champ) return donnees;
   let liste = [...(donnees as Record<string, unknown>[])];
+  // Une liste rangée sous autre chose (« /axes/3/engagements ») se modifie
+  // par sa racine (« /engagements/5 »).
+  const racine = '/' + (segments(base).pop() ?? '');
   for (const e of file) {
     const p = e.path.split('?')[0];
     const corps = (e.body && typeof e.body === 'object' ? e.body : {}) as Record<string, unknown>;
     if (e.method === 'POST' && p === base) {
       if (correspondAuxFiltres(lecture, corps)) liste.push(reponseProvisoire(e) as Record<string, unknown>);
-    } else if ((e.method === 'PATCH' || e.method === 'DELETE') && p.startsWith(base + '/')) {
-      const id = Number(p.slice(base.length + 1).split('/')[0]);
-      if (!Number.isFinite(id) || p.slice(base.length + 1).includes('/')) continue;
+    } else if ((e.method === 'PATCH' || e.method === 'DELETE') && (p.startsWith(base + '/') || p.startsWith(racine + '/'))) {
+      const debut = p.startsWith(base + '/') ? base : racine;
+      const id = Number(p.slice(debut.length + 1).split('/')[0]);
+      if (!Number.isFinite(id) || p.slice(debut.length + 1).includes('/')) continue;
       if (e.method === 'DELETE') liste = liste.filter((x) => x[champ] !== id);
       else liste = liste.map((x) => (x[champ] === id ? { ...x, ...corps } : x));
     }

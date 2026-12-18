@@ -182,7 +182,7 @@ export default function ConstructionDetailPage() {
   async function basculerEngagement(e: Engagement) {
     try {
       const maj = await modifierEngagement(e.id_engagement, { actif: !e.actif });
-      setEngagements((prev) => prev.map((x) => (x.id_engagement === maj.id_engagement ? maj : x)));
+      setEngagements((prev) => prev.map((x) => (x.id_engagement === e.id_engagement ? { ...x, ...maj } : x)));
     } catch {
       setErreur("Impossible de modifier l'engagement.");
     }
